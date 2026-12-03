@@ -1,0 +1,208 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  ExternalLink,
+  Eye,
+  Globe,
+  Layers,
+  LayoutGrid,
+  Link2,
+  LogOut,
+  Menu,
+  Palette,
+  Settings,
+  Share2,
+  UserCircle,
+  X,
+} from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Avatar } from "@/components/auth/user-menu";
+import { useAuth } from "@/lib/auth-context";
+import { useAppData } from "@/hooks/use-app-data";
+import { Modal } from "@/components/ui/modal";
+import { ProfileView } from "@/components/profile/profile-view";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { label: "Overview", href: "/dashboard", icon: LayoutGrid },
+  { label: "Site Identity", href: "/dashboard/profile", icon: UserCircle },
+  { label: "Website Sections", href: "/dashboard/sections", icon: Layers },
+  { label: "Action Links", href: "/dashboard/links", icon: Link2 },
+  { label: "Design & Layouts", href: "/dashboard/themes", icon: Palette },
+  { label: "Social Bar", href: "/dashboard/socials", icon: Share2 },
+  { label: "Settings", href: "/dashboard/settings", icon: Settings },
+];
+
+export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { user, signOut } = useAuth();
+  const { data } = useAppData();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const username = data?.profile.username;
+  const activeNav =
+    NAV.find((n) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href))) ??
+    NAV[0];
+
+  const SidebarContent = (
+    <div className="flex h-full flex-col overflow-y-auto bg-card">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5">
+        <Logo />
+        <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+          Studio
+        </span>
+      </div>
+
+      {username && (
+        <div className="px-3 pt-4">
+          <Link
+            href={`/${username}`}
+            target="_blank"
+            className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-medium transition-colors hover:border-primary/50"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Globe className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <span className="truncate font-mono">/{username}</span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          </Link>
+        </div>
+      )}
+
+      <nav aria-label="Dashboard left tabs" className="flex-1 space-y-1 px-3 py-4">
+        {NAV.map((item) => {
+          const active =
+            item.href === "/dashboard"
+              ? pathname === "/dashboard"
+              : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+                active
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <item.icon className="h-[18px] w-[18px] shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="space-y-2 border-t border-border p-3">
+        {user && (
+          <div className="flex items-center gap-2.5 rounded-xl px-2 py-2">
+            <Avatar user={user} size={36} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{user.displayName}</p>
+              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+            </div>
+          </div>
+        )}
+        <button
+          onClick={() => {
+            if (window.confirm("Are you sure you want to sign out?")) {
+              signOut();
+            }
+          }}
+          className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-500 transition-colors hover:bg-red-500/10"
+        >
+          <LogOut className="h-[18px] w-[18px]" />
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      {/* Desktop Fixed Left Sidebar Tabs */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border bg-card lg:block">
+        {SidebarContent}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="absolute inset-y-0 left-0 w-64 border-r border-border bg-card">
+            <button
+              className="absolute right-3 top-4 z-10 cursor-pointer rounded-lg p-1.5 hover:bg-muted"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close sidebar"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            {SidebarContent}
+          </aside>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border lg:hidden"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2">
+              <activeNav.icon className="h-4 w-4 text-primary" />
+              <span className="font-display text-sm font-semibold">{activeNav.label}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dashboard"
+              className="hidden items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 sm:flex"
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              Analytics Live
+            </Link>
+            <button
+              className="flex cursor-pointer items-center justify-center rounded-xl bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 lg:hidden"
+              onClick={() => setPreviewOpen(true)}
+            >
+              <Eye className="mr-1.5 h-4 w-4" />
+              Preview
+            </button>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <main className="w-full flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+      </div>
+
+      {/* Mobile Live Preview Modal */}
+      <Modal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        className="mx-auto w-[310px] max-w-[310px] overflow-hidden rounded-[2.4rem] border-[8px] border-zinc-950 bg-black p-0 shadow-2xl ring-1 ring-white/10"
+      >
+        <div
+          id="preview-scroll-container"
+          className="h-[600px] max-h-[80vh] w-full overflow-y-auto no-scrollbar"
+        >
+          {data && <ProfileView data={data} preview scrollRootId="preview-scroll-container" />}
+        </div>
+      </Modal>
+    </div>
+  );
+}

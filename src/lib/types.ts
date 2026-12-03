@@ -1,0 +1,194 @@
+export interface CustomThemeConfig {
+  enabled: boolean;
+  layout: "center" | "cover" | "card";
+  bgType: "solid" | "gradient";
+  bgColor: string;
+  bgGradientTo: string;
+  bgAngle: number;
+  pattern: "none" | "dots" | "grid";
+  coverColor: string;
+  coverGradientTo: string;
+  cardBg: string;
+  cardOpacity: number;
+  textColor: string;
+  mutedColor: string;
+  buttonBg: string;
+  buttonText: string;
+  buttonBorder: string;
+  buttonShadow: "none" | "soft" | "glow" | "hard";
+  iconBg: string;
+  accentColor: string;
+}
+
+export type SectionType =
+  | "words"
+  | "products"
+  | "gallery"
+  | "hero_banner"
+  | "stats"
+  | "testimonials"
+  | "faq"
+  | "cta_contact";
+
+export interface ProductCardItem {
+  id: string;
+  name: string;
+  price: string;
+  badge?: string;
+  image?: string;
+  description?: string;
+  url: string;
+  ctaLabel?: string;
+}
+
+export interface GalleryImageItem {
+  id: string;
+  url: string;
+  caption?: string;
+}
+
+export interface StatHighlightItem {
+  id: string;
+  value: string;
+  label: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  author: string;
+  role?: string;
+}
+
+export interface FaqRowItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface MiniSiteSection {
+  id: string;
+  type: SectionType;
+  title: string;
+  subtitle?: string;
+  enabled: boolean;
+  // words
+  heading?: string;
+  body?: string;
+  quote?: string;
+  badge?: string;
+  align?: "left" | "center";
+  // products
+  products?: ProductCardItem[];
+  productCols?: 1 | 2 | 3;
+  // gallery
+  images?: GalleryImageItem[];
+  galleryAspect?: "square" | "landscape" | "portrait";
+  // hero_banner
+  bannerImage?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  // stats
+  stats?: StatHighlightItem[];
+  // testimonials
+  testimonials?: TestimonialItem[];
+  // faq
+  faqs?: FaqRowItem[];
+  // cta_contact
+  contactEmail?: string;
+  contactWhatsapp?: string;
+  contactButtonLabel?: string;
+  contactButtonUrl?: string;
+}
+
+export interface ProfileData {
+  avatar: string; // data URL or remote URL
+  displayName: string;
+  username: string;
+  bio: string;
+  location: string;
+  website: string;
+  customBg?: string;
+  customColor?: string;
+  fontFamily?: string;
+  backgroundStyle?: "solid" | "bubbles" | "dots" | "waves";
+  bgOpacity?: number;
+  bgBlur?: number;
+  bgPosition?: string;
+  uploadedBgImages?: string[];
+  buttonShape?: "pill" | "rounded" | "square";
+  buttonStyle?: "default" | "solid" | "glass" | "outline";
+  avatarShape?: "circle" | "rounded";
+  mobileLayout?:
+    | "stack"
+    | "compact"
+    | "cards"
+    | "banner"
+    | "pills"
+    | "split-avatar"
+    | "list-minimal"
+    | "showcase"
+    | "floating-card"
+    | "zig-zag"
+    | "icon-strip"
+    | "bold-brutal";
+  desktopLayout?:
+    | "split"
+    | "bento"
+    | "sidebar"
+    | "magazine"
+    | "centered"
+    | "floating-split"
+    | "top-bar"
+    | "three-col"
+    | "spotlight-desktop"
+    | "minimal-dir"
+    | "right-split"
+    | "wide-cards";
+  cardColumns?: 1 | 2;
+  accentColor?: string;
+  customTheme?: CustomThemeConfig;
+  sectionsOrder?: "after_links" | "before_links";
+}
+
+export interface LinkItem {
+  id: string;
+  title: string;
+  url: string;
+  icon: string;
+  animation?: "none" | "pulse" | "bounce" | "wobble";
+  type?: "link" | "header";
+}
+
+export type SocialPlatform =
+  | "instagram"
+  | "youtube"
+  | "whatsapp"
+  | "telegram"
+  | "facebook"
+  | "linkedin"
+  | "github"
+  | "threads"
+  | "tiktok"
+  | "x";
+
+export type SocialLinks = Partial<Record<SocialPlatform, string>>;
+
+export interface UserSettings {
+  showPrivacyBadge: boolean;
+  showSocialIcons: boolean;
+  openLinksInNewTab: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
+}
+
+/** The full bag of data stored per authenticated user. */
+export interface AppData {
+  profile: ProfileData;
+  links: LinkItem[];
+  sections?: MiniSiteSection[];
+  socials: SocialLinks;
+  themeId: string;
+  settings: UserSettings;
+  updatedAt: string;
+}
