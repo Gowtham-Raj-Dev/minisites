@@ -28,7 +28,7 @@ export const CODELOVE_NETWORK = [
   { label: "Free YouTube Automation", href: "https://utubeflow.codelove.in", description: "Bulk upload & schedule YouTube videos" },
   { label: "Free Java Games", href: "https://javaplay.codelove.in", description: "Play Java J2ME games in browser" },
   { label: "ILoveConvert", href: "https://iloveconvert.codelove.in", description: "Free online file & image converters" },
-  { label: "Webly", href: "https://webly.codelove.in", description: "Website analytics & deep SEO audit" },
+  { label: "Webly – Website Tools", href: "https://webly.codelove.in", description: "Free website tools: analytics, SEO audit & site checks" },
 ];
 
 export const CODELOVE_GUIDES = [
