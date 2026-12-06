@@ -29,6 +29,7 @@ export const CODELOVE_NETWORK = [
   { label: "Free Java Games", href: "https://javaplay.codelove.in", description: "Play Java J2ME games in browser" },
   { label: "ILoveConvert", href: "https://iloveconvert.codelove.in", description: "Free online file & image converters" },
   { label: "Webly – Website Tools", href: "https://webly.codelove.in", description: "Free website tools: analytics, SEO audit & site checks" },
+  { label: "Noise Remover", href: "https://noiseremover.codelove.in", description: "Free AI noise remover & audio tools" },
 ];
 
 export const CODELOVE_GUIDES = [
