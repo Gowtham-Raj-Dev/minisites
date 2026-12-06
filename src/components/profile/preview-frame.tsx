@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Eye, Monitor, Smartphone, X } from "lucide-react";
+import { ExternalLink, Monitor, Smartphone } from "lucide-react";
 import { ProfileView } from "./profile-view";
 import { cn } from "@/lib/utils";
 import type { AppData } from "@/lib/types";
@@ -18,7 +18,6 @@ export function PreviewFrame({ data }: { data: AppData }) {
   const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
   const desktopInnerRef = useRef<HTMLDivElement>(null);
   const [scaledHeight, setScaledHeight] = useState<number>(DESKTOP_VIEWPORT_HEIGHT);
-  const [phoneOpen, setPhoneOpen] = useState(false);
   const username = data.profile.username;
 
   useEffect(() => {
@@ -39,32 +38,6 @@ export function PreviewFrame({ data }: { data: AppData }) {
 
   return (
     <>
-      {/* Phones and tablets: a floating button opens a full-screen preview. */}
-      <button
-        type="button"
-        onClick={() => setPhoneOpen(true)}
-        className="brand-gradient fixed bottom-5 right-5 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-primary/30 lg:hidden"
-      >
-        <Eye className="h-4 w-4" /> Preview
-      </button>
-      {phoneOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-background lg:hidden" role="dialog" aria-modal="true" aria-label="Website preview">
-          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
-            <span className="truncate text-sm font-semibold">Preview · minisites.codelove.in/{username || "yourname"}</span>
-            <button
-              type="button"
-              onClick={() => setPhoneOpen(false)}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border"
-              aria-label="Close preview"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto">
-            <ProfileView data={data} preview />
-          </div>
-        </div>
-      )}
       <PreviewPanel data={data} device={device} setDevice={setDevice} desktopInnerRef={desktopInnerRef} scaledHeight={scaledHeight} username={username} />
     </>
   );

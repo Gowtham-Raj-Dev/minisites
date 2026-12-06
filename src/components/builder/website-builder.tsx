@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   GripVertical,
+  MoreVertical,
   ImagePlus,
   LayoutTemplate,
   Plus,
@@ -30,6 +31,8 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { SAMPLE_IMAGES, useImagePicker } from "@/components/builder/image-picker";
 import { COMPRESS_URL, MAX_IMAGES, isImageRef, useImageSrc } from "@/lib/site-images";
+import { CODE_SNIPPETS, CODE_VARIABLES } from "@/lib/code-snippets";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { categoryOf, getTheme } from "@/lib/themes";
 import {
   BLOCKS,
@@ -410,8 +413,153 @@ function SimpleRows<T extends { id: string }>({
   );
 }
 
+const CODE_LIMIT = 20000;
+type CodeTab = "html" | "css" | "js";
+
+/** HTML / CSS / JS editor for the Custom code block. Edits reach the preview after a short pause. */
+function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<MiniSiteSection>) => void }) {
+  const [tab, setTab] = useState<CodeTab>("html");
+  const [draft, setDraft] = useState({ html: sec.html ?? "", css: sec.css ?? "", js: sec.js ?? "" });
+  const [snippet, setSnippet] = useState(CODE_SNIPPETS[0].id);
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<number | null>(null);
+  const { confirm, dialog } = useConfirm();
+
+  const commit = (next: typeof draft, now = false) => {
+    if (timer.current) window.clearTimeout(timer.current);
+    if (now) {
+      patch(next);
+      return;
+    }
+    timer.current = window.setTimeout(() => patch(next), 500);
+  };
+
+  const edit = (value: string) => {
+    const next = { ...draft, [tab]: value.slice(0, CODE_LIMIT) };
+    setDraft(next);
+    commit(next);
+  };
+
+  const applySnippet = async () => {
+    const sn = CODE_SNIPPETS.find((x) => x.id === snippet);
+    if (!sn) return;
+    const hasCode = draft.html.trim() || draft.css.trim() || draft.js.trim();
+    if (hasCode && !(await confirm({ title: `Use "${sn.name}"?`, message: "This replaces the HTML, CSS and JS you have now.", confirmLabel: "Replace code", tone: "default" }))) return;
+    const next = { html: sn.html, css: sn.css, js: sn.js };
+    setDraft(next);
+    commit(next, true);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== "Tab") return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    const { selectionStart: a, selectionEnd: b, value } = el;
+    edit(`${value.slice(0, a)}  ${value.slice(b)}`);
+    requestAnimationFrame(() => el.setSelectionRange(a + 2, a + 2));
+  };
+
+  const copyVar = (v: string) => {
+    void navigator.clipboard?.writeText(`var(${v})`);
+    setCopied(v);
+    window.setTimeout(() => setCopied(null), 1200);
+  };
+
+  const value = draft[tab];
+  const lines = value.split("\n").length;
+  const chosen = CODE_SNIPPETS.find((x) => x.id === snippet);
+
+  return (
+    <div className="space-y-3">
+      {dialog}
+      <div className="rounded-xl border border-border bg-background p-3">
+        <Label className="text-xs">Start from a ready snippet</Label>
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={snippet}
+            onChange={(e) => setSnippet(e.target.value)}
+            className="h-9 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm"
+          >
+            {CODE_SNIPPETS.map((sn) => (
+              <option key={sn.id} value={sn.id}>
+                {sn.name}
+              </option>
+            ))}
+          </select>
+          <Button type="button" size="sm" variant="outline" onClick={applySnippet}>
+            <Wand2 className="h-3.5 w-3.5" /> Use snippet
+          </Button>
+        </div>
+        {chosen && <p className="mt-1.5 text-[11px] text-muted-foreground">{chosen.desc}</p>}
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+        <div className="flex items-center justify-between gap-2 border-b border-zinc-800 px-2">
+          <div className="flex">
+            {(["html", "css", "js"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setTab(k)}
+                className={cn(
+                  "-mb-px cursor-pointer border-b-2 px-3 py-2 font-mono text-xs font-semibold uppercase",
+                  tab === k ? "border-violet-400 text-white" : "border-transparent text-zinc-500 hover:text-zinc-300",
+                )}
+              >
+                {k}
+                {draft[k].trim() ? <span className="ml-1 text-violet-400">•</span> : null}
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-[10px] text-zinc-500">
+            {lines} lines · {value.length.toLocaleString()} / {CODE_LIMIT.toLocaleString()}
+          </span>
+        </div>
+        <textarea
+          value={value}
+          onChange={(e) => edit(e.target.value)}
+          onKeyDown={onKeyDown}
+          onBlur={() => commit(draft, true)}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoComplete="off"
+          wrap="off"
+          rows={Math.min(22, Math.max(10, lines + 1))}
+          placeholder={tab === "html" ? "<div>Your HTML…</div>" : tab === "css" ? ".box { color: var(--accent); }" : "// Your JavaScript…"}
+          className="block w-full resize-y bg-transparent p-3 font-mono text-[12.5px] leading-relaxed text-zinc-100 outline-none placeholder:text-zinc-600"
+          style={{ tabSize: 2 }}
+        />
+      </div>
+
+      <div className="rounded-xl border border-border bg-background p-3 text-xs text-muted-foreground">
+        <p className="mb-2">
+          Use your template&apos;s colours and fonts in CSS (tap to copy):
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {CODE_VARIABLES.map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => copyVar(v)}
+              className="cursor-pointer rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-foreground hover:border-primary/50"
+            >
+              {copied === v ? "copied!" : `var(${v})`}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2.5">
+          Your code runs in a safe sandbox: it can show anything, run scripts and open links, but it cannot read visitor logins or change the
+          rest of your page. Changes appear in the preview half a second after you stop typing.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function SpecialEditor({ sec, patch, upload }: { sec: MiniSiteSection; patch: (p: Partial<MiniSiteSection>) => void; upload: Upload }) {
   switch (BLOCK_BY_TYPE[sec.type]?.special) {
+    case "code":
+      return <CodeEditor sec={sec} patch={patch} />;
     case "products":
       return <ProductsEditor sec={sec} patch={patch} upload={upload} />;
     case "gallery":
@@ -634,7 +782,9 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   const [group, setGroup] = useState<BlockGroupId | "all">("all");
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const picker = useImagePicker();
+  const { confirm, dialog: confirmDialog } = useConfirm();
 
   const filteredBlocks = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -699,19 +849,38 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
     setOpenId(copy.id);
   };
 
-  const remove = (i: number) => {
+  const remove = async (i: number) => {
     const s = sections[i];
-    if (!window.confirm(`Delete "${sectionName(s)}"? This cannot be undone.`)) return;
-    setSections(
-      sections.filter((_, j) => j !== i),
-      "Section deleted",
-    );
+    const ok = await confirm({
+      title: "Delete this section?",
+      message: (
+        <>
+          <span className="font-semibold text-foreground">{sectionName(s)}</span> will be removed from your website. This cannot be undone.
+          <br />
+          Tip: hide it instead if you may need it later.
+        </>
+      ),
+      confirmLabel: "Delete section",
+    });
+    if (!ok) return;
+    if (openId === s.id) setOpenId(null);
+    update((prev) => ({ ...prev, sections: (prev.sections ?? []).filter((x) => x.id !== s.id) }));
+    showToast("Section deleted");
   };
 
-  const applyStarter = (id: string, mode: "replace" | "append") => {
+  const applyStarter = async (id: string, mode: "replace" | "append") => {
     const sp = STARTER_PAGES.find((p) => p.id === id);
     if (!sp) return;
-    if (mode === "replace" && sections.length && !window.confirm("Replace all current sections with this starter page?")) return;
+    if (
+      mode === "replace" &&
+      sections.length &&
+      !(await confirm({
+        title: `Replace your page with "${sp.label}"?`,
+        message: `All ${sections.length} current sections will be removed and the starter sections added. To keep them, use "Add below".`,
+        confirmLabel: "Replace page",
+      }))
+    )
+      return;
     const built = sp.build();
     setSections(mode === "replace" ? built : [...sections, ...built], `${sp.label} sections added`);
     setStarterOpen(false);
@@ -719,7 +888,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   };
 
   const addHere = (at: number) => (
-    <div className="group relative flex h-5 items-center justify-center">
+    <div className="group relative hidden h-5 items-center justify-center sm:flex">
       <span className="absolute inset-x-0 top-1/2 h-px bg-border opacity-0 transition-opacity group-hover:opacity-100" />
       <button
         type="button"
@@ -735,6 +904,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
       <div className="min-w-0 space-y-5">
         {picker.modal}
+        {confirmDialog}
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -788,7 +958,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
               </div>
             </div>
           ) : (
-            <div>
+            <div className="space-y-2 sm:space-y-0">
               {addHere(0)}
               {sections.map((sec, i) => {
                 const def = BLOCK_BY_TYPE[sec.type];
@@ -845,14 +1015,67 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
                           </span>
                           <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
                         </button>
-                        <div className="flex shrink-0 items-center">
+                        {/* Phones: one menu button with every action. */}
+                        <div className="relative shrink-0 sm:hidden">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-9 w-9 px-0"
+                            onClick={() => setMenuFor(menuFor === sec.id ? null : sec.id)}
+                            aria-label="Section actions"
+                            aria-expanded={menuFor === sec.id}
+                          >
+                            <MoreVertical className="h-5 w-5" />
+                          </Button>
+                          {menuFor === sec.id && (
+                            <>
+                              <button type="button" className="fixed inset-0 z-40 cursor-default bg-black/50" aria-label="Close menu" onClick={() => setMenuFor(null)} />
+                              <div className="fixed inset-x-3 bottom-3 z-50 overflow-hidden rounded-2xl border border-border bg-card py-1 shadow-2xl">
+                                <p className="truncate border-b border-border px-4 py-3 text-xs font-semibold text-muted-foreground">{sectionName(sec)}</p>
+                                {[
+                                  { label: "Move up", icon: ArrowUp, run: () => move(i, i - 1), off: i === 0 },
+                                  { label: "Move down", icon: ArrowDown, run: () => move(i, i + 1), off: i === sections.length - 1 },
+                                  { label: "Add section below", icon: Plus, run: () => setLibraryAt(i + 1), off: false },
+                                  { label: "Duplicate", icon: Copy, run: () => duplicate(i), off: false },
+                                  { label: sec.enabled ? "Hide from website" : "Show on website", icon: sec.enabled ? EyeOff : Eye, run: () => patchSection(sec.id, { enabled: !sec.enabled }), off: false },
+                                ].map((a) => (
+                                  <button
+                                    key={a.label}
+                                    type="button"
+                                    disabled={a.off}
+                                    onClick={() => {
+                                      setMenuFor(null);
+                                      a.run();
+                                    }}
+                                    className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <a.icon className="h-4 w-4 text-muted-foreground" /> {a.label}
+                                  </button>
+                                ))}
+                                <div className="my-1 h-px bg-border" />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setMenuFor(null);
+                                    void remove(i);
+                                  }}
+                                  className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-red-500 hover:bg-red-500/10"
+                                >
+                                  <Trash2 className="h-4 w-4" /> Delete section
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                        <div className="hidden shrink-0 items-center sm:flex">
                           <Button type="button" variant="ghost" size="sm" className="h-8 px-1.5" disabled={i === 0} onClick={() => move(i, i - 1)} title="Move up">
                             <ArrowUp className="h-4 w-4" />
                           </Button>
                           <Button type="button" variant="ghost" size="sm" className="h-8 px-1.5" disabled={i === sections.length - 1} onClick={() => move(i, i + 1)} title="Move down">
                             <ArrowDown className="h-4 w-4" />
                           </Button>
-                          <Button type="button" variant="ghost" size="sm" className="hidden h-8 px-1.5 sm:inline-flex" onClick={() => duplicate(i)} title="Duplicate">
+                          <Button type="button" variant="ghost" size="sm" className="h-8 px-1.5" onClick={() => duplicate(i)} title="Duplicate">
                             <Copy className="h-4 w-4" />
                           </Button>
                           <Button type="button" variant="ghost" size="sm" className="h-8 px-1.5" onClick={() => patchSection(sec.id, { enabled: !sec.enabled })} title={sec.enabled ? "Hide" : "Show"}>

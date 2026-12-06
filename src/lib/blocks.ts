@@ -1,3 +1,4 @@
+import { CODE_SNIPPETS } from "./code-snippets";
 import type { TemplateCategory } from "./themes";
 import type { BlockItem, MiniSiteSection, SectionType } from "./types";
 
@@ -8,7 +9,7 @@ export function uid(prefix = "b"): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export type BlockGroupId = "intro" | "about" | "services" | "shop" | "media" | "trust" | "contact";
+export type BlockGroupId = "intro" | "about" | "services" | "shop" | "media" | "trust" | "contact" | "custom";
 
 export const BLOCK_GROUPS: { id: BlockGroupId; label: string }[] = [
   { id: "intro", label: "Banners & calls to action" },
@@ -18,6 +19,7 @@ export const BLOCK_GROUPS: { id: BlockGroupId; label: string }[] = [
   { id: "media", label: "Photos & video" },
   { id: "trust", label: "Reviews & trust" },
   { id: "contact", label: "Contact & location" },
+  { id: "custom", label: "Custom code" },
 ];
 
 export type FieldKind = "text" | "textarea" | "image" | "url" | "icon" | "toggle";
@@ -67,7 +69,7 @@ export interface BlockDef {
   fields: FieldDef<SectionKey>[];
   items?: { label: string; fields: FieldDef<ItemKey>[]; blank: () => Omit<BlockItem, "id"> };
   /** Section types with their own list editor in the builder. */
-  special?: "products" | "gallery" | "stats" | "testimonials" | "faq";
+  special?: "products" | "gallery" | "stats" | "testimonials" | "faq" | "code";
   /** Only one of this block per page. */
   single?: boolean;
   create: () => Partial<MiniSiteSection>;
@@ -568,6 +570,28 @@ export const BLOCKS: BlockDef[] = [
       contactWhatsapp: "https://wa.me/919876543210",
       contactEmail: "hello@yourbrand.in",
     }),
+  },
+  /* ---------------- custom code */
+  {
+    type: "code",
+    label: "Custom code (HTML / CSS / JS)",
+    desc: "Write your own HTML, CSS and JavaScript, or start from a ready snippet. Runs in a safe sandbox.",
+    group: "custom",
+    icon: "CodeXml",
+    special: "code",
+    layouts: [
+      { id: "contained", label: "Page width" },
+      { id: "narrow", label: "Narrow (centered)" },
+      { id: "full", label: "Full width, edge to edge" },
+    ],
+    fields: [
+      { key: "heading", label: "Heading above the code (optional)" },
+      { key: "subtitle", label: "Intro line (optional)", wide: true },
+    ],
+    create: () => {
+      const s = CODE_SNIPPETS[0];
+      return { title: "Custom code", html: s.html, css: s.css, js: s.js };
+    },
   },
   {
     type: "links",

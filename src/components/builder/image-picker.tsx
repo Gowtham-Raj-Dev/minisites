@@ -6,6 +6,7 @@ import { ExternalLink, ImagePlus, Loader2, Trash2, TriangleAlert } from "lucide-
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import {
   COMPRESS_URL,
@@ -43,6 +44,7 @@ export function ImagePickerModal({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { confirm, dialog } = useConfirm();
 
   useEffect(() => {
     if (!open || !uid) return;
@@ -88,7 +90,12 @@ export function ImagePickerModal({
   };
 
   const remove = async (img: SiteImage) => {
-    if (!window.confirm("Delete this photo? If it is used on your website, it will disappear there too.")) return;
+    const ok = await confirm({
+      title: "Delete this photo?",
+      message: "It frees one of your 20 photo slots. If the photo is used on your website, it will disappear there too.",
+      confirmLabel: "Delete photo",
+    });
+    if (!ok) return;
     try {
       await deleteSiteImage(img.id);
       setImages((prev) => (prev ?? []).filter((x) => x.id !== img.id));
@@ -104,6 +111,7 @@ export function ImagePickerModal({
 
   return (
     <Modal open={open} onClose={close} title="Your photos" className="max-w-2xl">
+      {dialog}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3">
           <div className="text-xs text-muted-foreground">

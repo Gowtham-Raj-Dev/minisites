@@ -27,6 +27,7 @@ import { BrandIcon } from "@/components/brand/brand-icon";
 import { SOCIAL_PLATFORMS } from "@/lib/constants";
 import { withProtocol } from "@/lib/utils";
 import { useResolvedImages } from "@/lib/site-images";
+import { CodeFrame, type CodeTheme } from "@/components/site/code-frame";
 import {
   categoryOf,
   fontKeyByFamily,
@@ -63,6 +64,7 @@ const TYPE_LABEL: Record<SectionType, string> = {
   columns: "Details",
   quote: "Quote",
   enquiry: "Enquiry",
+  code: "Custom",
 };
 
 function mapEmbed(q: string): string {
@@ -133,6 +135,13 @@ const FADE = "radial-gradient(85% 75% at 50% 35%, #000 35%, transparent 100%)";
 
 function mix(color: string, pct: number) {
   return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+}
+
+/** A border on all four sides, written per side. Elements switch between boxed and
+ *  single-side borders when the template or layout changes, and React must never see
+ *  the `border` shorthand mixed with `borderTop`/`borderLeft` on the same element. */
+function edges(value: string): CSSProperties {
+  return { borderTop: value, borderRight: value, borderBottom: value, borderLeft: value };
 }
 
 /** Background marks for a decoration kind, drawn with the given ink colour. */
@@ -236,22 +245,22 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
       case "card":
         return {
           background: c.surface,
-          border: `1px solid ${c.border}`,
+          ...edges(`1px solid ${c.border}`),
           borderRadius: R,
           boxShadow: dark ? undefined : "0 1px 2px rgba(0,0,0,0.04), 0 14px 34px -24px rgba(0,0,0,0.25)",
         };
       case "glass":
         return {
           background: c.surface,
-          border: `1px solid ${c.border}`,
+          ...edges(`1px solid ${c.border}`),
           borderRadius: R,
           backdropFilter: "blur(16px)",
           WebkitBackdropFilter: "blur(16px)",
         };
       case "brutal":
-        return { background: c.surface, border: `2px solid ${c.border}`, borderRadius: R, boxShadow: `5px 5px 0 ${c.border}` };
+        return { background: c.surface, ...edges(`2px solid ${c.border}`), borderRadius: R, boxShadow: `5px 5px 0 ${c.border}` };
       case "band":
-        return { background: c.surface, border: `1px solid ${c.border}`, borderRadius: R };
+        return { background: c.surface, ...edges(`1px solid ${c.border}`), borderRadius: R };
       case "line":
         return { borderTop: `1px solid ${c.border}` };
       default:
@@ -260,7 +269,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
   })();
 
   /** A framed box even for templates whose sections are unframed. */
-  const boxed: CSSProperties = padded ? surface : { background: c.surface, border: `1px solid ${c.border}`, borderRadius: R };
+  const boxed: CSSProperties = padded ? surface : { background: c.surface, ...edges(`1px solid ${c.border}`), borderRadius: R };
 
   const primaryBtn: CSSProperties = {
     background: c.accent,
@@ -319,7 +328,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
   };
   /** A "links" block in the section list places the links there; otherwise they follow sectionsOrder. */
   const linksBlock = bodySections.find((s) => s.type === "links");
-  const NAV_SKIP = new Set<SectionType>(["cta_contact", "cta_banner", "logos", "quote"]);
+  const NAV_SKIP = new Set<SectionType>(["cta_contact", "cta_banner", "logos", "quote", "code"]);
   const navItems: Cta[] = linksBlock
     ? bodySections
         .filter((s) => !NAV_SKIP.has(s.type) && (s.type !== "links" || realLinks.length > 0))
@@ -968,7 +977,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
                 <div className="mt-8">{ctaButtons(c.text)}</div>
               </div>
               {picture("col-span-2 aspect-[16/10] @3xl:col-span-1 @3xl:row-span-2 @3xl:aspect-auto @3xl:min-h-[360px]")}
-              <div className="flex flex-col justify-between p-5" style={{ ...tile, background: c.accent, color: c.accentText, border: brutal ? tile.border : "none" }}>
+              <div className="flex flex-col justify-between p-5" style={{ ...tile, background: c.accent, color: c.accentText, ...(brutal ? {} : edges("none")) }}>
                 <MapPin className="h-5 w-5" />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] opacity-80">Based in</p>
@@ -1808,7 +1817,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
   const renderPromo = (s: MiniSiteSection) => {
     if (pick(s, ["overlay"])) return renderImageText({ ...s, layout: "overlay" });
     const content = (
-      <div className="grid grid-cols-1 overflow-hidden @3xl:grid-cols-2" style={padded ? surface : { border: `1px solid ${c.border}`, borderRadius: R }}>
+      <div className="grid grid-cols-1 overflow-hidden @3xl:grid-cols-2" style={padded ? surface : { ...edges(`1px solid ${c.border}`), borderRadius: R }}>
         {s.bannerImage ? (
           <div className="relative aspect-[16/10] @3xl:aspect-auto @3xl:min-h-[300px]">
             <img src={s.bannerImage} alt={s.heading || s.title || "Banner"} className="absolute inset-0 h-full w-full object-cover" />
@@ -2050,7 +2059,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
         s,
         <div className="flex flex-col gap-3">
           {items.map((p) => (
-            <div key={p.id} className="flex flex-col gap-4 p-5 @3xl:flex-row @3xl:items-center @3xl:gap-8 @3xl:p-6" style={p.highlight ? { ...softBox, border: `2px solid ${c.accent}` } : softBox}>
+            <div key={p.id} className="flex flex-col gap-4 p-5 @3xl:flex-row @3xl:items-center @3xl:gap-8 @3xl:p-6" style={p.highlight ? { ...softBox, ...edges(`2px solid ${c.accent}`) } : softBox}>
               <div className="min-w-0 @3xl:w-56 @3xl:shrink-0">
                 <div className="flex flex-wrap items-center gap-2">
                   {h3(p.title, "text-xl")}
@@ -2086,7 +2095,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
           <div
             key={p.id}
             className="relative flex flex-col p-7"
-            style={p.highlight ? { ...softBox, border: `2px solid ${c.accent}`, background: `color-mix(in srgb, ${c.accent} ${dark ? 12 : 6}%, ${c.surface})` } : softBox}
+            style={p.highlight ? { ...softBox, ...edges(`2px solid ${c.accent}`), background: `color-mix(in srgb, ${c.accent} ${dark ? 12 : 6}%, ${c.surface})` } : softBox}
           >
             {p.highlight && <div className="absolute -top-3 left-7">{chip("Most popular", c.text, true)}</div>}
             {h3(p.title, "text-xl")}
@@ -2623,6 +2632,40 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
     );
   };
 
+  /** Template values for custom code, as CSS variables inside its sandbox. */
+  const codeTheme: CodeTheme = {
+    accent: c.accent,
+    accentText: c.accentText,
+    text: c.text,
+    muted: c.muted,
+    bg: c.bg,
+    surface: c.surface,
+    border: c.border,
+    radius: t.radius,
+    font: body,
+    headFont: head,
+    fontsHref: fontsUrl([bodyKey, headKey]),
+  };
+
+  const renderCode = (s: MiniSiteSection) => {
+    if (!s.html?.trim() && !s.js?.trim()) return null;
+    const lay = pick(s, ["contained", "narrow", "full"]) ?? "contained";
+    const frame = <CodeFrame html={s.html ?? ""} css={s.css ?? ""} js={s.js ?? ""} theme={codeTheme} title={s.heading || s.title || "Custom code"} />;
+    if (lay === "full") {
+      seq.n += 1;
+      const id = `sec-${s.id}`;
+      const bg = toneBg(s.tone);
+      return (
+        <section key={id} id={sid(id)} className="scroll-mt-20" style={bg ? { background: bg } : undefined}>
+          {s.heading && <div className={`${wrap} pt-14 @3xl:pt-20`}>{sectionHead(s.heading, s.subtitle, TYPE_LABEL.code)}</div>}
+          {frame}
+        </section>
+      );
+    }
+    const content = lay === "narrow" ? <div className="mx-auto max-w-2xl">{frame}</div> : frame;
+    return shell(`sec-${s.id}`, s.heading || s.title || "Custom code", s.subtitle, TYPE_LABEL.code, content, { bare: !s.heading, tone: s.tone });
+  };
+
   const renderSection = (s: MiniSiteSection) => {
     switch (s.type) {
       case "links":
@@ -2651,6 +2694,8 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
         return renderQuote(s);
       case "enquiry":
         return renderEnquiry(s);
+      case "code":
+        return renderCode(s);
       case "words":
         return renderWords(s);
       case "products":

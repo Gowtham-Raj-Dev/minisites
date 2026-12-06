@@ -42,7 +42,8 @@ export type SectionType =
   | "cta_banner"
   | "columns"
   | "quote"
-  | "enquiry";
+  | "enquiry"
+  | "code";
 
 /** One row of a list block (features, plans, team, steps, logos, hours, columns). */
 export interface BlockItem {
@@ -116,6 +117,10 @@ export interface MiniSiteSection {
   mapQuery?: string;
   // video
   videoUrl?: string;
+  // custom code (runs in a sandboxed frame)
+  html?: string;
+  css?: string;
+  js?: string;
   // words
   heading?: string;
   body?: string;
