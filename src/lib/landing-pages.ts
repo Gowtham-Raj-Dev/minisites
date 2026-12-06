@@ -29,10 +29,10 @@ export const LANDING_PAGES: LandingPage[] = [
     alsoFor: ["small website builder", "free micro website", "one page website"],
     title: "Free Mini Website Builder: Publish a Small Site in Minutes",
     description:
-      "Build a complete multi-section mini website for free with products, story sections, photo galleries, reviews, FAQs and separate desktop & mobile layouts.",
+      "Build a complete multi-section mini website for free with products, story sections, photo galleries, reviews, FAQs and 48 ready-made website templates.",
     h1: "A free mini website builder that feels crafted for your brand",
     intro:
-      "You don't need bulky drag-and-drop templates or monthly hosting subscriptions to have a clean website on the web. MiniSites gives you 8 modular website sections, 30+ curated themes, custom theme controls, and separate mobile and desktop layouts at minisites.codelove.in/yourname.",
+      "You don't need bulky drag-and-drop templates or monthly hosting subscriptions to have a clean website on the web. MiniSites gives you 8 modular website sections and 48 complete website templates that fit phones and desktops at minisites.codelove.in/yourname.",
     sections: [
       {
         heading: "What your small website includes",
@@ -41,8 +41,8 @@ export const LANDING_PAGES: LandingPage[] = [
         ],
         bullets: [
           "8 modular website sections: Words, Products, Gallery, Banner, Stats, Reviews, FAQ & Contact CTA",
-          "Separate Desktop Layouts (Bento, Split Hero, Magazine) and Mobile Designs",
-          "Custom Theme Studio with gradients, dot/grid backgrounds, glass surfaces and fonts",
+          "48 website templates across 10 categories, built for phone and desktop",
+          "Your own brand colour, font and hero picture on any template",
           "Clean direct web address at minisites.codelove.in/yourname plus printable QR code",
           "Live site visit and interaction analytics",
         ],
@@ -57,16 +57,16 @@ export const LANDING_PAGES: LandingPage[] = [
     steps: [
       "Sign in with Google or email to reserve minisites.codelove.in/yourname.",
       "Add your brand identity plus Story, Products, Gallery, FAQ or Review sections.",
-      "Pick a theme preset or customize Mobile & Desktop layouts separately and publish.",
+      "Pick a website template, set your brand colour and publish.",
     ],
     faqs: [
       {
         question: "Is MiniSites really free?",
-        answer: "Yes — all 8 website blocks, 30+ themes, dual device layouts, QR codes and analytics are included for ₹0.",
+        answer: "Yes — all 8 website blocks, 48 templates, QR codes and analytics are included for ₹0.",
       },
       {
         question: "Do I need coding or design skills?",
-        answer: "None at all. Every block snaps cleanly into your chosen Desktop and Mobile layout automatically.",
+        answer: "None at all. Every block snaps cleanly into your chosen template on phone and desktop automatically.",
       },
     ],
     related: ["small-business-mini-site", "portfolio-mini-website", "product-catalog-website"],
@@ -138,14 +138,14 @@ export const LANDING_PAGES: LandingPage[] = [
       },
     ],
     steps: [
-      "Claim your name URL and choose an Editorial, Terminal or Studio Dark theme.",
+      "Claim your name URL and choose the Developer, Resume or Studio Mono template.",
       "Add Metrics, About Words, Project Gallery & Work Experience cards.",
       "Enable Bento or Magazine desktop layout and share on GitHub, LinkedIn and résumés.",
     ],
     faqs: [
       {
-        question: "Can my desktop portfolio look wider than mobile?",
-        answer: "Yes — pick Bento Grid or Split Hero for Desktop while keeping Mobile as a crisp vertical Card Stack.",
+        question: "Does my portfolio use the full width on desktop?",
+        answer: "Yes — templates like Developer and Creator spread into sidebars and multi-column grids on desktop and stack neatly on phones.",
       },
     ],
     related: ["freelancer-one-page-site", "photography-gallery-site", "free-mini-website-builder"],
@@ -246,7 +246,7 @@ export const LANDING_PAGES: LandingPage[] = [
     steps: [
       "Claim your creator handle at minisites.codelove.in/yourname.",
       "Add Audience Stats, Featured Media Links, Merch Products and Collab CTA.",
-      "Style with Neon, Velvet Dusk or Custom Theme Studio.",
+      "Style it with the Musician, Party Night or Creator template.",
     ],
     faqs: [
       {
@@ -271,12 +271,12 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: "Gallery grids with clean aspect control",
         body: [
-          "Switch gallery frames between Landscape, Square and Portrait proportions with custom captions, paired with an Editorial or Paper Ink theme.",
+          "Switch gallery frames between Landscape, Square and Portrait proportions with custom captions, paired with the Photographer or Artist template.",
         ],
       },
     ],
     steps: [
-      "Select an Editorial, Nordic Mist or Studio Noir theme.",
+      "Select the Photographer, Filmmaker or Artist template.",
       "Add a Gallery section with your curated shots and captions.",
       "Include service packages and a WhatsApp / email booking CTA.",
     ],

@@ -80,10 +80,10 @@ export function Features() {
               Separate Mobile &amp; Desktop
             </span>
             <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
-              12 Mobile + 12 Desktop Layouts
+              48 Website Templates
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              Show a Bento Grid or Split Hero on widescreen monitors, and a sleek Card Deck on phones.
+              Cafés, shops, salons, studios, resumes and weddings — every design fits phones and widescreens.
             </p>
             <div className="mt-6 grid flex-1 grid-cols-2 gap-3">
               <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-3">
@@ -163,13 +163,13 @@ export function Features() {
           <article className={cn(CARD, "lg:col-span-4")}>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               <Wand2 className="h-3.5 w-3.5" />
-              Custom Theme Studio
+              Your Brand Style
             </span>
             <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
               Craft your own visual identity
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              Tune gradients, dot/grid patterns, surface glass opacity, fonts, corners and accent hues live.
+              Pick your brand colour, swap the font and add your own hero picture — the template keeps its layout.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {["#4f46e5", "#f97316", "#0ea5e9", "#10b981", "#ec4899"].map((c) => (

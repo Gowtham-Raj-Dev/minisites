@@ -9,7 +9,7 @@ export const BRAND = {
   url: "https://minisites.codelove.in",
   seoTitle: "Free Small Website Builder & Micro-Site Studio | MiniSites by CodeLove",
   description:
-    "Create your own custom small website at minisites.codelove.in/yourname for free. Build product catalogs, story & about sections, photo galleries, reviews, FAQs & socials with separate Mobile & Desktop layouts.",
+    "Create your own custom small website at minisites.codelove.in/yourname for free. Build product catalogs, story & about sections, photo galleries, reviews, FAQs & socials using 48 ready-made website templates.",
 };
 
 export const CONTACT_EMAIL = "support@codelove.in";
@@ -47,11 +47,11 @@ export const PRIVACY_NOTICE =
   "Your small website belongs to you. MiniSites stores your sections, product cards, photo galleries, layouts and analytics securely in your Firebase project, synced cleanly across your devices.";
 
 export const COMING_SOON = [
-  "Browser & Mobile Website Layouts",
+  "48 Website Templates (Phone & Desktop)",
   "Product Catalog with Prices",
   "Photo Gallery Grids",
   "Rich Story & Words Blocks",
-  "Custom Theme Studio",
+  "Brand Colour, Font & Hero Image",
   "WhatsApp Order & Booking CTA",
   "Clean /yourname Web Addresses",
   "100% Free Forever",
@@ -120,7 +120,7 @@ export const HOW_IT_WORKS = [
     step: 2,
     title: "Build with Sections & Themes",
     description:
-      "Add Words, Products, Galleries, Banners, Stats, Reviews & FAQs — then pick Mobile & Desktop layouts.",
+      "Add Words, Products, Galleries, Banners, Stats, Reviews & FAQs — then pick one of 48 website templates.",
     icon: "ListPlus",
   },
   {
@@ -141,14 +141,14 @@ export const ROADMAP = [
   },
   {
     phase: "Phase 2",
-    title: "12 Mobile + 12 Desktop Layouts",
-    description: "Customize phone and widescreen desktop views independently with live preview.",
+    title: "48 Website Templates",
+    description: "Complete designs for cafés, shops, salons, studios, resumes, weddings and more — each fits phones and desktops.",
     status: "live" as const,
   },
   {
     phase: "Phase 3",
-    title: "Custom Theme Studio",
-    description: "Design gradients, patterns, card opacity, shadows, fonts & accents.",
+    title: "Brand Colour, Font & Hero Image",
+    description: "Make any template yours with your colour, a font from 20 choices and your own hero picture.",
     status: "live" as const,
   },
   {
@@ -173,12 +173,12 @@ export const FAQS = [
   {
     question: "Is MiniSites free?",
     answer:
-      "Yes — 100% free with unlimited sections, unlimited links, 30+ website themes, custom theme studio, QR codes, and real-time analytics.",
+      "Yes — 100% free with unlimited sections, unlimited links, 48 website templates, custom brand colour and font, QR codes, and real-time analytics.",
   },
   {
-    question: "Can my mobile design and desktop design look different?",
+    question: "Will my website look good on phones and desktops?",
     answer:
-      "Yes! Under Design & Layouts → Advanced, choose independently from 12 Mobile Designs (like Card Stack, App Dock, Editorial) and 12 Desktop Website Layouts (like Bento Grid, Split Hero, Magazine, Portfolio Cards), and test both in the live preview.",
+      "Yes. Every one of the 48 templates is built to fit both: menus fold into a phone menu, grids stack into one column, and you can check both views in the live preview before sharing.",
   },
   {
     question: "Do I need coding or hosting setup?",

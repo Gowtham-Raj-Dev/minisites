@@ -115,8 +115,7 @@ export const HOME_JSON_LD = {
       offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
       featureList: [
         "Modular Sections (Words, Products, Gallery, Banner, Stats, Testimonials, FAQ, Contact)",
-        `${THEMES.length} Mobile & Desktop Mini-Website Themes`,
-        "12 Mobile Designs & 12 Desktop Layouts",
+        `${THEMES.length} Website Templates in 10 Categories`,
         "Custom Theme Studio & Live Preview",
         "Real-time View & Click Analytics",
       ],

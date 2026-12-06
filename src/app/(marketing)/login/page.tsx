@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const PERKS = [
   "8 modular blocks: Store, Gallery, Story, Reviews & FAQs",
-  `${THEMES.length} themes + separate Mobile & Desktop layouts`,
+  `${THEMES.length} full website templates that fit phone & desktop`,
   "Live visit & product click analytics synced to cloud",
   "Free forever at minisites.codelove.in/yourname",
 ];

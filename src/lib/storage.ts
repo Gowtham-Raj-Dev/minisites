@@ -28,8 +28,6 @@ export function emptyData(displayName = "", avatar = ""): AppData {
       bio: "",
       location: "",
       website: "",
-      mobileLayout: "stack",
-      desktopLayout: "bento",
       sectionsOrder: "before_links",
     },
     links: [],

@@ -2,7 +2,34 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MobileLayoutCard, SHOWCASE_SLIDES } from "@/components/marketing/mini-profile";
+import { TemplateThumb } from "@/components/site/template-thumb";
+import { categoryOf, getTheme } from "@/lib/themes";
+import { sampleData } from "@/lib/site-samples";
+
+const SHOWCASE_IDS = [
+  "cafe-cream",
+  "agency-noir",
+  "boutique",
+  "salon-luxe",
+  "developer",
+  "street-food",
+  "wedding",
+  "saas",
+  "photographer",
+  "kids-class",
+  "gym-power",
+  "real-estate",
+];
+
+const SHOWCASE_SLIDES = SHOWCASE_IDS.map((id) => {
+  const template = getTheme(id);
+  return {
+    id,
+    template,
+    label: categoryOf(template).label,
+    data: sampleData(template.category, id),
+  };
+});
 
 const SPEED = 38;
 const RESUME_DELAY_MS = 2000;
@@ -10,7 +37,7 @@ const RESUME_DELAY_MS = 2000;
 const ARROW_CLASS =
   "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Seamless carousel showcasing 10 different website layouts inside uniform mobile frames. */
+/** Seamless carousel of website templates, each rendered live inside a phone frame. */
 export function ThemeCarousel() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
@@ -136,7 +163,7 @@ export function ThemeCarousel() {
     <div
       role="region"
       aria-roledescription="carousel"
-      aria-label="Different mini website layouts"
+      aria-label="Mini website templates"
       className="mt-10"
     >
       <div
@@ -161,10 +188,18 @@ export function ThemeCarousel() {
                 aria-hidden={copy > 0}
                 className="w-48 shrink-0 sm:w-52"
               >
-                <MobileLayoutCard slide={slide} />
+                <div className="rounded-[2rem] border-[6px] border-zinc-900 bg-zinc-900 shadow-xl shadow-black/30 ring-1 ring-white/10">
+                  <TemplateThumb
+                    data={slide.data}
+                    templateId={slide.id}
+                    virtualWidth={390}
+                    className="aspect-[9/18] w-full rounded-[1.55rem]"
+                    background={slide.template.colors.bg}
+                  />
+                </div>
                 <div className="mt-3.5 text-center">
-                  <p className="text-sm font-semibold">{slide.layoutName}</p>
-                  <p className="text-xs text-muted-foreground">{slide.tag}</p>
+                  <p className="text-sm font-semibold">{slide.template.name}</p>
+                  <p className="text-xs text-muted-foreground">{slide.label}</p>
                 </div>
               </li>
             ))
@@ -176,7 +211,7 @@ export function ThemeCarousel() {
         <button
           type="button"
           onClick={() => nudge(-1)}
-          aria-label="Previous layout"
+          aria-label="Previous template"
           className={ARROW_CLASS}
         >
           <ChevronLeft className="h-5 w-5" />
@@ -184,7 +219,7 @@ export function ThemeCarousel() {
         <button
           type="button"
           onClick={() => nudge(1)}
-          aria-label="Next layout"
+          aria-label="Next template"
           className={ARROW_CLASS}
         >
           <ChevronRight className="h-5 w-5" />

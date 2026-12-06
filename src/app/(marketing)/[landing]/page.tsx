@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Prose } from "@/components/marketing/prose";
-import { MiniProfile, SAMPLE_PROFILES } from "@/components/marketing/mini-profile";
+import { TemplateThumb } from "@/components/site/template-thumb";
 import { BLOG_POSTS } from "@/lib/blog";
 import { BRAND } from "@/lib/constants";
 import { getLandingPage, LANDING_PAGES } from "@/lib/landing-pages";
+import { sampleData } from "@/lib/site-samples";
+import { getTheme } from "@/lib/themes";
 import { OG_IMAGE } from "@/lib/seo";
 
 // Only the pages listed in LANDING_PAGES exist; anything else is a 404.
@@ -48,8 +50,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const PREVIEW_THEMES = ["midnight", "pop", "ocean"];
-const PREVIEW_PROFILES = [SAMPLE_PROFILES.creator, SAMPLE_PROFILES.business, SAMPLE_PROFILES.developer];
+const PREVIEW_TEMPLATES = ["cafe-cream", "corporate", "developer", "boutique", "salon-luxe", "saas"];
 
 export default async function LandingPageRoute({ params }: Params) {
   const { landing } = await params;
@@ -57,6 +58,7 @@ export default async function LandingPageRoute({ params }: Params) {
   if (!page) notFound();
 
   const index = LANDING_PAGES.indexOf(page);
+  const previewTemplate = getTheme(PREVIEW_TEMPLATES[index % PREVIEW_TEMPLATES.length]);
   const related = page.related
     .map((slug) => getLandingPage(slug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -98,12 +100,16 @@ export default async function LandingPageRoute({ params }: Params) {
             </div>
           </div>
           <div className="mx-auto w-56 sm:w-64">
-            <MiniProfile
-              profile={PREVIEW_PROFILES[index % PREVIEW_PROFILES.length]}
-              themeId={PREVIEW_THEMES[index % PREVIEW_THEMES.length]}
-              label={`Example ${page.keyword} mini website`}
-              className="h-[30rem] w-full"
-            />
+            <div className="rounded-[2.2rem] border-[7px] border-zinc-900 bg-zinc-900 shadow-2xl shadow-black/30 ring-1 ring-white/10">
+              <TemplateThumb
+                data={sampleData(previewTemplate.category, previewTemplate.id)}
+                templateId={previewTemplate.id}
+                virtualWidth={390}
+                full
+                className="h-[30rem] w-full rounded-[1.75rem]"
+                background={previewTemplate.colors.bg}
+              />
+            </div>
           </div>
         </Container>
       </section>

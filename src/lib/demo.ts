@@ -11,8 +11,6 @@ export const DEMO_DATA: AppData = {
     bio: "Full-stack maker, designer & creator. Building digital products, stores & mini websites for modern brands.",
     location: "Chennai, India",
     website: "codelove.in",
-    mobileLayout: "stack",
-    desktopLayout: "bento",
     sectionsOrder: "after_links",
   },
   links: [
@@ -106,7 +104,7 @@ export const DEMO_DATA: AppData = {
     whatsapp: "https://wa.me/919876543210",
     github: "https://github.com",
   },
-  themeId: "bento-slate",
+  themeId: "creator",
   settings: {
     showPrivacyBadge: true,
     showSocialIcons: true,
