@@ -131,7 +131,7 @@ export const LANDING_PAGES: LandingPage[] = [
           "Pair a Key Metrics strip (shipped apps, years of experience, client outcomes) with a Gallery Showcase and Story section explaining your stack and strengths.",
         ],
         bullets: [
-          "Desktop Split Hero or Bento Grid layouts ideal for laptops and recruiters",
+          "Templates that spread into wide grids on laptops and stack neatly on phones",
           "Project cards with thumbnails, tags and live demo/GitHub links",
           "Client endorsement quotes and downloadable résumé links",
         ],
@@ -140,7 +140,7 @@ export const LANDING_PAGES: LandingPage[] = [
     steps: [
       "Claim your name URL and choose the Developer, Resume or Studio Mono template.",
       "Add Metrics, About Words, Project Gallery & Work Experience cards.",
-      "Enable Bento or Magazine desktop layout and share on GitHub, LinkedIn and résumés.",
+      "Add a Steps / Timeline block for your experience and share the link on GitHub, LinkedIn and résumés.",
     ],
     faqs: [
       {

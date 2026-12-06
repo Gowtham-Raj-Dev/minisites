@@ -26,6 +26,7 @@ import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { SOCIAL_PLATFORMS } from "@/lib/constants";
 import { withProtocol } from "@/lib/utils";
+import { useResolvedImages } from "@/lib/site-images";
 import {
   categoryOf,
   fontKeyByFamily,
@@ -195,8 +196,10 @@ interface Cta {
   trackId?: string;
 }
 
-export function SiteView({ data, templateId, preview = false, thumb = false, skipFonts = false, onTrack }: SiteViewProps) {
+export function SiteView({ data: rawData, templateId, preview = false, thumb = false, skipFonts = false, onTrack }: SiteViewProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Photos are stored as `fsimg://` references; swap them for the real images. */
+  const data = useResolvedImages(rawData);
   const t = getTheme(templateId ?? data.themeId);
   const { profile, socials, settings } = data;
   const links = data.links ?? [];

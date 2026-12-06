@@ -20,6 +20,8 @@ import {
 } from "@/lib/themes";
 import { sampleData } from "@/lib/site-samples";
 import { cn } from "@/lib/utils";
+import { useImagePicker } from "@/components/builder/image-picker";
+import { isImageRef, useImageSrc } from "@/lib/site-images";
 import type { AppData, ProfileData } from "@/lib/types";
 
 const HERO_IMAGES = [
@@ -133,10 +135,14 @@ export default function ThemesPage() {
     return map;
   }, []);
 
+  const picker = useImagePicker();
+  const heroUrl = data?.profile.customBg?.match(/url\(\s*['"]?(.*?)['"]?\s*\)/)?.[1] ?? "";
+  const heroSrc = useImageSrc(heroUrl);
+
   if (!ready || !data) return <div className="h-96 rounded-2xl skeleton" />;
 
   const current = getTheme(data.themeId);
-  const heroUrl = data.profile.customBg?.match(/url\(\s*['"]?(.*?)['"]?\s*\)/)?.[1] ?? "";
+  const heroIsOwn = isImageRef(heroUrl);
   const hasHeroSection = (data.sections ?? []).some((s) => s.type === "hero_banner" && s.enabled !== false && s.bannerImage);
 
   const patchProfile = (patch: Partial<ProfileData>, msg?: string) => {
@@ -151,35 +157,7 @@ export default function ThemesPage() {
 
   const setHeroImage = (url: string, label: string) => patchProfile({ customBg: url ? `url('${url}')` : "" }, label);
 
-  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new window.Image();
-      img.onload = () => {
-        const MAX = 1600;
-        const scale = Math.min(1, MAX / img.width);
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-        update((p) => ({
-          ...p,
-          profile: {
-            ...p.profile,
-            uploadedBgImages: [dataUrl, ...(p.profile.uploadedBgImages ?? [])].slice(0, 5),
-            customBg: `url('${dataUrl}')`,
-          },
-        }));
-        showToast("Hero image uploaded");
-      };
-      img.src = event.target?.result as string;
-    };
-    reader.readAsDataURL(file);
-  };
+  const chooseHeroPhoto = () => picker.pick((src) => setHeroImage(src, "Hero image applied"), heroUrl);
 
   const removeUpload = (index: number) => {
     update((p) => {
@@ -205,6 +183,7 @@ export default function ThemesPage() {
   return (
     <div className="space-y-6">
       <link rel="stylesheet" href={ALL_FONTS_URL} />
+      {picker.modal}
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div>
@@ -416,11 +395,20 @@ export default function ThemesPage() {
                   {hasHeroSection && " Your Hero Banner section already has its own image, which is used first."}
                 </p>
                 <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
-                  <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs font-semibold text-muted-foreground hover:border-primary/50 hover:text-foreground">
+                  <button
+                    type="button"
+                    onClick={chooseHeroPhoto}
+                    className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs font-semibold text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                  >
                     <Upload className="h-4 w-4" />
-                    Upload
-                    <input type="file" accept="image/*" className="hidden" onChange={handleUpload} />
-                  </label>
+                    Your photos
+                  </button>
+                  {heroIsOwn && heroSrc && (
+                    <button type="button" onClick={chooseHeroPhoto} className="block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-xl border border-primary ring-2 ring-primary/40">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={heroSrc} alt="Your hero photo" className="h-full w-full object-cover" />
+                    </button>
+                  )}
                   {(data.profile.uploadedBgImages ?? []).map((src, i) => (
                     <div key={`up-${i}`} className="group relative">
                       <button

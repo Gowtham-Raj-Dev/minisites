@@ -33,7 +33,7 @@ const NAV = [
   { label: "Site Identity", href: "/dashboard/profile", icon: UserCircle },
   { label: "Website Builder", href: "/dashboard/sections", icon: Layers },
   { label: "Action Links", href: "/dashboard/links", icon: Link2 },
-  { label: "Design & Layouts", href: "/dashboard/themes", icon: Palette },
+  { label: "Website Templates", href: "/dashboard/themes", icon: Palette },
   { label: "Social Bar", href: "/dashboard/socials", icon: Share2 },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];

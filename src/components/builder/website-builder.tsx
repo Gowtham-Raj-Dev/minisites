@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -28,6 +28,8 @@ import { Icon } from "@/components/ui/icon";
 import { PreviewFrame } from "@/components/profile/preview-frame";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { SAMPLE_IMAGES, useImagePicker } from "@/components/builder/image-picker";
+import { COMPRESS_URL, MAX_IMAGES, isImageRef, useImageSrc } from "@/lib/site-images";
 import { categoryOf, getTheme } from "@/lib/themes";
 import {
   BLOCKS,
@@ -48,34 +50,7 @@ import type { AppData, BlockItem, MiniSiteSection, ProductCardItem, SectionTone,
 
 /* ---------------------------------------------------------------- helpers */
 
-function compressImage(file: File, maxDim = 1000): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Read failed"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Invalid image"));
-      img.onload = () => {
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return resolve(reader.result as string);
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/webp", 0.72));
-      };
-      img.src = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-const PRESET_IMAGES = ["bg-1.webp", "bg-2.jpg", "bg-4.jpg", "bg-5.jpg", "bg-6.jpg", "bg-7.jpg", "bg-8.jpg", "bg-9.webp", "bg-10.jpg"].map(
-  (f) => `/bg-images/${f}`,
-);
+const PRESET_IMAGES = SAMPLE_IMAGES;
 
 const TONES: { id: SectionTone; label: string }[] = [
   { id: "default", label: "Template" },
@@ -83,7 +58,13 @@ const TONES: { id: SectionTone; label: string }[] = [
   { id: "tint", label: "Brand tint" },
 ];
 
-type Upload = (cb: (url: string) => void) => void;
+type Upload = (cb: (url: string) => void, current?: string) => void;
+
+/** Thumbnail for any image value (photo reference, link or data URL). */
+function Thumb({ src, className }: { src?: string; className: string }) {
+  const shown = useImageSrc(src);
+  return shown ? <img src={shown} alt="" className={className} /> : <span className={cn(className, "block bg-muted")} />;
+}
 
 function sectionName(s: MiniSiteSection) {
   const def = BLOCK_BY_TYPE[s.type];
@@ -93,48 +74,29 @@ function sectionName(s: MiniSiteSection) {
 /* ---------------------------------------------------------------- small fields */
 
 function ImageField({ value, onChange, upload }: { value?: string; onChange: (v: string) => void; upload: Upload }) {
-  const [presets, setPresets] = useState(false);
+  const own = value?.startsWith("data:") || isImageRef(value);
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        {value ? (
-          <img src={value} alt="" className="h-11 w-14 shrink-0 rounded-lg border border-border object-cover" />
-        ) : (
-          <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground">
-            <ImagePlus className="h-4 w-4" />
-          </span>
-        )}
-        <Input
-          value={value?.startsWith("data:") ? "Uploaded image" : value || ""}
-          readOnly={value?.startsWith("data:")}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Paste an image link or upload"
-        />
-        <Button type="button" size="sm" variant="outline" onClick={() => upload(onChange)} title="Upload image">
+    <div className="flex items-center gap-2">
+      {value ? (
+        <Thumb src={value} className="h-11 w-14 shrink-0 rounded-lg border border-border object-cover" />
+      ) : (
+        <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground">
           <ImagePlus className="h-4 w-4" />
+        </span>
+      )}
+      <Input
+        value={own ? "Your photo" : value || ""}
+        readOnly={own}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Paste an image link, or choose a photo"
+      />
+      <Button type="button" size="sm" variant="outline" onClick={() => upload(onChange, value)} title="Choose or upload a photo">
+        <ImagePlus className="h-4 w-4" /> <span className="hidden sm:inline">Photo</span>
+      </Button>
+      {value && (
+        <Button type="button" size="sm" variant="ghost" onClick={() => onChange("")} title="Remove image">
+          <X className="h-4 w-4" />
         </Button>
-        {value && (
-          <Button type="button" size="sm" variant="ghost" onClick={() => onChange("")} title="Remove image">
-            <X className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
-      <button type="button" onClick={() => setPresets((v) => !v)} className="cursor-pointer text-xs font-medium text-primary hover:underline">
-        {presets ? "Hide sample pictures" : "Pick a sample picture"}
-      </button>
-      {presets && (
-        <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-9">
-          {PRESET_IMAGES.map((src) => (
-            <button
-              key={src}
-              type="button"
-              onClick={() => onChange(src)}
-              className={cn("cursor-pointer overflow-hidden rounded-md border-2", value === src ? "border-primary" : "border-transparent")}
-            >
-              <img src={src} alt="" className="aspect-square w-full object-cover" />
-            </button>
-          ))}
-        </div>
       )}
     </div>
   );
@@ -387,7 +349,7 @@ function GalleryEditor({ sec, patch, upload }: { sec: MiniSiteSection; patch: (p
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {list.map((im, i) => (
           <div key={im.id} className="overflow-hidden rounded-xl border border-border bg-background">
-            <img src={im.url} alt="" className="aspect-video w-full object-cover" />
+            <Thumb src={im.url} className="aspect-video w-full object-cover" />
             <div className="space-y-1.5 p-2">
               <Input className="h-9 text-xs" placeholder="Caption" value={im.caption || ""} onChange={(e) => set(list.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} />
               <RowTools index={i} count={list.length} onMove={(d) => set(moveIn(list, i, d))} onDelete={() => set(list.filter((_, j) => j !== i))} />
@@ -397,7 +359,7 @@ function GalleryEditor({ sec, patch, upload }: { sec: MiniSiteSection; patch: (p
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="sm" variant="outline" onClick={() => upload((url) => set([...list, { id: uid("g"), url, caption: "" }]))}>
-          <ImagePlus className="h-3.5 w-3.5" /> Upload photo
+          <ImagePlus className="h-3.5 w-3.5" /> Add photo
         </Button>
         <Button
           type="button"
@@ -659,7 +621,8 @@ function SectionEditor({
 
 /* ---------------------------------------------------------------- page */
 
-/** Firestore keeps one document per site; it must stay under 1 MB (uploaded photos live inside it). */
+/** Firestore keeps one document per site (1 MB cap). New photos live in their own documents;
+ *  only older inline photos still count here. */
 const DOC_LIMIT = 1024 * 1024;
 
 export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (prev: AppData) => AppData) => void }) {
@@ -671,8 +634,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   const [group, setGroup] = useState<BlockGroupId | "all">("all");
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
-  const uploadRef = useRef<((url: string) => void) | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const picker = useImagePicker();
 
   const filteredBlocks = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -691,34 +653,15 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   const firstHeroId = sections.find((s) => s.type === "hero_banner" && s.enabled !== false)?.id;
   const sectionsOrder = data.profile.sectionsOrder || "after_links";
 
-  const upload: Upload = (cb) => {
-    uploadRef.current = cb;
-    fileRef.current?.click();
-  };
-
-  const onFile = async (file?: File) => {
-    if (!file || !uploadRef.current) return;
-    if (file.size > 6 * 1024 * 1024) {
-      showToast("Choose an image under 6MB", "Too large");
-      return;
-    }
-    if (docBytes > DOC_LIMIT * 0.85) {
-      showToast("Site storage is almost full. Remove a few uploaded photos or use image links.", "Storage full");
-      return;
-    }
-    try {
-      uploadRef.current(await compressImage(file));
-      showToast("Image added");
-    } catch {
-      showToast("Could not read this image", "Error");
-    }
-  };
+  const upload: Upload = (cb, current) => picker.pick(cb, current);
 
   const setSections = (next: MiniSiteSection[], msg?: string) => {
     update((prev) => ({ ...prev, sections: next }));
     if (msg) showToast(msg);
   };
-  const patchSection = (id: string, p: Partial<MiniSiteSection>) => setSections(sections.map((s) => (s.id === id ? { ...s, ...p } : s)));
+  /** Applied to the latest data, so a photo chosen later in the picker never overwrites newer edits. */
+  const patchSection = (id: string, p: Partial<MiniSiteSection>) =>
+    update((prev) => ({ ...prev, sections: (prev.sections ?? []).map((s) => (s.id === id ? { ...s, ...p } : s)) }));
 
   const insertBlock = (type: SectionType) => {
     const def = BLOCK_BY_TYPE[type];
@@ -791,16 +734,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
       <div className="min-w-0 space-y-5">
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(e) => {
-            void onFile(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
+        {picker.modal}
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -994,18 +928,27 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           </div>
         </Card>
 
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="shrink-0">Site storage</span>
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-            <span
-              className={cn("block h-full rounded-full", docPct > 85 ? "bg-red-500" : docPct > 65 ? "bg-amber-500" : "bg-primary")}
-              style={{ width: `${Math.max(docPct, 2)}%` }}
-            />
-          </span>
-          <span className="shrink-0 tabular-nums">
-            {Math.round(docBytes / 1024)} KB / 1 MB
-          </span>
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Photos: up to {MAX_IMAGES} per account, JPG or WebP, under 100 KB each.{" "}
+          <a href={COMPRESS_URL} target="_blank" rel="noopener" className="font-medium text-primary hover:underline">
+            Compress a photo free
+          </a>
+        </p>
+
+        {docPct >= 50 && (
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="shrink-0">Site data</span>
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+              <span className={cn("block h-full rounded-full", docPct > 85 ? "bg-red-500" : "bg-amber-500")} style={{ width: `${docPct}%` }} />
+            </span>
+            <span className="shrink-0 tabular-nums">{Math.round(docBytes / 1024)} KB / 1 MB</span>
+          </div>
+        )}
+        {docPct >= 50 && (
+          <p className="text-xs text-amber-600 dark:text-amber-400">
+            Older photos are saved inside your site data. Re-add them from “Your photos” to free space.
+          </p>
+        )}
 
         <p className="text-xs text-muted-foreground">
           Tip: button links can jump to a section. Use <code className="rounded bg-muted px-1">#contact</code>,{" "}

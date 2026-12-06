@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useImagePicker } from "@/components/builder/image-picker";
+import { useImageSrc } from "@/lib/site-images";
 import { Check, Copy, Download, ImagePlus, QrCode, Trash2, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,7 +27,8 @@ export default function ProfilePage() {
   const { showToast } = useToast();
   const [form, setForm] = useState<ProfileData | null>(null);
   const [saved, setSaved] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const picker = useImagePicker();
+  const avatarSrc = useImageSrc(form?.avatar);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
 
@@ -95,16 +98,6 @@ export default function ProfilePage() {
   const set = (key: keyof ProfileData, value: string) =>
     setForm((f) => (f ? { ...f, [key]: value } : f));
 
-  const handleAvatar = (file: File) => {
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Please choose an image under 2MB.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => set("avatar", reader.result as string);
-    reader.readAsDataURL(file);
-  };
-
   const handleSave = () => {
     if (usernameTaken) return;
     update((prev) => ({ ...prev, profile: form }));
@@ -133,10 +126,11 @@ export default function ProfilePage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-5">
-              {form.avatar ? (
+              {picker.modal}
+              {form.avatar && avatarSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={form.avatar}
+                  src={avatarSrc}
                   alt="Avatar"
                   className="h-20 w-20 rounded-full object-cover"
                 />
@@ -149,9 +143,9 @@ export default function ProfilePage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => fileRef.current?.click()}
+                  onClick={() => picker.pick((src) => set("avatar", src), form.avatar)}
                 >
-                  <ImagePlus className="h-4 w-4" /> Upload
+                  <ImagePlus className="h-4 w-4" /> Choose photo
                 </Button>
                 {form.avatar && (
                   <Button
@@ -162,15 +156,6 @@ export default function ProfilePage() {
                     <Trash2 className="h-4 w-4" /> Remove
                   </Button>
                 )}
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) =>
-                    e.target.files?.[0] && handleAvatar(e.target.files[0])
-                  }
-                />
               </div>
             </div>
           </CardContent>

@@ -1,0 +1,174 @@
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, where } from "firebase/firestore";
+import { getFirebaseDb, isFirebaseConfigured } from "./firebase";
+
+/** Site photos live in Firestore, one document per photo (`siteImages/{id}`), so the site
+ *  document itself stays small. Pages store a reference like `fsimg://<id>`. */
+
+export const MAX_IMAGES = 20;
+export const MAX_IMAGE_BYTES = 100 * 1024;
+export const ALLOWED_TYPES = ["image/jpeg", "image/webp"];
+export const COMPRESS_URL = "https://iloveconvert.codelove.in/tools/image-tools/image-compressor";
+export const RESIZE_URL = "https://iloveconvert.codelove.in/tools/image-tools/image-resizer";
+const REF = "fsimg://";
+const COLLECTION = "siteImages";
+
+export interface SiteImage {
+  id: string;
+  ref: string;
+  data: string;
+  bytes: number;
+  name: string;
+}
+
+export type ImageCheck = { ok: true } | { ok: false; reason: "type" | "size"; message: string };
+
+export function formatKb(bytes: number): string {
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** Only small JPG / WebP files are accepted; bigger ones should be compressed first. */
+export function checkImage(file: File): ImageCheck {
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    const ext = (file.name.split(".").pop() || file.type || "this").toUpperCase();
+    return { ok: false, reason: "type", message: `${ext} files are not allowed. Please use a JPG or WebP photo.` };
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    return { ok: false, reason: "size", message: `This photo is ${formatKb(file.size)}. Each photo must be under 100 KB.` };
+  }
+  return { ok: true };
+}
+
+export function isImageRef(value: string | undefined): boolean {
+  return Boolean(value && value.startsWith(REF));
+}
+
+function readDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(new Error("Could not read the file"));
+    r.onload = () => resolve(r.result as string);
+    r.readAsDataURL(file);
+  });
+}
+
+/* ------------------------------------------------------------ resolver cache */
+
+const cache = new Map<string, string>(); // id -> data URL ("" = missing)
+const pending = new Set<string>();
+const listeners = new Set<() => void>();
+let version = 0;
+
+function emit() {
+  version += 1;
+  listeners.forEach((l) => l());
+}
+
+function remember(id: string, data: string) {
+  cache.set(id, data);
+  emit();
+}
+
+function fetchIds(ids: string[]) {
+  const db = getFirebaseDb();
+  if (!db) return;
+  for (const id of ids) {
+    if (cache.has(id) || pending.has(id)) continue;
+    pending.add(id);
+    getDoc(doc(db, COLLECTION, id))
+      .then((snap) => cache.set(id, (snap.exists() && (snap.data().data as string)) || ""))
+      .catch(() => cache.set(id, ""))
+      .finally(() => {
+        pending.delete(id);
+        emit();
+      });
+  }
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const getVersion = () => version;
+
+const REF_RE = /fsimg:\/\/([A-Za-z0-9_-]+)/g;
+
+function swapRefs<T>(value: T, missing: string[]): T {
+  if (typeof value === "string") {
+    if (!value.includes(REF)) return value;
+    return value.replace(REF_RE, (_, id: string) => {
+      const hit = cache.get(id);
+      if (hit === undefined) missing.push(id);
+      return hit ?? "";
+    }) as T;
+  }
+  if (Array.isArray(value)) return value.map((v) => swapRefs(v, missing)) as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) out[k] = swapRefs(v, missing);
+    return out as T;
+  }
+  return value;
+}
+
+/** Returns a copy of `data` with every `fsimg://` reference swapped for its photo. */
+export function useResolvedImages<T>(data: T): T {
+  useSyncExternalStore(subscribe, getVersion, getVersion);
+  const missing: string[] = [];
+  const out = swapRefs(data, missing);
+  const key = [...new Set(missing)].join(",");
+  useEffect(() => {
+    if (key) fetchIds(key.split(","));
+  }, [key]);
+  return out;
+}
+
+/** The displayable src of one image value (a reference, a link or a data URL). */
+export function useImageSrc(value: string | undefined): string {
+  return useResolvedImages(value ?? "");
+}
+
+/* ------------------------------------------------------------ library */
+
+export async function listSiteImages(uid: string): Promise<SiteImage[]> {
+  const db = getFirebaseDb();
+  if (!db || !isFirebaseConfigured) return [];
+  const snap = await getDocs(query(collection(db, COLLECTION), where("owner", "==", uid)));
+  const rows = snap.docs.map((d) => {
+    const v = d.data();
+    cache.set(d.id, v.data as string);
+    const image: SiteImage = { id: d.id, ref: `${REF}${d.id}`, data: v.data as string, bytes: (v.bytes as number) ?? 0, name: (v.name as string) ?? "" };
+    return { image, at: (v.createdAt?.toMillis?.() as number | undefined) ?? 0 };
+  });
+  emit();
+  return rows.sort((a, b) => b.at - a.at).map((r) => r.image);
+}
+
+/** Saves a checked photo and returns its reference. Without Firebase (local mode) the photo is kept inline. */
+export async function uploadSiteImage(uid: string, file: File, count: number): Promise<SiteImage> {
+  const check = checkImage(file);
+  if (!check.ok) throw new Error(check.message);
+  if (count >= MAX_IMAGES) throw new Error(`You can keep up to ${MAX_IMAGES} photos. Delete one to add another.`);
+  const data = await readDataUrl(file);
+  const db = getFirebaseDb();
+  if (!db || !isFirebaseConfigured) return { id: "", ref: data, data, bytes: file.size, name: file.name };
+  const created = await addDoc(collection(db, COLLECTION), {
+    owner: uid,
+    data,
+    bytes: file.size,
+    type: file.type,
+    name: file.name.slice(0, 120),
+    createdAt: serverTimestamp(),
+  });
+  remember(created.id, data);
+  return { id: created.id, ref: `${REF}${created.id}`, data, bytes: file.size, name: file.name };
+}
+
+export async function deleteSiteImage(id: string): Promise<void> {
+  const db = getFirebaseDb();
+  if (!db) return;
+  await deleteDoc(doc(db, COLLECTION, id));
+  remember(id, "");
+}

@@ -114,9 +114,9 @@ export const HOME_JSON_LD = {
       image: `${BRAND.url}${OG_IMAGE.url}`,
       offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
       featureList: [
-        "Modular Sections (Words, Products, Gallery, Banner, Stats, Testimonials, FAQ, Contact)",
+        "Website Builder with 20 Section Blocks (Products, Pricing, Team, Map & Hours, Video, Enquiry Form, Gallery, Reviews, FAQ and more)",
         `${THEMES.length} Website Templates in 10 Categories`,
-        "Custom Theme Studio & Live Preview",
+        "Starter Pages, Brand Colour, Fonts & Live Phone/Desktop Preview",
         "Real-time View & Click Analytics",
       ],
       audience: {

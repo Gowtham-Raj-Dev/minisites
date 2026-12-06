@@ -23,21 +23,21 @@ interface MiniCommunityPost {
 
 export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
   {
-    title: "8 Modular MiniSite Sections Builder",
+    title: "Website Builder with 20 Section Blocks",
     tag: "Highlight",
-    desc: "Add Words & Story, Products with images & prices, Photo Galleries, Promo Banners, Stats, Reviews, FAQs & WhatsApp Contact blocks.",
+    desc: "Add, drag and arrange products, pricing, team, map & hours, video, enquiry form, gallery, reviews and more. Each block has its own layouts.",
     icon: MonitorSmartphone,
   },
   {
-    title: "12 Mobile Designs + 12 Desktop Layouts",
+    title: "48 Website Templates in 10 Categories",
     tag: "New",
-    desc: "Customize phone and widescreen desktop layouts separately with visual diagrams and live sticky preview.",
+    desc: "Complete designs for cafés, shops, salons, studios, resumes and weddings. Every template fits phones and desktops on its own.",
     icon: LayoutTemplate,
   },
   {
-    title: "Create Your Own Theme Studio + 30 Presets",
+    title: "Starter Pages for Every Kind of Business",
     tag: "New",
-    desc: "Design solid or gradient backgrounds, dot/grid patterns, floating card opacity, cover banners, custom buttons & 3D shadows.",
+    desc: "Start from a ready page with sample text, then change the words and photos to yours. Brand colour, font and hero image in one place.",
     icon: Wand2,
   },
   {
@@ -183,7 +183,7 @@ export function WhatsNewModal({ open, onClose }: { open: boolean; onClose: () =>
                 <div className="space-y-3">
                   <div className="rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2 text-xs font-medium text-foreground">
                     <span className="font-bold text-primary">Latest Release Highlights:</span>{" "}
-                    8 distinct mobile designs, 5 desktop layouts, custom theme studio, and live community sync.
+                    a full website builder, 48 templates, starter pages and live community sync.
                   </div>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {WHATS_NEW_ITEMS.map((item, idx) => (

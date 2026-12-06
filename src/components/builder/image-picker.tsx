@@ -1,0 +1,244 @@
+"use client";
+/* eslint-disable @next/next/no-img-element */
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ExternalLink, ImagePlus, Loader2, Trash2, TriangleAlert } from "lucide-react";
+import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
+import {
+  COMPRESS_URL,
+  MAX_IMAGES,
+  RESIZE_URL,
+  checkImage,
+  deleteSiteImage,
+  formatKb,
+  listSiteImages,
+  uploadSiteImage,
+  type SiteImage,
+} from "@/lib/site-images";
+
+export const SAMPLE_IMAGES = ["bg-1.webp", "bg-2.jpg", "bg-4.jpg", "bg-5.jpg", "bg-6.jpg", "bg-7.jpg", "bg-8.jpg", "bg-9.webp", "bg-10.jpg"].map(
+  (f) => `/bg-images/${f}`,
+);
+
+type Problem = { message: string; compress: boolean } | null;
+
+/** Your-photos library: up to 20 JPG/WebP photos under 100 KB each, plus free sample pictures. */
+export function ImagePickerModal({
+  open,
+  onClose,
+  onPick,
+  current,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPick: (src: string) => void;
+  current?: string;
+}) {
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const [images, setImages] = useState<SiteImage[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Problem>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open || !uid) return;
+    let alive = true;
+    listSiteImages(uid)
+      .then((rows) => alive && setImages(rows))
+      .catch(() => alive && setImages([]));
+    return () => {
+      alive = false;
+    };
+  }, [open, uid]);
+
+  const count = images?.length ?? 0;
+  const full = count >= MAX_IMAGES;
+
+  const onFile = async (file?: File) => {
+    if (!file) return;
+    setProblem(null);
+    const check = checkImage(file);
+    if (!check.ok) {
+      setProblem({ message: check.message, compress: true });
+      return;
+    }
+    if (!uid) {
+      setProblem({ message: "Please log in to upload photos.", compress: false });
+      return;
+    }
+    if (full) {
+      setProblem({ message: `You already have ${MAX_IMAGES} photos. Delete one below to add a new one.`, compress: false });
+      return;
+    }
+    setBusy(true);
+    try {
+      const img = await uploadSiteImage(uid, file, count);
+      setImages((prev) => [img, ...(prev ?? [])]);
+      onPick(img.ref);
+      onClose();
+    } catch (e) {
+      setProblem({ message: e instanceof Error ? e.message : "Upload failed. Please try again.", compress: false });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (img: SiteImage) => {
+    if (!window.confirm("Delete this photo? If it is used on your website, it will disappear there too.")) return;
+    try {
+      await deleteSiteImage(img.id);
+      setImages((prev) => (prev ?? []).filter((x) => x.id !== img.id));
+    } catch {
+      setProblem({ message: "Could not delete this photo. Please try again.", compress: false });
+    }
+  };
+
+  const close = () => {
+    setProblem(null);
+    onClose();
+  };
+
+  return (
+    <Modal open={open} onClose={close} title="Your photos" className="max-w-2xl">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3">
+          <div className="text-xs text-muted-foreground">
+            <p>
+              <span className="font-semibold text-foreground">
+                {count} / {MAX_IMAGES} photos used
+              </span>{" "}
+              · JPG or WebP · under 100 KB each
+            </p>
+            <a href={COMPRESS_URL} target="_blank" rel="noopener" className="mt-0.5 inline-flex items-center gap-1 font-medium text-primary hover:underline">
+              Photo too big? Compress it free <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+          <Button type="button" size="sm" disabled={busy || full} onClick={() => fileRef.current?.click()}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+            Upload photo
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
+            hidden
+            onChange={(e) => {
+              void onFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </div>
+
+        {problem && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+            <p className="flex items-start gap-2 text-sm font-semibold text-foreground">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+              {problem.message}
+            </p>
+            {problem.compress && (
+              <>
+                <p className="mt-1.5 pl-6 text-xs text-muted-foreground">
+                  Make it smaller with our free compressor: choose WebP or JPG as the output, lower the quality until it is under 100 KB,
+                  download, then upload the new file here. Still too big? Resize it to about 1200px wide first.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2 pl-6">
+                  <Button type="button" size="sm" onClick={() => window.open(COMPRESS_URL, "_blank", "noopener")}>
+                    Open free Image Compressor <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => window.open(RESIZE_URL, "_blank", "noopener")}>
+                    Image Resizer <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">My photos</p>
+          {!uid ? (
+            <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">Log in to upload your own photos.</p>
+          ) : images === null ? (
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+              {Array.from({ length: 5 }, (_, i) => (
+                <div key={i} className="skeleton aspect-square rounded-lg" />
+              ))}
+            </div>
+          ) : images.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">No photos yet. Upload your first one above.</p>
+          ) : (
+            <div className="grid max-h-64 grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-5">
+              {images.map((img) => (
+                <div key={img.id || img.ref.slice(0, 40)} className="group relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPick(img.ref);
+                      close();
+                    }}
+                    className={cn(
+                      "block w-full cursor-pointer overflow-hidden rounded-lg border-2",
+                      current === img.ref ? "border-primary" : "border-transparent hover:border-primary/50",
+                    )}
+                    title={`${img.name || "Photo"} · ${formatKb(img.bytes)}`}
+                  >
+                    <img src={img.data} alt="" className="aspect-square w-full object-cover" />
+                  </button>
+                  {img.id && (
+                    <button
+                      type="button"
+                      onClick={() => void remove(img)}
+                      className="absolute right-1 top-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                      title="Delete photo"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[10px] text-white">{formatKb(img.bytes)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sample pictures (free, not counted)</p>
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-9">
+            {SAMPLE_IMAGES.map((src) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => {
+                  onPick(src);
+                  close();
+                }}
+                className={cn("cursor-pointer overflow-hidden rounded-lg border-2", current === src ? "border-primary" : "border-transparent hover:border-primary/50")}
+              >
+                <img src={src} alt="" className="aspect-square w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/** Opens the photo library and hands the chosen image to a callback. */
+export function useImagePicker() {
+  const [state, setState] = useState<{ cb: (src: string) => void; current?: string } | null>(null);
+  const pick = useCallback((cb: (src: string) => void, current?: string) => setState({ cb, current }), []);
+  const modal = (
+    <ImagePickerModal
+      open={state !== null}
+      current={state?.current}
+      onClose={() => setState(null)}
+      onPick={(src) => state?.cb(src)}
+    />
+  );
+  return { pick, modal };
+}

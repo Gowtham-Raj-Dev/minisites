@@ -77,7 +77,7 @@ export function Features() {
           <article className={cn(CARD, "lg:col-span-5")}>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-400">
               <Laptop className="h-3.5 w-3.5" />
-              Separate Mobile &amp; Desktop
+              Fits Phone &amp; Desktop
             </span>
             <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
               48 Website Templates

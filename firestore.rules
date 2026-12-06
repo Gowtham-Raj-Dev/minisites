@@ -6,6 +6,20 @@ service cloud.firestore {
       allow create, update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Site photos: one small JPG/WebP per document (<= 100 KB file, stored as a data URL).
+    match /siteImages/{imageId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 140000
+        && request.resource.data.bytes is int
+        && request.resource.data.bytes <= 102400
+        && request.resource.data.type in ['image/jpeg', 'image/webp'];
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
+    }
+
     match /analytics/{username} {
       allow read: if true;
       allow create, update: if true;
