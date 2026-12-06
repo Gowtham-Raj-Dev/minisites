@@ -132,12 +132,12 @@ export default function OverviewPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link href="/dashboard/sections">
             <Button variant="outline" size="sm">
-              <Layers className="h-4 w-4" /> Edit Sections
+              <Layers className="h-4 w-4" /> Website Builder
             </Button>
           </Link>
           <Link href="/dashboard/themes">
             <Button variant="outline" size="sm">
-              <Palette className="h-4 w-4" /> Design &amp; Layouts
+              <Palette className="h-4 w-4" /> Templates
             </Button>
           </Link>
           {data.profile.username && (

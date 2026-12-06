@@ -28,7 +28,40 @@ export type SectionType =
   | "stats"
   | "testimonials"
   | "faq"
-  | "cta_contact";
+  | "cta_contact"
+  // website-builder blocks
+  | "links"
+  | "features"
+  | "image_text"
+  | "pricing"
+  | "team"
+  | "steps"
+  | "logos"
+  | "location"
+  | "video"
+  | "cta_banner"
+  | "columns"
+  | "quote"
+  | "enquiry";
+
+/** One row of a list block (features, plans, team, steps, logos, hours, columns). */
+export interface BlockItem {
+  id: string;
+  title: string;
+  text?: string;
+  icon?: string;
+  image?: string;
+  /** price, time, number… */
+  value?: string;
+  /** role, period, small label… */
+  meta?: string;
+  url?: string;
+  cta?: string;
+  highlight?: boolean;
+}
+
+/** Background of a single section. */
+export type SectionTone = "default" | "soft" | "tint";
 
 export interface ProductCardItem {
   id: string;
@@ -72,6 +105,17 @@ export interface MiniSiteSection {
   title: string;
   subtitle?: string;
   enabled: boolean;
+  /** Layout chosen in the builder ("auto" = the template decides). */
+  layout?: string;
+  tone?: SectionTone;
+  /** Generic list for builder blocks. */
+  items?: BlockItem[];
+  // location
+  address?: string;
+  phone?: string;
+  mapQuery?: string;
+  // video
+  videoUrl?: string;
   // words
   heading?: string;
   body?: string;
