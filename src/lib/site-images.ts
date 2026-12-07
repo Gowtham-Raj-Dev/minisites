@@ -10,8 +10,8 @@ import { getFirebaseDb, isFirebaseConfigured } from "./firebase";
 export const MAX_IMAGES = 20;
 export const MAX_IMAGE_BYTES = 100 * 1024;
 export const ALLOWED_TYPES = ["image/jpeg", "image/webp"];
-export const COMPRESS_URL = "https://iloveconvert.codelove.in/tools/image-tools/image-compressor";
-export const RESIZE_URL = "https://iloveconvert.codelove.in/tools/image-tools/image-resizer";
+export const COMPRESS_URL = "https://toolkit.codelove.in/tools/image-tools/image-compressor";
+export const RESIZE_URL = "https://toolkit.codelove.in/tools/image-tools/image-resizer";
 const REF = "fsimg://";
 const COLLECTION = "siteImages";
 

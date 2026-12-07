@@ -147,7 +147,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "## JPG or WebP?",
       "Both work well for photos. WebP is usually 25–35% smaller than JPG at the same quality, so it is the better choice when you can. PNG files are meant for logos and screenshots with flat colours; for photos they are very large, which is why they are not accepted.",
       "## How to compress a photo in under a minute",
-      "Open the free Image Compressor on iloveconvert.codelove.in, add your photo, choose WebP or JPG as the output, lower the quality until the size is under 100 KB, and download it. Then upload the new file in MiniSites under Your photos. The compression happens in your browser, so your photo is not uploaded anywhere.",
+      "Open the free Image Compressor on toolkit.codelove.in, add your photo, choose WebP or JPG as the output, lower the quality until the size is under 100 KB, and download it. Then upload the new file in MiniSites under Your photos. The compression happens in your browser, so your photo is not uploaded anywhere.",
       "## Still above 100 KB?",
       "Big camera photos can stay large even at low quality. Make the photo smaller first with the free Image Resizer on the same site (about 1200 pixels wide is plenty), then compress it again.",
       "## Tips for photos that sell",
