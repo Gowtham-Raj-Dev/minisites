@@ -30,6 +30,8 @@ export const CODELOVE_NETWORK = [
   { label: "Toolkit – Free Online Tools", href: "https://toolkit.codelove.in", description: "Free online file & image converters" },
   { label: "Webly – Website Tools", href: "https://webly.codelove.in", description: "Free website tools: analytics, SEO audit & site checks" },
   { label: "Noise Remover", href: "https://noiseremover.codelove.in", description: "Free AI noise remover & audio tools" },
+  { label: "Audio to Text", href: "https://audiototext.codelove.in", description: "Free audio & video to text with timestamps: Tamil, Tanglish, English" },
+  { label: "Audio Translator", href: "https://audiotranslator.codelove.in", description: "Free Tamil audio & video to English text, subtitles and voice" },
 ];
 
 export const CODELOVE_GUIDES = [
