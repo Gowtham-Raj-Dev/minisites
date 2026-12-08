@@ -218,7 +218,8 @@ let sitesPromise: Promise<AppData[]> | null = null;
  *  without user pages (they still work through the 404 fallback, just not indexed). */
 function loadAllSites(): Promise<AppData[]> {
   sitesPromise ??= (async () => {
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    // Trim: a CI secret pasted with a trailing newline/space breaks the REST URL (HTTP 403).
+    const projectId = (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "").trim();
     if (!projectId) {
       console.warn("[public-sites] NEXT_PUBLIC_FIREBASE_PROJECT_ID is not set: no user sites pre-rendered.");
       return [];
@@ -235,7 +236,10 @@ function loadAllSites(): Promise<AppData[]> {
         // No API key: the collection is public read, and a browser key may be
         // restricted to the site's referrer.
         const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+          throw new Error(`HTTP ${res.status} (project "${projectId}", ${projectId.length} chars): ${detail}`);
+        }
         const body = (await res.json()) as { documents?: FsDoc[]; nextPageToken?: string };
         for (const doc of body.documents ?? []) {
           sites.push(toAppData(decodeFields(doc.fields) as Partial<AppData>, doc.updateTime));
