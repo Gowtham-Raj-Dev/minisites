@@ -30,6 +30,11 @@ const TOGGLES: { key: keyof UserSettings; label: string; desc: string }[] = [
     label: "Open outbound links in new tab",
     desc: "External action links and store items open in a fresh browser tab.",
   },
+  {
+    key: "hideFromSearch",
+    label: "Hide from Google search",
+    desc: "Keep your website out of Google and other search engines. Visitors with the link can still open it.",
+  },
 ];
 
 export default function SettingsPage() {

@@ -9,11 +9,19 @@ import { getFirebaseDb } from "@/lib/firebase";
 import { collection, getDocs, query, where, doc, setDoc, increment } from "firebase/firestore";
 import { emptyData, loadPublicProfile } from "@/lib/storage";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
+import { siteDescription, siteTitle } from "@/lib/site-seo";
 import type { AppData } from "@/lib/types";
 
-export function PublicProfileClient({ username }: { username: string }) {
-  const [state, setState] = useState<"loading" | "found" | "missing">("loading");
-  const [data, setData] = useState<AppData | null>(null);
+export function PublicProfileClient({
+  username,
+  initialData,
+}: {
+  username: string;
+  /** The site as it was at build time (pre-rendered pages). Fresh data still loads below. */
+  initialData?: AppData;
+}) {
+  const [state, setState] = useState<"loading" | "found" | "missing">(initialData ? "found" : "loading");
+  const [data, setData] = useState<AppData | null>(initialData ?? null);
   const viewCounted = useRef(false);
 
   const decoded = decodeURIComponent(username).toLowerCase();
@@ -27,7 +35,7 @@ export function PublicProfileClient({ username }: { username: string }) {
 
     const cacheKey = `minisites:public:${decoded}`;
     try {
-      const cached = localStorage.getItem(cacheKey);
+      const cached = initialData ? null : localStorage.getItem(cacheKey);
       if (cached) {
         setData(JSON.parse(cached) as AppData);
         setState("found");
@@ -66,10 +74,12 @@ export function PublicProfileClient({ username }: { username: string }) {
             return;
           }
           localStorage.removeItem(cacheKey);
+        } else if (initialData) {
+          return;
         }
       } catch (err) {
         console.error("Failed to load MiniSite from Firestore", err);
-        if (localStorage.getItem(cacheKey)) return;
+        if (initialData || localStorage.getItem(cacheKey)) return;
       }
 
       const found = loadPublicProfile(decoded);
@@ -82,25 +92,30 @@ export function PublicProfileClient({ username }: { username: string }) {
     }
 
     fetchProfile();
-  }, [username, decoded]);
+  }, [username, decoded, initialData]);
 
   useEffect(() => {
     if (state === "found" && data) {
-      document.title =
-        data.settings.seoTitle ||
-        `${data.profile.displayName} (@${data.profile.username}) | MiniSites`;
+      document.title = siteTitle(data);
 
-      const desc =
-        data.settings.seoDescription ||
-        data.profile.bio ||
-        "Explore links, products, photos and stories.";
       let meta = document.querySelector('meta[name="description"]');
       if (!meta) {
         meta = document.createElement("meta");
         meta.setAttribute("name", "description");
         document.head.appendChild(meta);
       }
-      meta.setAttribute("content", desc);
+      meta.setAttribute("content", siteDescription(data));
+
+      // Owner switched on "Hide from Google search" after the last build.
+      if (data.settings.hideFromSearch) {
+        let robots = document.querySelector('meta[name="robots"]');
+        if (!robots) {
+          robots = document.createElement("meta");
+          robots.setAttribute("name", "robots");
+          document.head.appendChild(robots);
+        }
+        robots.setAttribute("content", "noindex, follow");
+      }
 
       if (viewCounted.current) return;
       viewCounted.current = true;

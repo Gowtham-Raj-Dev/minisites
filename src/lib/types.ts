@@ -229,6 +229,8 @@ export interface UserSettings {
   openLinksInNewTab: boolean;
   seoTitle?: string;
   seoDescription?: string;
+  /** Keep the site out of Google and other search engines (noindex, not in the sitemap). */
+  hideFromSearch?: boolean;
 }
 
 /** The full bag of data stored per authenticated user. */

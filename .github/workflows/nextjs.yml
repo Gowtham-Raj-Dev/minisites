@@ -4,6 +4,10 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  # Daily rebuild so new and edited user sites get pre-rendered (and added to the
+  # sitemap) without waiting for a code change. 21:30 UTC = 03:00 IST.
+  schedule:
+    - cron: "30 21 * * *"
 
 permissions:
   contents: read
@@ -59,6 +63,8 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Ping IndexNow
+        # Not on the daily rebuild: IndexNow is for changed pages, not a daily resubmit.
+        if: github.event_name != 'schedule'
         continue-on-error: true
         env:
           HOST: minisites.codelove.in

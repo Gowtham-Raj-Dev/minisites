@@ -3,8 +3,9 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 
 // A route handler instead of app/robots.ts so the file can carry comments.
-// /u/ and /login stay crawlable on purpose: they carry a noindex tag,
-// which crawlers can only see if they are allowed to fetch the page.
+// User sites (/<username> and /u/<username>) must stay crawlable: real ones are
+// indexed, unfinished ones carry a noindex tag that crawlers can only see if
+// they are allowed to fetch the page. /login is noindex for the same reason.
 const DISALLOW = ["/dashboard/"];
 
 // Search and AI crawlers that are explicitly welcome, with the same rules.

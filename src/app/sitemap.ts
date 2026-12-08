@@ -3,10 +3,13 @@ export const dynamic = "force-static";
 import { BLOG_POSTS } from "@/lib/blog";
 import { LANDING_PAGES } from "@/lib/landing-pages";
 import { SITE_URL } from "@/lib/seo";
+import { getIndexableSites } from "@/lib/public-sites";
 
-// Only indexable pages belong here: no dashboard, login or user profiles.
-// Blog posts and keyword pages come from their lists, so new ones are added
-// automatically.
+// Only indexable pages belong here: no dashboard, login, demo or unfinished
+// user sites. Blog posts and keyword pages come from their lists, so new ones
+// are added automatically. User sites come from Firestore at build time and
+// only those that pass the indexing rule in src/lib/public-sites.ts are listed,
+// at their canonical address (minisites.codelove.in/<username>).
 //
 // lastModified is a real date per page, not the build time: Google stops
 // trusting lastmod when every URL claims to change on every deploy.
@@ -14,7 +17,8 @@ import { SITE_URL } from "@/lib/seo";
 const SITE_UPDATED = "2026-11-24";
 const LEGAL_UPDATED = "2026-10-01";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const sites = await getIndexableSites();
   const entry = (path: string, lastModified: string, priority: number) => ({
     url: `${SITE_URL}${path}`,
     lastModified,
@@ -34,5 +38,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/contact", LEGAL_UPDATED, 0.4),
     entry("/privacy", LEGAL_UPDATED, 0.3),
     entry("/terms", LEGAL_UPDATED, 0.3),
+    // lastModified is the site's own last edit.
+    ...sites.map((site) => ({
+      url: site.url,
+      lastModified: site.lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
   ];
 }
