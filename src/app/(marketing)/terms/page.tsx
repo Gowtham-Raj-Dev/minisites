@@ -43,7 +43,7 @@ export default function TermsPage() {
           <p>
             You own the content you create — your profile details, links and
             social handles. It is stored in the cloud under your account, and your
-            public profile page can be seen by anyone with the link. You are responsible for the links you publish and
+            public profile page can be seen by anyone with the link and may appear in search engines unless you turn on Hide from Google search in Settings. You are responsible for the links you publish and
             for making sure they comply with the law and with this agreement.
           </p>
 

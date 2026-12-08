@@ -57,7 +57,7 @@ export default function PrivacyPage() {
             <strong>Public profile.</strong> Your page is available at
             /u/your-username. Anything you put on your profile page, including
             your name, bio, photo, links and social handles, is public and can
-            be seen by anyone with the link. Do not publish information you want
+            be seen by anyone with the link. Once your site has enough of your own text, it can also appear in search engines such as Google; you can turn that off with Hide from Google search in Settings. Do not publish information you want
             to keep private.
           </p>
           <p>
