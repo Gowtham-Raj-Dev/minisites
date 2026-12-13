@@ -131,6 +131,18 @@ export function PublicProfileClient({
     }
   }, [state, data, decoded]);
 
+  useEffect(() => {
+    const w = window as Window & { __clPageFloater?: boolean; __clSyncFloater?: () => void };
+    if (state === "found" && data) {
+      w.__clPageFloater = data.settings.showCodeLoveFloater !== false;
+      w.__clSyncFloater?.();
+    }
+    return () => {
+      delete w.__clPageFloater;
+      w.__clSyncFloater?.();
+    };
+  }, [state, data]);
+
   if (state === "loading") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">

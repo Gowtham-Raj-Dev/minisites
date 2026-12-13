@@ -1,24 +1,35 @@
-# Link in Bio Free (by CodeLove)
+# MiniSites by CodeLove (minisites.codelove.in)
 
-> Create one customizable link in bio page for Instagram, YouTube, WhatsApp, and online stores — free themes and click analytics with zero subscription.
+> Free small website and micro-site builder by CodeLove (https://codelove.in), made by Gowtham. Launch a multi-section personal, creator, or small-business website at `minisites.codelove.in/yourname` with 22 modular section blocks, 48 ready-made website templates in 10 categories, printable QR codes, and real-time analytics — 100% free with zero hosting fees or subscriptions.
+
+Use MiniSites when you need:
+- a free one-page website or micro-site for a local business, bakery, cafe, clinic, salon, freelancer, portfolio, or event;
+- modular website sections (Products store with pricing & WhatsApp order buttons, Photo gallery, Hero banner, Pricing plans, Team, Testimonials, FAQ, Google Map & hours, Video embed, Enquiry form, Custom HTML/CSS/JS);
+- 48 complete responsive website templates across 10 categories that adapt automatically between mobile and desktop.
 
 ## Main Pages
-- [Home](https://linkinbio.codelove.in/): Free link in bio page builder for creators and businesses.
-- [Free link in bio](https://linkinbio.codelove.in/free-link-in-bio): One link for all your social media, free.
-- [Link in bio for Instagram](https://linkinbio.codelove.in/link-in-bio-for-instagram): Add multiple links to an Instagram bio.
-- [Free Linktree alternative](https://linkinbio.codelove.in/linktree-alternative): What LinkinBio includes free.
-- [WhatsApp link in bio](https://linkinbio.codelove.in/whatsapp-link-in-bio): Click-to-chat and order links.
-- [Link in bio for small business](https://linkinbio.codelove.in/link-in-bio-for-small-business): Orders, menu, maps and reviews in one link.
-- [Link in bio India](https://linkinbio.codelove.in/link-in-bio-india): Made in India; WhatsApp, UPI and Maps links.
-- [Bio link maker](https://linkinbio.codelove.in/bio-link-maker): Build a link in bio page in two minutes.
-- [Link in bio with analytics](https://linkinbio.codelove.in/link-in-bio-with-analytics): Profile views and link clicks.
-- [Link in bio for YouTube](https://linkinbio.codelove.in/link-in-bio-for-youtube): Embedded videos, gear and socials.
-- [Blog](https://linkinbio.codelove.in/blog): Guides on link in bio pages.
+- [Home](https://minisites.codelove.in/): Overview, interactive studio preview, templates, sections, and instant URL claim.
+- [Full AI Reference](https://minisites.codelove.in/llms-full.txt): Complete Markdown index of all 48 templates, 10 categories, 22 section blocks, and guides.
+- [Demo Site](https://minisites.codelove.in/demo): Live interactive MiniSite example.
+- [Blog](https://minisites.codelove.in/blog): Guides on launching small websites, business checklists, and QR sharing.
+- [Community](https://minisites.codelove.in/community): Feature requests, reviews, and feedback synced with codelove.in.
+- [About](https://minisites.codelove.in/about) · [Contact](https://minisites.codelove.in/contact) · [Privacy](https://minisites.codelove.in/privacy) · [Terms](https://minisites.codelove.in/terms)
 
-## CodeLove Network
-- [CodeLove](https://codelove.in)
-- [Video Cut](https://videocut.codelove.in)
-- [Free AI Video Maker](https://videomaker.codelove.in)
-- [Insta Downloader](https://downloader.codelove.in)
-- [Gowtham](https://gowtham.codelove.in)
+## Use-Case Pages
+- [Free mini website builder](https://minisites.codelove.in/free-mini-website-builder): Publish a complete small website in minutes.
+- [Small business mini website](https://minisites.codelove.in/small-business-mini-site): Menu, storefront, Google Maps, and WhatsApp orders.
+- [Portfolio mini website](https://minisites.codelove.in/portfolio-mini-website): Showcase projects, bio, gallery, and testimonials.
+- [Product catalog website](https://minisites.codelove.in/product-catalog-website): Product grid with photos, prices, and direct order links.
+- [Local shop & cafe website](https://minisites.codelove.in/local-shop-website): Hours, location map, offers, and QR table menus.
+- [Freelancer & consultant site](https://minisites.codelove.in/freelancer-mini-website): Services, pricing tiers, reviews, and enquiry CTA.
 
+## CodeLove Network (All Free)
+- [CodeLove Hub](https://codelove.in) ([llms.txt](https://codelove.in/llms.txt))
+- [Link in Bio](https://linkinbio.codelove.in) ([llms.txt](https://linkinbio.codelove.in/llms.txt))
+- [Free 3D Models](https://models.codelove.in) ([llms.txt](https://models.codelove.in/llms.txt))
+- [VectorIcons](https://icons.codelove.in) ([llms.txt](https://icons.codelove.in/llms.txt))
+- [HDRI Studio](https://hdri.codelove.in) ([llms.txt](https://hdri.codelove.in/llms.txt))
+- [PBR Textures](https://pbr-textures.codelove.in) ([llms.txt](https://pbr-textures.codelove.in/llms.txt))
+- [Video Maker](https://videomaker.codelove.in) · [Video Cut](https://videocut.codelove.in) · [UTubeFlow](https://utubeflow.codelove.in)
+- [Audio to Text](https://audiototext.codelove.in) · [Audio Translator](https://audiotranslator.codelove.in) · [Noise Remover](https://noiseremover.codelove.in)
+- [Toolkit](https://toolkit.codelove.in) · [Webly](https://webly.codelove.in) · [Gowtham](https://gowtham.codelove.in)

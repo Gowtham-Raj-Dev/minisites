@@ -38,6 +38,7 @@ export function emptyData(displayName = "", avatar = ""): AppData {
       showPrivacyBadge: true,
       showSocialIcons: true,
       openLinksInNewTab: true,
+      showCodeLoveFloater: true,
     },
     updatedAt: new Date().toISOString(),
   };

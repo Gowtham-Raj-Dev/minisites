@@ -2831,7 +2831,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
         href="https://minisites.codelove.in"
         target="_blank"
         rel="noopener"
-        className="fixed bottom-3 right-3 z-50 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-zinc-900 shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5"
+        className="fixed bottom-3 left-3 z-50 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-zinc-900 shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5"
       >
         <span className="h-2 w-2 rounded-full bg-gradient-to-br from-violet-500 to-pink-500" aria-hidden />
         minisites.codelove.in

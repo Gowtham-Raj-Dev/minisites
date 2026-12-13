@@ -227,6 +227,7 @@ export interface UserSettings {
   showPrivacyBadge: boolean;
   showSocialIcons: boolean;
   openLinksInNewTab: boolean;
+  showCodeLoveFloater?: boolean;
   seoTitle?: string;
   seoDescription?: string;
   /** Keep the site out of Google and other search engines (noindex, not in the sitemap). */
