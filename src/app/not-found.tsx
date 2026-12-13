@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
@@ -64,13 +65,22 @@ function extractSlugFromPath(path: string | null): string | null {
  */
 export default function NotFound() {
   const path = usePathOnClient();
+  const router = useRouter();
   const slug = extractSlugFromPath(path);
+  const isReal404 = path !== null && !slug;
+  const [left, setLeft] = useState(3);
 
   useEffect(() => {
-    if (path && !slug) {
+    if (isReal404) {
       document.documentElement.classList.remove("route-profile");
+      const tick = window.setInterval(() => setLeft((p) => (p <= 1 ? 0 : p - 1)), 1000);
+      const timer = window.setTimeout(() => router.replace("/"), 3000);
+      return () => {
+        window.clearInterval(tick);
+        window.clearTimeout(timer);
+      };
     }
-  }, [path, slug]);
+  }, [isReal404, router]);
 
   if (slug) {
     return <PublicProfileClient username={slug} />;
@@ -90,7 +100,10 @@ export default function NotFound() {
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
             The link you followed may be misspelled, or this username hasn&apos;t been claimed yet.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+            Redirecting to homepage in {left}s…
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/login?tab=signup">
               <Button size="lg">Claim this URL</Button>
             </Link>
