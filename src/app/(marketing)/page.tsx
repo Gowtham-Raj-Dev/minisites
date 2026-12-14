@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/landing/hero";
+import { FeaturedWebsites } from "@/components/landing/featured-websites";
 import { Features } from "@/components/landing/features";
 import { ThemesShowcase } from "@/components/landing/themes-showcase";
 import { Audience } from "@/components/landing/audience";
@@ -20,6 +21,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <FeaturedWebsites />
       <Features />
       <ThemesShowcase />
       <Audience />

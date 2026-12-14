@@ -34,7 +34,7 @@ const USERNAME_RE = /^[a-z0-9_-]{1,30}$/;
  *  /u/<name> as the canonical address instead of /<name>. */
 const RESERVED_TOP = new Set([
   "", "about", "blog", "community", "contact", "dashboard", "demo", "login", "privacy", "terms",
-  "u", "404", "index", "_next", "_not-found", "sitemap", "robots", "ads", "icon", "apple-icon",
+  "u", "websites", "showcase", "404", "index", "_next", "_not-found", "sitemap", "robots", "ads", "icon", "apple-icon",
   "favicon", "manifest", "auth", "bg-images", "codelove",
   ...LANDING_PAGES.map((p) => p.slug),
 ]);

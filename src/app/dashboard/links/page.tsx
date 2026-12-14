@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Link2, Pencil, Plus, Trash2, Search, Type, Zap } from "lucide-react";
+import { GripVertical, Globe, Link2, Pencil, Plus, Trash2, Search, Type, Zap } from "lucide-react";
 import { icons } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,13 +26,42 @@ import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
 import { PreviewFrame } from "@/components/profile/preview-frame";
 import { useAppData } from "@/hooks/use-app-data";
+import { useAuth } from "@/lib/auth-context";
 import { getFirebaseDb } from "@/lib/firebase";
 import { doc, onSnapshot } from "firebase/firestore";
 import { BRAND_ICON_NAMES, LINK_ICONS } from "@/lib/constants";
 import { createId, cn } from "@/lib/utils";
 import type { LinkItem } from "@/lib/types";
 
+const CODELOVE_24_SITES: Array<{ title: string; url: string; icon: string }> = [
+  { title: "CodeLove Hub — Free Online Tools & Apps", url: "https://codelove.in", icon: "Globe" },
+  { title: "Gowtham — Developer Portfolio", url: "https://gowtham.codelove.in", icon: "Briefcase" },
+  { title: "Free 3D Models (.GLB / .GLTF)", url: "https://models.codelove.in", icon: "Box" },
+  { title: "VOLTARC — 3,100+ Free HTML5 & 3D Games", url: "https://voltarc.codelove.in", icon: "Gamepad2" },
+  { title: "Free 3D Browser Games", url: "https://games.codelove.in", icon: "Gamepad2" },
+  { title: "MiniSites — Free Small Website Builder", url: "https://minisites.codelove.in", icon: "Globe" },
+  { title: "LinkinBio — Free Bio Link Maker", url: "https://linkinbio.codelove.in", icon: "Link2" },
+  { title: "Insta Downloader — Reels & Videos", url: "https://downloader.codelove.in", icon: "Download" },
+  { title: "Apps — Android & Web Utilities", url: "https://apps.codelove.in", icon: "Smartphone" },
+  { title: "Video to Images & Compressor", url: "https://videotoimages.codelove.in", icon: "Image" },
+  { title: "Free AI Video Maker Studio", url: "https://videomaker.codelove.in", icon: "Film" },
+  { title: "Video Cut — Shorts Splitter", url: "https://videocut.codelove.in", icon: "Scissors" },
+  { title: "Video to GIF Converter", url: "https://videotogif.codelove.in", icon: "Film" },
+  { title: "Satisfying Video & ASMR Maker", url: "https://satisfying-video-maker.codelove.in", icon: "Sparkles" },
+  { title: "uTubeFlow — YouTube Automation", url: "https://utubeflow.codelove.in", icon: "Youtube" },
+  { title: "JavaPlay — Free Retro Java Games", url: "https://javaplay.codelove.in", icon: "Smartphone" },
+  { title: "Toolkit — Free File & Image Converters", url: "https://toolkit.codelove.in", icon: "Wrench" },
+  { title: "Webly — SEO & Website Audit Tools", url: "https://webly.codelove.in", icon: "Globe" },
+  { title: "Noise Remover — AI Audio Cleaner", url: "https://noiseremover.codelove.in", icon: "Music" },
+  { title: "Audio to Text — Tamil & English", url: "https://audiototext.codelove.in", icon: "FileText" },
+  { title: "Audio Translator — Dub & Subtitles", url: "https://audiotranslator.codelove.in", icon: "Globe" },
+  { title: "Icons — Free Vector SVG Icons", url: "https://icons.codelove.in", icon: "Star" },
+  { title: "HDRI — Free 360° Lighting Maps", url: "https://hdri.codelove.in", icon: "Camera" },
+  { title: "PBR Textures — Free 3D Materials", url: "https://pbr-textures.codelove.in", icon: "Layers" },
+];
+
 export default function LinksPage() {
+  const { user } = useAuth();
   const { data, ready, update } = useAppData();
   const { showToast } = useToast();
   const [links, setLinks] = useState<LinkItem[]>([]);
@@ -132,6 +161,49 @@ export default function LinksPage() {
     showToast("Sample links added to your page", "Added");
   };
 
+  const isOwner = user?.email?.toLowerCase() === "gowthamraje1221@gmail.com";
+
+  const addAllCodeLoveSites = () => {
+    const existingUrls = new Set(
+      links.map((l) => l.url.trim().toLowerCase().replace(/\/+$/, ""))
+    );
+    const missing: LinkItem[] = CODELOVE_24_SITES.filter(
+      (s) => !existingUrls.has(s.url.toLowerCase())
+    ).map((s) => ({
+      id: createId(),
+      title: s.title,
+      url: s.url,
+      icon: s.icon,
+      animation: "none",
+      type: "link",
+    }));
+
+    if (missing.length === 0) {
+      showToast("All 24 CodeLove sites are already added", "Up to date");
+      return;
+    }
+
+    const hasHeader = links.some(
+      (l) => l.type === "header" && l.title.toLowerCase().includes("codelove")
+    );
+    const addition: LinkItem[] = hasHeader
+      ? missing
+      : [
+          {
+            id: createId(),
+            title: "CodeLove 24-Site Ecosystem",
+            url: "",
+            icon: "Globe",
+            animation: "none",
+            type: "header",
+          },
+          ...missing,
+        ];
+
+    persist([...links, ...addition]);
+    showToast(`Added ${missing.length} CodeLove sites`, "Saved");
+  };
+
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
       <div className="space-y-6">
@@ -143,6 +215,15 @@ export default function LinksPage() {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap">
+            {isOwner && (
+              <Button
+                variant="outline"
+                onClick={addAllCodeLoveSites}
+                className="col-span-2 w-full border-primary/40 text-primary hover:bg-primary/10 sm:w-auto"
+              >
+                <Globe className="mr-1.5 h-4 w-4 sm:mr-2" /> Add 24 CodeLove Sites
+              </Button>
+            )}
             <Button variant="outline" onClick={addSampleLinks} className="w-full sm:w-auto">
               <Zap className="mr-1.5 h-4 w-4 sm:mr-2" /> <span className="hidden sm:inline">Add</span> Samples
             </Button>

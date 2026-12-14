@@ -11,6 +11,8 @@ const FOOTER_GROUPS = [
     title: "Product",
     links: [
       { label: "Features", href: "/#features" },
+      { label: "Connected Websites", href: "/websites" },
+      { label: "HTML/CSS/JS Showcase", href: "/showcase" },
       { label: "Who it's for", href: "/#who-its-for" },
       { label: "Themes", href: "/#themes" },
       { label: "Analytics", href: "/#analytics" },

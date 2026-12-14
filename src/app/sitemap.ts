@@ -30,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     entry("", SITE_UPDATED, 1.0),
+    entry("/websites", SITE_UPDATED, 0.9),
+    entry("/showcase", SITE_UPDATED, 0.85),
     ...LANDING_PAGES.map((page) => entry(`/${page.slug}`, SITE_UPDATED, 0.9)),
     entry("/blog", newestPost, 0.8),
     ...BLOG_POSTS.map((post) => entry(`/blog/${post.slug}`, post.date, 0.7)),

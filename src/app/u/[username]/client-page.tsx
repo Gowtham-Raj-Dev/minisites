@@ -2,12 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Loader2, UserX } from "lucide-react";
+import { Eye, Heart, Loader2, UserX } from "lucide-react";
 import { ProfileView } from "@/components/profile/profile-view";
 import { Button } from "@/components/ui/button";
 import { getFirebaseDb } from "@/lib/firebase";
 import { collection, getDocs, query, where, doc, setDoc, increment } from "firebase/firestore";
 import { emptyData, loadPublicProfile } from "@/lib/storage";
+import {
+  fetchWebsiteAnalytics,
+  hasLikedWebsite,
+  likePublicWebsite,
+} from "@/lib/public-directory";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
 import { siteDescription, siteTitle } from "@/lib/site-seo";
 import type { AppData } from "@/lib/types";
@@ -20,11 +25,12 @@ export function PublicProfileClient({
   /** The site as it was at build time (pre-rendered pages). Fresh data still loads below. */
   initialData?: AppData;
 }) {
+  const decoded = decodeURIComponent(username).toLowerCase();
   const [state, setState] = useState<"loading" | "found" | "missing">(initialData ? "found" : "loading");
   const [data, setData] = useState<AppData | null>(initialData ?? null);
+  const [publicStats, setPublicStats] = useState<{ views: number; likes: number } | null>(null);
+  const [liked, setLiked] = useState(() => hasLikedWebsite(decoded));
   const viewCounted = useRef(false);
-
-  const decoded = decodeURIComponent(username).toLowerCase();
 
   useEffect(() => {
     if (decoded === DEMO_USERNAME || decoded === "ariacreates") {
@@ -122,8 +128,12 @@ export function PublicProfileClient({
       try {
         const db = getFirebaseDb();
         if (db && data.profile.username && decoded !== DEMO_USERNAME && decoded !== "ariacreates") {
-          const viewsRef = doc(db, "analytics", data.profile.username);
+          const uname = data.profile.username;
+          const viewsRef = doc(db, "analytics", uname);
           setDoc(viewsRef, { views: increment(1) }, { merge: true }).catch(console.error);
+          void fetchWebsiteAnalytics(uname).then((st) => {
+            if (st) setPublicStats({ views: st.views + 1, likes: st.likes });
+          });
         }
       } catch (e) {
         console.error("Failed to increment views", e);
@@ -174,9 +184,38 @@ export function PublicProfileClient({
     );
   }
 
+  const handleLike = () => {
+    if (!data?.profile.username || liked) return;
+    setLiked(true);
+    setPublicStats((prev) =>
+      prev ? { ...prev, likes: prev.likes + 1 } : { views: 1, likes: 1 }
+    );
+    void likePublicWebsite(data.profile.username);
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <ProfileView data={data} />
+      {publicStats && (
+        <div className="fixed bottom-3 right-3 z-50 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-zinc-900 shadow-lg backdrop-blur">
+          <span className="inline-flex items-center gap-1 px-1">
+            <Eye className="h-3.5 w-3.5 text-zinc-600" />
+            <span className="tabular-nums">{publicStats.views.toLocaleString()}</span>
+          </span>
+          <span className="h-3 w-px bg-zinc-300" />
+          <button
+            type="button"
+            onClick={handleLike}
+            aria-label="Like this website"
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 transition ${
+              liked ? "bg-rose-500 text-white" : "text-zinc-800 hover:bg-rose-500/15 hover:text-rose-600"
+            }`}
+          >
+            <Heart className={`h-3 w-3 ${liked ? "fill-white" : ""}`} />
+            <span className="tabular-nums">{publicStats.likes.toLocaleString()}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

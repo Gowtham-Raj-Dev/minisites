@@ -226,10 +226,10 @@ export const LINK_ICONS = [
 
 export const NAV_LINKS = [
   { label: "Features", href: "/#features" },
-  { label: "Who it's for", href: "/#who-its-for" },
+  { label: "Websites", href: "/websites" },
+  { label: "Showcase", href: "/showcase" },
   { label: "Themes", href: "/#themes" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "FAQ", href: "/#faq" },
   { label: "Blog", href: "/blog" },
-  { label: "Community", href: "/community" },
 ];
