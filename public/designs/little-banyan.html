@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Banyan</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700&display=swap">
+<style>
+/* Colours: change these to re-theme the page */
+:root { --sky: #8ad8f7; --sun: #ffd23f; --grass: #57b847; --grass-dark: #2f8a3a; --trunk: #8a5a3c; --berry: #e8467c; --ink: #17324a; --paper: #ffffff; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 18px/1.55 Nunito, system-ui, sans-serif; overflow-x: clip; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: "Baloo 2", system-ui, sans-serif; line-height: 1.02; text-wrap: balance; }
+h2 { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; border-radius: 14px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 6px 28px 2px; border-radius: 99px; background: var(--berry); color: #fff; font: 700 20px/1.2 "Baloo 2", sans-serif; text-decoration: none; box-shadow: 0 5px 0 #b02a59; transition: transform .1s, box-shadow .1s; }
+.btn:hover { transform: translateY(2px); box-shadow: 0 3px 0 #b02a59; }
+
+.hero { position: relative; background: var(--sky); overflow: clip; }
+.top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 16px; }
+.top b { font: 800 27px/1 "Baloo 2", sans-serif; }
+.top nav { display: flex; gap: 6px; font-weight: 700; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 99px; text-decoration: none; }
+.top nav a:hover { background: #fff; }
+.hello { position: relative; z-index: 3; max-width: 600px; padding-top: clamp(16px, 4vw, 54px); }
+.hello h1 { font-size: clamp(54px, 8.4vw, 108px); font-weight: 800; line-height: .88; letter-spacing: -.02em; }
+.hello p { margin: 20px 0 26px; font-size: 20px; max-width: 25em; }
+.scene { position: relative; z-index: 1; margin-top: clamp(-430px, -31vw, -250px); }
+.scene svg { width: 100%; min-width: 1000px; max-width: none; margin-left: 50%; transform: translateX(-50%); overflow: visible; }
+.swing { transform-origin: 1090px 250px; animation: swing 2.6s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.cloud { animation: cloud 16s ease-in-out infinite alternate; }
+@keyframes cloud { to { transform: translateX(60px); } }
+
+/* Groups */
+.groups { position: relative; margin-top: -3px; z-index: 1; background: var(--grass-dark); color: #fff; padding-block: 20px clamp(56px, 8vw, 100px); }
+.leaves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 34px; }
+.leaf { padding: 30px 24px 34px; border-radius: 10px 70px 10px 70px; color: var(--ink); background: var(--c); }
+.leaf strong { display: block; font: 800 52px/1 "Baloo 2", sans-serif; }
+.leaf h3 { margin: 4px 0 8px; font-size: 25px; font-weight: 700; }
+.leaf p { font-size: 17px; line-height: 1.45; }
+
+/* The day */
+.day { padding-block: clamp(56px, 8vw, 104px); }
+.clock { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 70px); align-items: center; margin-top: 20px; }
+.clock svg { width: min(440px, 100%); margin: 0 auto; }
+.clock path { cursor: pointer; transition: opacity .15s; }
+.clock path:hover { opacity: .85; }
+.hours button { display: grid; grid-template-columns: 22px 92px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 54px; padding: 6px 16px; border: 0; border-radius: 18px; background: none; text-align: left; font-size: 19px; }
+.hours i { width: 22px; height: 22px; border-radius: 50%; }
+.hours b { font: 700 20px/1 "Baloo 2", sans-serif; }
+.hours [aria-pressed=true] { background: #eaf7fd; }
+
+.fees { background: var(--sun); padding-block: clamp(56px, 8vw, 100px); }
+.fees .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 5vw, 80px); align-items: center; }
+.fees ul { margin: 24px 0 30px; padding: 0; list-style: none; }
+.fees li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 3px dotted #b78e00; font-size: 20px; }
+.fees li b { font: 700 24px/1.2 "Baloo 2", sans-serif; white-space: nowrap; }
+.step { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 18px; align-items: start; padding: 14px 0; }
+.step span { display: grid; place-items: center; width: 62px; height: 62px; padding-top: 5px; border-radius: 50%; background: #fff; font: 800 32px/1 "Baloo 2", sans-serif; color: var(--berry); }
+.step h3 { font-size: 25px; font-weight: 700; }
+footer { background: var(--grass); padding: 30px 0 92px; font-weight: 700; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 28px; }
+
+@media (max-width: 900px) { .leaves { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fees .wrap, .clock { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .top nav a:not(:last-child) { display: none; } .top nav a { background: #fff; padding-inline: 18px; }
+  .scene { margin-top: 48px; } .scene svg { min-width: 800px; transform: translateX(-75%); }
+  .leaf { padding: 24px 18px 26px; border-radius: 10px 46px 10px 46px; }
+}
+@media (max-width: 400px) { .leaf p { font-size: 16px; } .leaf strong { font-size: 44px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="top"><b>Little Banyan</b><nav aria-label="Main"><a href="#groups">Age groups</a><a href="#day">Our day</a><a href="#join">Admissions</a></nav></div>
+    <div class="hello"><h1>Come play under the tree</h1><p>A play school in Tiruchirappalli for ages 2 to 6. Mud, stories, songs and a lot of questions.</p><a class="btn" href="#join">Visit the school</a></div>
+  </div>
+  <div class="scene"><svg viewBox="0 0 1440 660" aria-hidden="true">
+    <g class="cloud" fill="#fff"><path d="M470 130a34 34 0 0 1 62-18 44 44 0 0 1 82 14 28 28 0 0 1 4 56H480a27 27 0 0 1-10-52z" transform="translate(120 -40)"/></g>
+    <circle cx="1350" cy="86" r="66" fill="#ffd23f"/>
+    <path d="M0 470q360-120 760-30t680-30v260H0z" fill="#8ed36f"/>
+    <!-- banyan -->
+    <g>
+      <path d="M950 520q34-100 16-210-30-40-90-70l20-16q60 24 92 60 10-60 0-120h34q0 70 14 110 40-60 110-84l14 18q-70 34-92 90-14 120 26 222z" fill="#8a5a3c"/>
+      <path d="M1010 520q10-110 0-230 12-70 2-126h10q4 70 14 110l18 10q-14 120 26 236z" fill="#6f4429"/>
+      <g fill="none" stroke="#8a5a3c" stroke-width="10" stroke-linecap="round"><path d="M800 240q6 120-10 270M850 250q-4 140 6 262M1170 250q10 130-4 262M1230 230q-8 160 8 280"/></g>
+      <g fill="#2f8a3a"><circle cx="800" cy="190" r="96"/><circle cx="900" cy="120" r="120"/><circle cx="1040" cy="90" r="128"/><circle cx="1170" cy="130" r="112"/><circle cx="1250" cy="200" r="84"/><circle cx="1010" cy="190" r="110"/></g>
+      <g fill="#57b847"><circle cx="780" cy="160" r="62"/><circle cx="880" cy="84" r="84"/><circle cx="1020" cy="52" r="90"/><circle cx="1150" cy="92" r="76"/><circle cx="1236" cy="168" r="50"/></g>
+      <g fill="#e8467c"><circle cx="820" cy="214" r="9"/><circle cx="930" cy="160" r="9"/><circle cx="1070" cy="170" r="9"/><circle cx="1190" cy="196" r="9"/><circle cx="990" cy="104" r="9"/><circle cx="1110" cy="60" r="9"/></g>
+    </g>
+    <!-- child on the swing -->
+    <g class="swing"><path d="M1074 230v210M1112 230v210" stroke="#f1e2c4" stroke-width="5"/><rect x="1062" y="436" width="62" height="10" rx="4" fill="#e8467c"/>
+      <path d="M1082 400l-4 34h40l-6-34z" fill="#e8467c"/><path d="M1078 360h32l6 46h-44z" fill="#ffd23f"/><path d="M1080 432q-30 4-40 34M1104 432q-22 10-30 40" fill="none" stroke="#a9673f" stroke-width="11" stroke-linecap="round"/><path d="M1082 370l-8-22M1106 370l6-24" stroke="#a9673f" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="1093" cy="336" r="25" fill="#b97548"/><path d="M1067 334a26 26 0 0 1 52-4q-26 0-36-12-4 12-16 16z" fill="#2a1a12"/><circle cx="1122" cy="334" r="8" fill="#2a1a12"/><circle cx="1086" cy="340" r="3" fill="#17324a"/><circle cx="1102" cy="340" r="3" fill="#17324a"/><path d="M1087 349q7 6 14 0" fill="none" stroke="#17324a" stroke-width="3" stroke-linecap="round"/></g>
+    <path d="M0 540q300-70 700-20t740-20v160H0z" fill="#57b847"/>
+    <!-- goat and kite -->
+    <g transform="translate(700 452)"><path d="M0 24q4-20 30-20h50q22 0 22 24v22H12Q0 46 0 24z" fill="#fff"/><path d="M16 48v34M34 48v34M78 48v34M94 48v34" stroke="#17324a" stroke-width="7"/><path d="M92 8q0-30 28-30l22 16-8 14-18 2-2 24z" fill="#fff"/><path d="M112-22q-4-18-16-22M124-20q0-16-8-22" stroke="#17324a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="122" cy="-10" r="3" fill="#17324a"/><path d="M0 20l-14-10" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>
+    <path d="M0 600q240-50 620-14t820-22v96H0z" fill="#2f8a3a"/>
+  </svg></div>
+</section>
+
+<section class="groups" id="groups"><div class="wrap"><h2>Find your branch</h2>
+  <div class="leaves">
+    <article class="leaf" style="--c:#ffd23f"><strong>2 to 3</strong><h3>Seeds</h3><p>Sand, water and songs. A parent can stay for the first two weeks.</p></article>
+    <article class="leaf" style="--c:#8ad8f7"><strong>3 to 4</strong><h3>Sprouts</h3><p>Clay, colours and first stories in Tamil and English.</p></article>
+    <article class="leaf" style="--c:#ffb3c9"><strong>4 to 5</strong><h3>Roots</h3><p>Counting with tamarind seeds, letters drawn in rice.</p></article>
+    <article class="leaf" style="--c:#b8ec9c"><strong>5 to 6</strong><h3>Branches</h3><p>Reading, simple sums and looking after the goat.</p></article>
+  </div></div></section>
+
+<section class="day" id="day"><div class="wrap"><h2>One day at school</h2><div class="clock"><svg id="pie" viewBox="-150 -150 300 300" role="img" aria-label="The school day as a clock"></svg><div class="hours" id="hours"></div></div></div></section>
+
+<section class="fees" id="join"><div class="wrap">
+  <div><h2>Joining is simple</h2>
+    <div class="step"><span>1</span><div><h3>Come and play</h3><p>Any weekday, 10 to 11 am. Bring your child, not your documents.</p></div></div>
+    <div class="step"><span>2</span><div><h3>Choose a group</h3><p>We decide together, by what your child enjoys.</p></div></div>
+    <div class="step"><span>3</span><div><h3>Start on a Monday</h3><p>Short days in the first week, full days after that.</p></div></div></div>
+  <div><ul><li>Half day, per month <b>₹3,200</b></li><li>Full day with lunch <b>₹5,500</b></li><li>Admission, one time <b>₹4,000</b></li><li>Van, up to 6 km <b>₹1,200</b></li></ul><a class="btn" href="https://wa.me/919876543210?text=Hello%2C%20we%20would%20like%20to%20visit%20the%20school" target="_blank" rel="noopener">Plan a visit on WhatsApp</a></div>
+</div></section>
+<footer><div class="wrap"><span>Little Banyan, 5 Thillai Nagar, Tiruchirappalli</span><span>+91 98765 43210</span><span>hello@example.com</span></div></footer>
+
+<script>
+{
+  /* The school day: start hour, end hour, name, colour */
+  const day = [
+    [9, 9.5, "Hello song under the tree", "#e8467c"], [9.5, 10.5, "Outdoor play", "#57b847"], [10.5, 11, "Fruit and buttermilk", "#ffd23f"],
+    [11, 12, "Stories, letters and numbers", "#2c9fd1"], [12, 13, "Lunch and wash up", "#ff9a3d"], [13, 14.5, "Nap or quiet corner", "#8c7ae6"], [14.5, 15.5, "Clay, paint and music", "#2f8a3a"],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const at = (h, r) => { const a = (h / 12) * 2 * Math.PI - Math.PI / 2; return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; };
+  const time = (h) => `${Math.floor(h > 12.9 ? h - 12 : h)}:${h % 1 ? "30" : "00"}`;
+  let on = 1;
+  const draw = () => {
+    let s = '<circle r="148" fill="#17324a"/><circle r="138" fill="#fff"/>';
+    day.forEach(([a, b, , c], i) => { const r = i === on ? 136 : 120; s += `<path data-i="${i}" d="M0 0L${at(a, r)}A${r} ${r} 0 0 1 ${at(b, r)}z" fill="${c}" stroke="#fff" stroke-width="4"/>`; });
+    for (let h = 1; h <= 12; h++) { const [x, y] = at(h, 98).split(" "); s += `<text x="${x}" y="${Number(y) + 8}" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="700" font-size="22" fill="#17324a" pointer-events="none">${h}</text>`; }
+    const mid = (day[on][0] + day[on][1]) / 2;
+    s += `<path d="M0 0L${at(mid, 74)}" stroke="#17324a" stroke-width="9" stroke-linecap="round" pointer-events="none"/><circle r="11" fill="#17324a"/>`;
+    $("pie").innerHTML = s;
+    [...$("hours").children].forEach((b, i) => b.setAttribute("aria-pressed", i === on));
+  };
+  day.forEach(([a, , name, c], i) => {
+    const b = document.createElement("button"), dot = document.createElement("i");
+    b.type = "button"; dot.style.background = c;
+    b.append(dot, Object.assign(document.createElement("b"), { textContent: time(a) }), name);
+    b.addEventListener("click", () => { on = i; draw(); });
+    $("hours").append(b);
+  });
+  $("pie").addEventListener("click", (e) => { if (e.target.dataset.i) { on = Number(e.target.dataset.i); draw(); } });
+  draw();
+}
+</script>
+</body>
+</html>

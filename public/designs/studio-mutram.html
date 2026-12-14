@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Mutram</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;600&display=swap">
+<style>
+/* Colours: change these to re-theme the page */
+:root { --laterite: #8c3a20; --brick: #b6512f; --plaster: #f1efeb; --ink: #1d1a18; --soft: #6a635c; --moss: #56683d; --water: #6f9fa8; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--plaster); color: var(--ink); font: 400 18px/1.55 "Albert Sans", system-ui, sans-serif; overflow-x: clip; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-weight: 300; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+h2 { font-size: clamp(36px, 5.2vw, 72px); }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
+.wrap { max-width: 1360px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 56px); }
+
+/* First screen: one house, full width */
+.hero { position: relative; min-height: max(600px, 100vh); display: grid; grid-template-rows: auto 1fr auto; color: #fff; background: #14181c url("/designs/img/house-dusk.webp") 50% 60% / cover; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#0b0f13a8, #0b0f1300 28% 42%, #0b0f13b8 72%, #0b0f13e6); }
+.hero > * { position: relative; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: 18px; }
+.top b { font-weight: 600; font-size: 20px; }
+.top nav { display: flex; gap: 28px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.hero .end { grid-row: 3; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px 60px; padding-block: 30px clamp(26px, 4vw, 54px); }
+.hero h1 { font-size: clamp(48px, 8.2vw, 128px); max-width: 9em; }
+.hero p { max-width: 23em; font-size: 19px; }
+
+/* The plan: tap a room */
+.plan { padding-block: clamp(60px, 9vw, 130px); }
+.plan .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(30px, 5vw, 80px); align-items: center; }
+.room { cursor: pointer; }
+.room rect { fill: #fff; transition: fill .2s; }
+.room:hover rect { fill: #f5ddd2; }
+.room.on rect { fill: var(--brick); }
+.room text { font: 400 17px "Albert Sans", sans-serif; text-anchor: middle; fill: var(--ink); pointer-events: none; }
+.room.on text { fill: #fff; font-weight: 600; }
+.room:focus { outline: none; }
+.room:focus-visible rect { stroke: var(--brick); stroke-width: 6; }
+.say { margin-top: 26px; padding-top: 22px; border-top: 1px solid #c9c2b9; min-height: 170px; }
+.say h3 { font-size: 27px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.say p { margin-top: 8px; color: var(--soft); font-size: 19px; }
+
+/* Houses */
+.work { background: var(--laterite); color: #fff; padding-block: clamp(60px, 8vw, 120px); }
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(26px, 4vw, 64px); margin-top: 36px; align-items: start; }
+.rows button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; width: 100%; padding: 18px 0; border: 0; border-top: 1px solid rgb(255 255 255 / .35); background: none; text-align: left; }
+.rows b { font-weight: 300; font-size: clamp(25px, 2.7vw, 38px); line-height: 1.2; letter-spacing: -.02em; }
+.rows span { align-self: center; }
+.rows small { grid-column: 1 / -1; font-size: 17px; color: #f3cfc0; }
+.rows [aria-pressed=true] { border-top-width: 4px; padding-top: 15px; }
+.rows [aria-pressed=true] b { font-weight: 600; }
+.stage { position: sticky; top: 24px; aspect-ratio: 4 / 3; overflow: hidden; background: #6d2b16; }
+.stage img { width: 100%; height: 100%; object-fit: cover; }
+
+.how { padding-block: clamp(60px, 8vw, 120px); }
+.bars { margin-top: 40px; }
+.bars div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 4px 24px; align-items: center; padding: 10px 0; }
+.bars i { position: relative; display: flex; align-items: center; height: 62px; margin-left: min(calc(var(--s) * 1%), 100% - 110px); width: calc(var(--w) * 1%); min-width: max-content; padding: 0 18px; background: var(--c); color: #fff; font-style: normal; font-weight: 600; }
+.bars b { font-weight: 600; font-size: 20px; }
+.talk { background: var(--ink); color: #fff; padding-block: clamp(56px, 8vw, 110px) 96px; }
+.talk .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 34px 60px; align-items: end; }
+.talk h2 { font-size: clamp(42px, 7vw, 100px); }
+.talk p { margin-bottom: 16px; color: #cbc4bc; }
+.talk a { display: flex; align-items: center; justify-content: space-between; min-height: 60px; border-top: 1px solid #5b544e; font-size: 21px; text-decoration: none; }
+.talk a:hover { color: #f0a58a; }
+
+@media (max-width: 860px) {
+  .top nav a:not(:last-child) { display: none; }
+  .plan .wrap, .pair, .talk .wrap { grid-template-columns: minmax(0, 1fr); }
+  .stage { position: static; order: -1; }
+  .bars div { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="wrap top" style="width:100%"><b>Studio Mutram</b><nav aria-label="Main"><a href="#plan">The courtyard</a><a href="#work">Houses</a><a href="#how">How long</a><a href="#talk">Talk to us</a></nav></div>
+  <div class="wrap end" style="width:100%"><h1>Houses built around the sky</h1><p>We are four architects in Coimbatore. Every home we draw starts with an open courtyard, so it stays cool without a machine.</p></div>
+</section>
+
+<section class="plan" id="plan">
+  <div class="wrap">
+    <svg id="draw" viewBox="0 0 720 600" role="group" aria-label="Floor plan of a courtyard house"></svg>
+    <div><h2>Walk through a plan</h2><p style="margin-top:16px;color:var(--soft);font-size:19px">A 2,100 sq ft house on a 40 by 60 plot. Tap a room to see why it sits there.</p><div class="say" id="say" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <div class="wrap"><h2>Houses people live in</h2><div class="pair"><div class="rows" id="rows"></div><div class="stage"><img id="pic" alt=""></div></div></div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap"><h2>Fourteen months to the keys</h2>
+    <div class="bars">
+      <div><b>Design</b><i style="--s:0;--w:22;--c:var(--brick)">3 months</i></div>
+      <div><b>Approvals</b><i style="--s:16;--w:14;--c:var(--water)">2 months</i></div>
+      <div><b>Structure</b><i style="--s:30;--w:36;--c:var(--laterite)">5 months</i></div>
+      <div><b>Finishing</b><i style="--s:62;--w:28;--c:var(--moss)">4 months</i></div>
+      <div><b>Garden and keys</b><i style="--s:88;--w:12;--c:var(--ink)">1 month</i></div>
+    </div>
+  </div>
+</section>
+
+<footer class="talk" id="talk"><div class="wrap"><h2>Have a plot? Let’s stand on it together.</h2><div><p>The first site visit is free within 100 km of Coimbatore.</p><a href="https://wa.me/919876543210" target="_blank" rel="noopener"><span>WhatsApp</span><span>+91 98765 43210</span></a><a href="mailto:hello@example.com" target="_self"><span>Email</span><span>hello@example.com</span></a></div></div></footer>
+
+<script>
+{
+  /* Rooms: name, x, y, width, height, title, text */
+  const rooms = [
+    ["Kitchen", 40, 40, 200, 150, "Kitchen, to the south east", "Morning sun on the counter, and the cooking smell leaves with the wind instead of crossing the house."],
+    ["Dining", 250, 40, 220, 150, "Dining, open on one side", "There is no wall to the courtyard. In the rains you eat next to the water."],
+    ["Bedroom", 480, 40, 200, 220, "Bedroom, on the quiet side", "Thick walls to the west hold back the afternoon heat until after dark."],
+    ["Store", 40, 200, 100, 160, "Store and wash", "Small, cool and right behind the kitchen."],
+    ["Mutram", 250, 200, 220, 200, "Mutram, the courtyard", "Open to the sky. Hot air rises out of it and pulls cool air through every room around it. That is the whole idea."],
+    ["Study", 480, 270, 200, 130, "Study", "One window to the courtyard, one to the neem tree outside. Never any direct sun."],
+    ["Thinnai", 250, 490, 220, 70, "Thinnai, the front seat", "A shaded ledge on the street side for shoes, newspapers and neighbours."],
+    ["Living", 40, 370, 200, 190, "Living room", "It opens fully to the courtyard, so ten people or fifty people both fit."],
+    ["Parents", 480, 410, 200, 150, "Parents’ room", "On the ground floor, near the door, with no steps anywhere."],
+  ];
+  /* Houses: name, place and year, size, picture */
+  const houses = [
+    ["House under the tree", "Pollachi, 2025. The tree was there first.", "2,900 sq ft", "house-dusk"],
+    ["White steps", "Coonoor, 2024. Three levels down a slope.", "3,400 sq ft", "house-white"],
+    ["Garden wall house", "Erode, 2023. One long wall, four gardens.", "2,200 sq ft", "house-garden"],
+    ["Teak and stone", "Coimbatore, 2023. An old flat, opened up.", "1,600 sq ft", "living"],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+
+  $("draw").innerHTML = '<rect x="28" y="28" width="664" height="544" fill="#1d1a18"/>' +
+    rooms.map(([n, x, y, w, h], i) => `<g class="room" tabindex="0" role="button" aria-label="${n}" data-i="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/>${n === "Mutram" ? '<g pointer-events="none"><circle cx="300" cy="350" r="24" fill="#56683d"/><circle cx="322" cy="334" r="17" fill="#6f8450"/><path d="M400 384h54v-54z" fill="#6f9fa8"/></g>' : ""}<text x="${x + w / 2}" y="${y + h / 2 + 6}">${n}</text></g>`).join("") +
+    '<rect x="150" y="200" width="90" height="160" fill="#f1efeb"/><path d="M150 226h90M150 252h90M150 278h90M150 304h90M150 330h90" stroke="#1d1a18" stroke-width="2"/><rect x="250" y="410" width="220" height="70" fill="#f1efeb"/>' +
+    '<g stroke="#f1efeb" stroke-width="12"><path d="M330 195h70M245 270v60M475 320v44M330 405h60M245 430v34M475 440v30M330 485h60M330 566h60"/></g>' +
+    '<path d="M360 600v-24m-9 10l9-10 9 10" fill="none" stroke="#b6512f" stroke-width="4"/>';
+  const groups = [...document.querySelectorAll(".room")];
+  const pick = (i) => {
+    groups.forEach((g, n) => g.classList.toggle("on", n === i));
+    $("say").replaceChildren(make("h3", rooms[i][5]), make("p", rooms[i][6]));
+  };
+  groups.forEach((g, i) => {
+    g.addEventListener("click", () => pick(i));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(i); } });
+  });
+  pick(4);
+
+  const show = (i) => {
+    $("pic").src = `/designs/img/${houses[i][3]}.webp`;
+    $("pic").alt = houses[i][0];
+    [...$("rows").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  };
+  houses.forEach(([name, note, size], i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.append(make("b", name), make("span", size), make("small", note));
+    b.addEventListener("click", () => show(i));
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(i); });
+    $("rows").append(b);
+  });
+  show(1);
+}
+</script>
+</body>
+</html>

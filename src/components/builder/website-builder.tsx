@@ -889,6 +889,12 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
                 </span>
               </button>
             </div>
+            <p className="mt-5 text-center text-sm text-muted-foreground">
+              Want a finished page?{" "}
+              <Link href="/dashboard/themes" className="font-semibold text-primary hover:underline">
+                Pick a designer template
+              </Link>
+            </p>
           </Card>
         ) : isCustomMode ? (
           <CodeStudio data={data} update={update} />

@@ -29,10 +29,10 @@ export const LANDING_PAGES: LandingPage[] = [
     alsoFor: ["small website builder", "free micro website", "one page website"],
     title: "Free Mini Website Builder: Publish a Small Site in Minutes",
     description:
-      "Build a complete multi-section mini website for free with products, story sections, photo galleries, reviews, FAQs and 48 ready-made website templates.",
+      "Build a complete multi-section mini website for free with products, story sections, photo galleries, reviews, FAQs and 62 ready-made website templates.",
     h1: "A free mini website builder that feels crafted for your brand",
     intro:
-      "You don't need bulky drag-and-drop templates or monthly hosting subscriptions to have a clean website on the web. MiniSites gives you 8 modular website sections and 48 complete website templates that fit phones and desktops at minisites.codelove.in/yourname.",
+      "You don't need bulky drag-and-drop templates or monthly hosting subscriptions to have a clean website on the web. MiniSites gives you 8 modular website sections and 62 complete website templates that fit phones and desktops at minisites.codelove.in/yourname.",
     sections: [
       {
         heading: "What your small website includes",
@@ -41,7 +41,7 @@ export const LANDING_PAGES: LandingPage[] = [
         ],
         bullets: [
           "8 modular website sections: Words, Products, Gallery, Banner, Stats, Reviews, FAQ & Contact CTA",
-          "48 website templates across 10 categories, built for phone and desktop",
+          "62 website templates across 10 categories, built for phone and desktop",
           "Your own brand colour, font and hero picture on any template",
           "Clean direct web address at minisites.codelove.in/yourname plus printable QR code",
           "Live site visit and interaction analytics",
@@ -62,7 +62,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faqs: [
       {
         question: "Is MiniSites really free?",
-        answer: "Yes — all 8 website blocks, 48 templates, QR codes and analytics are included for ₹0.",
+        answer: "Yes — all 8 website blocks, 62 templates, QR codes and analytics are included for ₹0.",
       },
       {
         question: "Do I need coding or design skills?",

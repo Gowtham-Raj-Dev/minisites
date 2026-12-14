@@ -2,34 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { TemplateThumb } from "@/components/site/template-thumb";
-import { categoryOf, getTheme } from "@/lib/themes";
-import { sampleData } from "@/lib/site-samples";
+import Link from "next/link";
+import { DesignShots } from "@/components/designs/device-pair";
+import { DESIGNS } from "@/lib/designs";
 
-const SHOWCASE_IDS = [
-  "cafe-cream",
-  "agency-noir",
-  "boutique",
-  "salon-luxe",
-  "developer",
-  "street-food",
-  "wedding",
-  "saas",
-  "photographer",
-  "kids-class",
-  "gym-power",
-  "real-estate",
-];
-
-const SHOWCASE_SLIDES = SHOWCASE_IDS.map((id) => {
-  const template = getTheme(id);
-  return {
-    id,
-    template,
-    label: categoryOf(template).label,
-    data: sampleData(template.category, id),
-  };
-});
+const DRAG_START_PX = 6;
 
 const SPEED = 38;
 const RESUME_DELAY_MS = 2000;
@@ -37,7 +14,7 @@ const RESUME_DELAY_MS = 2000;
 const ARROW_CLASS =
   "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Seamless carousel of website templates, each rendered live inside a phone frame. */
+/** Seamless carousel of website templates, each shown on a desktop and a phone. */
 export function ThemeCarousel() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
@@ -49,6 +26,7 @@ export function ThemeCarousel() {
     step: 0,
     setWidth: 0,
     hovered: false,
+    pressed: false,
     dragging: false,
     dragStartX: 0,
     dragStartOffset: 0,
@@ -67,7 +45,7 @@ export function ThemeCarousel() {
       const step = second.offsetLeft - first.offsetLeft;
       if (step <= 0) return;
       state.step = step;
-      state.setWidth = step * SHOWCASE_SLIDES.length;
+      state.setWidth = step * DESIGNS.length;
       setCopies(Math.ceil(viewport.clientWidth / state.setWidth) + 1);
     };
     const resizeObserver = new ResizeObserver(measure);
@@ -91,7 +69,7 @@ export function ThemeCarousel() {
             state.offset += remaining * Math.min(1, dt * 9);
           }
         } else if (
-          !state.dragging &&
+          !state.pressed &&
           !state.hovered &&
           !reducedMotion.matches &&
           now > state.resumeAt
@@ -139,21 +117,27 @@ export function ThemeCarousel() {
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     const state = motion.current;
-    state.dragging = true;
+    state.pressed = true;
     state.target = null;
     state.dragStartX = e.clientX;
     state.dragStartOffset = state.offset;
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = motion.current;
     if (e.pointerType === "mouse") state.hovered = true;
-    if (!state.dragging) return;
+    if (!state.pressed) return;
+    if (!state.dragging) {
+      // Captured only once it is a real drag, so a plain click still opens the template.
+      if (Math.abs(e.clientX - state.dragStartX) < DRAG_START_PX) return;
+      state.dragging = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     state.offset = state.dragStartOffset - (e.clientX - state.dragStartX);
   };
 
   const endDrag = () => {
+    motion.current.pressed = false;
     if (!motion.current.dragging) return;
     motion.current.dragging = false;
     pauseBriefly();
@@ -163,7 +147,7 @@ export function ThemeCarousel() {
     <div
       role="region"
       aria-roledescription="carousel"
-      aria-label="Mini website templates"
+      aria-label="Website templates on desktop and phone"
       className="mt-10"
     >
       <div
@@ -177,30 +161,30 @@ export function ThemeCarousel() {
         }}
         onPointerLeave={() => {
           motion.current.hovered = false;
+          if (!motion.current.dragging) motion.current.pressed = false;
         }}
         className="cursor-grab touch-pan-y select-none overflow-hidden pb-8 pt-4 [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] active:cursor-grabbing"
       >
-        <ul ref={trackRef} className="flex w-max gap-6 will-change-transform">
+        <ul ref={trackRef} className="flex w-max gap-10 will-change-transform sm:gap-14">
           {Array.from({ length: copies }, (_, copy) =>
-            SHOWCASE_SLIDES.map((slide) => (
+            DESIGNS.map((design) => (
               <li
-                key={`${copy}-${slide.id}`}
+                key={`${copy}-${design.id}`}
                 aria-hidden={copy > 0}
-                className="w-48 shrink-0 sm:w-52"
+                className="w-[82vw] max-w-[540px] shrink-0"
               >
-                <div className="rounded-[2rem] border-[6px] border-zinc-900 bg-zinc-900 shadow-xl shadow-black/30 ring-1 ring-white/10">
-                  <TemplateThumb
-                    data={slide.data}
-                    templateId={slide.id}
-                    virtualWidth={390}
-                    className="aspect-[9/18] w-full rounded-[1.55rem]"
-                    background={slide.template.colors.bg}
-                  />
-                </div>
-                <div className="mt-3.5 text-center">
-                  <p className="text-sm font-semibold">{slide.template.name}</p>
-                  <p className="text-xs text-muted-foreground">{slide.label}</p>
-                </div>
+                <Link
+                  href={`/templates/${design.id}`}
+                  draggable={false}
+                  tabIndex={copy > 0 ? -1 : undefined}
+                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <DesignShots design={design} />
+                  <span className="mt-4 block text-center">
+                    <span className="block font-semibold">{design.name}</span>
+                    <span className="block text-sm text-muted-foreground">{design.kind}</span>
+                  </span>
+                </Link>
               </li>
             ))
           )}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Veranda Tapes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kalam:wght@400;700&family=Work+Sans:wght@400;600&display=swap">
+<style>
+/* Colours: change these to re-theme the page */
+:root { --teal: #0c8f8f; --deep: #075b5e; --pink: #ff9fb2; --tomato: #ea3b2e; --lemon: #ffe14d; --ink: #101a1b; --white: #ffffff; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--teal); color: var(--white); font: 400 18px/1.55 "Work Sans", system-ui, sans-serif; overflow-x: clip; }
+svg { display: block; max-width: 100%; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: "Dela Gothic One", Impact, sans-serif; font-weight: 400; line-height: 1.06; text-wrap: balance; }
+h2 { font-size: clamp(34px, 5.6vw, 70px); }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--lemon); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+
+.hero { background: var(--pink); color: var(--ink); position: relative; overflow: clip; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 34%; background: var(--teal); }
+.hero .wrap { position: relative; z-index: 1; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; font-weight: 600; }
+.top nav { display: flex; gap: 24px; }
+.top nav a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.hero h1 { padding-top: 10px; font-size: clamp(50px, 8vw, 101px); line-height: .95; white-space: nowrap; letter-spacing: -.03em; text-align: center; }
+.deck { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(22px, 4vw, 54px); align-items: end; margin-top: 22px; padding-bottom: clamp(34px, 5vw, 64px); }
+.tape { filter: drop-shadow(0 18px 0 rgb(16 26 27 / .22)); }
+.reel { transform-box: fill-box; transform-origin: center; animation: spin 3.4s linear infinite; animation-play-state: paused; }
+.playing .reel { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(-360deg); } }
+.panel { color: #fff; }
+.panel p { margin-bottom: 18px; }
+.play { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 78px; padding: 10px 22px; border: 0; border-radius: 12px; background: var(--tomato); color: #fff; font: 400 23px/1.1 "Dela Gothic One", sans-serif; text-align: left; box-shadow: 0 8px 0 #a3241a; transition: transform .08s, box-shadow .08s; }
+.play:active, .playing .play { transform: translateY(6px); box-shadow: 0 2px 0 #a3241a; }
+.play svg { flex: none; width: 34px; }
+
+/* Track list, hand written on the sleeve */
+.songs { background: var(--deep); padding-block: clamp(54px, 8vw, 100px); }
+.sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 34px; }
+.side { padding: 22px clamp(18px, 3vw, 34px) 26px; border-radius: 8px; color: var(--ink); background: #fff repeating-linear-gradient(#0000 0 51px, #b5dede 51px 53px) 0 70px; font-family: Kalam, cursive; }
+.side b { display: block; height: 48px; font-size: 28px; line-height: 48px; color: var(--tomato); }
+.side button { display: flex; justify-content: space-between; gap: 12px; width: 100%; height: 53px; padding: 0; border: 0; background: none; font-size: 23px; line-height: 60px; text-align: left; white-space: nowrap; }
+.side button span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.side button:hover, .side [aria-pressed=true] { color: var(--tomato); }
+.side [aria-pressed=true] { font-weight: 700; }
+
+.gigs { background: var(--lemon); color: var(--ink); padding-block: clamp(54px, 8vw, 100px); }
+.gig { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 6px 28px; align-items: center; padding: 18px 0; border-top: 4px solid var(--ink); }
+.gig:first-of-type { margin-top: 30px; }
+.gig strong { font: 400 clamp(24px, 3vw, 36px)/1.1 "Dela Gothic One", sans-serif; }
+.gig div { font-size: 20px; } .gig div b { font-weight: 600; }
+.gig a, .gig em { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 132px; padding: 4px 20px; border-radius: 8px; font-weight: 600; font-style: normal; text-decoration: none; }
+.gig a { background: var(--ink); color: #fff; } .gig a:hover { background: var(--tomato); }
+.gig em { box-shadow: inset 0 0 0 2px var(--ink); }
+
+.band { background: var(--tomato); padding-block: clamp(54px, 8vw, 104px) 96px; }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 70px; }
+.band p { font-size: 20px; }
+.band .go { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 26px; font-weight: 600; }
+.band .go a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+
+@media (max-width: 820px) {
+  .deck, .sides, .band .wrap { grid-template-columns: minmax(0, 1fr); }
+  .deck { margin-top: 16px; }
+  .hero h1 { font-size: clamp(54px, 17.4vw, 120px); line-height: .9; white-space: normal; }
+  .hero::after { height: 46%; }
+  .gig { grid-template-columns: minmax(0, 1fr) auto; } .gig div { grid-column: 1; } .gig a, .gig em { grid-area: 1 / 2 / 3 / 3; min-width: 100px; }
+  .top nav a:not(:last-child) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .reel { animation: none; } }
+</style>
+</head>
+<body>
+
+<div id="page">
+<section class="hero"><div class="wrap">
+  <div class="top"><span>Four people, one veranda, Puducherry</span><nav aria-label="Main"><a href="#songs">Songs</a><a href="#gigs">Shows</a><a href="#band">Book us</a></nav></div>
+  <h1>The Veranda Tapes</h1>
+  <div class="deck">
+    <svg class="tape" viewBox="0 0 760 480" role="img" aria-label="Cassette tape">
+      <rect x="6" y="6" width="748" height="468" rx="30" fill="#101a1b"/><rect x="20" y="20" width="720" height="440" rx="20" fill="#223234"/>
+      <g fill="#0a1112"><circle cx="44" cy="44" r="9"/><circle cx="716" cy="44" r="9"/><circle cx="44" cy="436" r="9"/><circle cx="716" cy="436" r="9"/></g>
+      <path d="M70 48h620q14 0 14 14v282q0 14-14 14H70q-14 0-14-14V62q0-14 14-14z" fill="#fff"/>
+      <path d="M56 168h648v46H56z" fill="#ea3b2e"/><path d="M56 214h648v46H56z" fill="#ffe14d"/><path d="M56 260h648v46H56z" fill="#0c8f8f"/>
+      <path d="M84 100h560M84 140h560" stroke="#b5dede" stroke-width="3"/>
+      <text x="90" y="92" font-family="Kalam, cursive" font-size="33" fill="#101a1b" id="tapeName">Rain on the tin roof</text><text x="90" y="133" font-family="Kalam, cursive" font-size="25" fill="#48666a" id="tapeSide">Side A, recorded in one take</text>
+      <text x="650" y="104" font-family="'Dela Gothic One', sans-serif" font-size="50" fill="#ea3b2e" text-anchor="middle" id="tapeLetter">A</text>
+      <rect x="150" y="176" width="460" height="122" rx="61" fill="#101a1b"/><rect x="290" y="192" width="180" height="90" rx="8" fill="#2d4143"/>
+      <path d="M290 212a78 78 0 0 1 0 50zM470 222a40 40 0 0 0 0 32z" fill="#6b3d22"/>
+      <g class="reel"><circle cx="222" cy="237" r="44" fill="#fff"/><g fill="#101a1b"><circle cx="222" cy="237" r="25"/></g><g stroke="#fff" stroke-width="9"><path d="M222 208v14M222 252v14M197 222l12 8M235 244l12 8M197 252l12-8M235 230l12-8"/></g></g>
+      <g class="reel"><circle cx="538" cy="237" r="44" fill="#fff"/><g fill="#101a1b"><circle cx="538" cy="237" r="25"/></g><g stroke="#fff" stroke-width="9"><path d="M538 208v14M538 252v14M513 222l12 8M551 244l12 8M513 252l12-8M551 230l12-8"/></g></g>
+      <path d="M150 460l26-86h408l26 86z" fill="#101a1b"/><g fill="#48666a"><circle cx="226" cy="428" r="13"/><circle cx="534" cy="428" r="13"/><rect x="290" y="416" width="26" height="22" rx="4"/><rect x="444" y="416" width="26" height="22" rx="4"/></g>
+    </svg>
+    <div class="panel"><p>Six new songs recorded on one microphone, with the rain left in. Press play for a small sketch of each tune.</p>
+      <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="icon" d="M5 3l16 9-16 9z"/></svg><span id="label">Play side A</span></button></div>
+  </div>
+</div></section>
+
+<section class="songs" id="songs"><div class="wrap"><h2>On the tape</h2><div class="sides"><div class="side" id="A"><b>Side A</b></div><div class="side" id="B"><b>Side B</b></div></div></div></section>
+
+<section class="gigs" id="gigs"><div class="wrap"><h2>Where we play next</h2>
+  <div class="gig"><strong>16 Jan</strong><div><b>Beach Road, Puducherry</b><br>Pongal weekend, free, from 6 pm</div><em>Free</em></div>
+  <div class="gig"><strong>6 Feb</strong><div><b>The Press Room, Chennai</b><br>With Kaattu Kural, doors at 7 pm</div><a href="https://wa.me/919876543210?text=Two%20tickets%20for%206%20Feb%2C%20please" target="_blank" rel="noopener">₹400</a></div>
+  <div class="gig"><strong>20 Feb</strong><div><b>Hillside Amphitheatre, Yercaud</b><br>Sunset set, bring a shawl</div><a href="https://wa.me/919876543210?text=Two%20tickets%20for%2020%20Feb%2C%20please" target="_blank" rel="noopener">₹600</a></div>
+  <div class="gig"><strong>13 Mar</strong><div><b>Indie Night, Bengaluru</b><br>Late show, 10 pm</div><em>Sold out</em></div>
+</div></section>
+
+<footer class="band" id="band"><div class="wrap"><h2>We also play weddings, if the food is good.</h2><div><p>Anu sings and plays violin. Dev is on guitar. Mani plays the ghatam and anything else that makes a noise. Sera records it all.</p><div class="go"><a href="https://wa.me/919876543210" target="_blank" rel="noopener">+91 98765 43210</a><a href="mailto:hello@example.com" target="_self">hello@example.com</a></div></div></div></footer>
+</div>
+
+<script>
+{
+  /* Songs: side, name, length, speed, tune (notes in half steps from A3, "." = rest) */
+  const songs = [
+    ["A", "Rain on the tin roof", "3:42", 250, "0 3 7 10 7 3 5 . 0 3 7 12 10 7 5 3"],
+    ["A", "Auto to nowhere", "2:58", 170, "0 0 7 5 3 5 7 . 10 10 7 5 3 2 0 ."],
+    ["A", "Amma’s radio", "4:10", 300, "0 4 7 11 12 11 7 4 5 9 12 9 7 4 2 ."],
+    ["B", "Low tide", "5:01", 340, "0 . 7 . 10 . 12 10 8 . 7 . 3 . 2 ."],
+    ["B", "Streetlight cricket", "2:35", 160, "0 2 4 7 4 2 4 9 7 4 2 4 7 9 12 ."],
+    ["B", "Last bus home", "3:56", 280, "12 10 7 5 3 5 7 . 10 7 5 3 0 . . ."],
+  ];
+  const $ = (id) => document.getElementById(id);
+  let now = 0, timer = 0, ctx = null;
+  const note = (half, long) => {
+    const t = ctx.currentTime, f = 220 * 2 ** (half / 12);
+    for (const [type, mul, vol] of [["triangle", 1, 0.16], ["sine", 2, 0.05]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f * mul;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + long);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + long);
+    }
+  };
+  const stop = () => { clearInterval(timer); timer = 0; draw(); };
+  const start = () => {
+    ctx ??= new AudioContext();
+    ctx.resume();
+    clearInterval(timer);
+    const [, , , speed, tune] = songs[now], notes = tune.split(" ");
+    let i = 0;
+    const step = () => { const n = notes[i++ % notes.length]; if (n !== ".") note(Number(n), 0.9); if (i % 8 === 1) note(-12, 1.6); if (i > notes.length * 4) stop(); };
+    timer = setInterval(step, speed);
+    step();
+    draw();
+  };
+  const draw = () => {
+    const [side, name] = songs[now];
+    $("page").classList.toggle("playing", timer > 0);
+    $("icon").setAttribute("d", timer ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M5 3l16 9-16 9z");
+    $("label").textContent = timer ? "Stop" : `Play ${name}`;
+    $("tapeName").textContent = name;
+    $("tapeSide").textContent = `Side ${side}, recorded in one take`;
+    $("tapeLetter").textContent = side;
+    document.querySelectorAll(".side button").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.i) === now));
+  };
+  songs.forEach(([side, name, len], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.i = i;
+    b.append(Object.assign(document.createElement("span"), { textContent: name }), Object.assign(document.createElement("span"), { textContent: len }));
+    b.addEventListener("click", () => { now = i; start(); });
+    $(side).append(b);
+  });
+  $("play").addEventListener("click", () => (timer ? stop() : start()));
+  draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priya Raman</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+/* Colours: change these to re-theme the page */
+:root { --work: #0a4fd6; --study: #0c9b58; --side: #e6332a; --ink: #10131a; --soft: #555c69; --line: #d8dce4; --pale: #eef2fb; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.55 Overpass, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; }
+h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--side); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+
+/* Station sign header */
+.sign { background: var(--work); color: #fff; }
+.sign .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: end; padding-block: clamp(26px, 4vw, 50px); }
+.sign h1 { font-size: clamp(46px, 8vw, 108px); font-weight: 800; line-height: .95; letter-spacing: -.035em; }
+.sign p { margin-top: 14px; font-size: clamp(19px, 2vw, 25px); line-height: 1.35; max-width: 27em; }
+.acts { display: grid; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 5px 22px 2px; border: 2px solid #fff; border-radius: 8px; background: none; font-weight: 600; text-decoration: none; }
+.btn:hover, .btn.solid { background: #fff; color: var(--work); }
+.btn.solid:hover { background: #dbe6ff; }
+
+/* The line map */
+.map { padding-block: clamp(26px, 4vw, 48px) 10px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 26px; font-weight: 600; }
+.key span { display: flex; align-items: center; gap: 10px; }
+.key i { width: 34px; height: 9px; border-radius: 9px; }
+.map svg { display: block; width: 100%; height: auto; margin-top: 10px; }
+.map text { font: 600 17px Overpass, sans-serif; fill: var(--ink); }
+.map .yr { font-weight: 400; fill: var(--soft); }
+.stop { cursor: pointer; }
+.stop circle { transition: r .15s; }
+.stop:hover circle.o, .stop:focus circle.o, .stop.on circle.o { r: 19; }
+.stop:focus { outline: none; }
+.stop.on text:first-of-type { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.map .vertical { display: none; }
+
+.info { min-height: 150px; align-content: center; margin-top: 8px; padding: 26px clamp(20px, 3vw, 36px); border-left: 12px solid var(--c, var(--work)); background: var(--pale); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 40px; }
+.info h3 { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.info small { display: block; margin-top: 6px; font-size: 17px; color: var(--soft); }
+.info ul { padding-left: 20px; }
+.info li { margin-bottom: 6px; }
+
+.two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(34px, 6vw, 90px); padding-block: clamp(50px, 7vw, 92px); }
+.proj { padding: 20px 0; border-top: 2px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; }
+.proj:first-of-type { margin-top: 24px; }
+.proj h3 { font-size: 22px; font-weight: 800; }
+.proj strong { font-size: 22px; color: var(--side); }
+.proj p { grid-column: 1 / -1; color: var(--soft); }
+.skill { margin-top: 18px; }
+.skill:first-of-type { margin-top: 28px; }
+.skill b { display: flex; justify-content: space-between; font-weight: 600; }
+.skill b span { font-weight: 400; color: var(--soft); }
+.skill i { display: block; height: 10px; margin-top: 5px; border-radius: 9px; background: linear-gradient(var(--work), var(--work)) 0 / var(--v) 100% no-repeat var(--line); }
+.end { background: var(--ink); color: #fff; }
+.end .wrap { padding-block: clamp(40px, 6vw, 76px) 92px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 40px; }
+.end h2 { font-size: clamp(34px, 5vw, 60px); max-width: 12em; }
+.end .btn.solid { color: var(--ink); }
+
+@media (max-width: 820px) {
+  .sign .wrap, .info, .two { grid-template-columns: minmax(0, 1fr); }
+  .acts { grid-template-columns: 1fr 1fr; }
+  .end .acts { grid-template-columns: 1fr; width: 100%; }
+  .horizontal { display: none !important; }
+  .vertical { display: block !important; }
+}
+@media print { .acts, .key, .end { display: none; } .sign { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+
+<header class="sign"><div class="wrap">
+  <div><h1>Priya Raman</h1><p>Backend engineer, Chennai. Eight years building payment and ticketing systems that stay up on festival days.</p></div>
+  <div class="acts"><a class="btn solid" href="mailto:hello@example.com" target="_self">Email me</a><button class="btn" type="button" id="print">Print résumé</button></div>
+</div></header>
+
+<main>
+  <section class="map" aria-label="Career map"><div class="wrap">
+    <div class="key"><span><i style="background:var(--work)"></i>Work</span><span><i style="background:var(--study)"></i>Study</span><span><i style="background:var(--side)"></i>Side projects</span><span style="font-weight:400;color:var(--soft)">Tap a station</span></div>
+    <svg class="horizontal" id="wide" viewBox="0 0 1200 380" role="group"></svg>
+    <svg class="vertical" id="tall" viewBox="0 0 360 700" role="group"></svg>
+    <div class="info" id="info" aria-live="polite"></div>
+  </div></section>
+
+  <div class="wrap two">
+    <section><h2>Selected projects</h2>
+      <article class="proj"><h3>Queue that survives Tatkal hour</h3><strong>14k / sec</strong><p>Virtual waiting room in Go and Redis. Cut failed bookings from 9% to under 1%.</p></article>
+      <article class="proj"><h3>Refunds in one day</h3><strong>6 days → 1</strong><p>Replaced a nightly batch with an event log that support staff can read.</p></article>
+      <article class="proj"><h3>Busly, open source</h3><strong>2.1k stars</strong><p>Live MTC bus times as a simple API, used by three student apps.</p></article>
+    </section>
+    <section><h2>Tools, by years used</h2>
+      <div class="skill"><b>Go <span>6 years</span></b><i style="--v:75%"></i></div>
+      <div class="skill"><b>PostgreSQL <span>8 years</span></b><i style="--v:100%"></i></div>
+      <div class="skill"><b>Redis and Kafka <span>5 years</span></b><i style="--v:62%"></i></div>
+      <div class="skill"><b>Kubernetes <span>4 years</span></b><i style="--v:50%"></i></div>
+      <div class="skill"><b>TypeScript <span>3 years</span></b><i style="--v:38%"></i></div>
+      <p style="margin-top:28px;color:var(--soft)">Speaks Tamil, English and enough Hindi for an auto ride.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="end"><div class="wrap"><h2>Next stop: your team?</h2><div class="acts"><a class="btn solid" href="mailto:hello@example.com" target="_self">hello@example.com</a><a class="btn" href="https://wa.me/919876543210" target="_blank" rel="noopener">+91 98765 43210</a></div></div></footer>
+
+<script>
+{
+  /* Your stations. x, y = place on the wide map; line = work, study or side, shift = move the label right */
+  const stops = [
+    { line: "study", x: 70, y: 300, name: "CEG Guindy", year: "2014 to 2018", title: "B.E. Computer Science", text: ["First class with distinction", "Ran the coding club: 40 members to 300"] },
+    { line: "study", x: 290, y: 300, name: "Summer intern", year: "2017", title: "Intern, Zoho", text: ["Built an import tool for the mail team", "Offered a full-time role, chose ticketing"] },
+    { line: "work", x: 470, y: 190, shift: 72, name: "RedLine Tickets", year: "2018 to 2021", title: "Software engineer, RedLine Tickets", text: ["Owned seat locking for 1,200 bus operators", "Moved the booking core from PHP to Go without downtime"] },
+    { line: "work", x: 710, y: 190, name: "Paisa", year: "2021 to 2024", title: "Senior engineer, Paisa Payments", text: ["Led four engineers on UPI refunds and disputes", "On-call pages fell from 30 a month to 4"] },
+    { line: "work", x: 960, y: 190, name: "Metroline", year: "2024 to now", title: "Staff engineer, Metroline", text: ["Designing the fare engine for three city metros", "Mentoring five engineers, two promoted so far"] },
+    { line: "side", x: 590, y: 70, name: "Busly", year: "2019", title: "Busly, live bus times", text: ["Open source API for MTC bus arrivals", "Runs on a ₹400 server"] },
+    { line: "side", x: 850, y: 70, name: "Go Chennai", year: "2022", title: "Organiser, Go Chennai", text: ["Monthly meetup, free, about 80 people", "Filter coffee sponsored by whoever lost the last bet"] },
+  ];
+  const colour = { work: "#0a4fd6", study: "#0c9b58", side: "#e6332a" };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const line = (d, c) => `<path d="${d}" fill="none" stroke="${colour[c]}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const dot = (s, i, x, y, tx, ty, anchor) => `<g class="stop" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.title)}"><rect x="${anchor === "middle" ? x - 90 : x - 24}" y="${y - 30}" width="${anchor === "middle" ? 180 : 280}" height="${anchor === "middle" ? 96 : 60}" fill="transparent"/><circle class="o" cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#10131a" stroke-width="6"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(s.name)}</text><text class="yr" x="${tx}" y="${ty + 22}" text-anchor="${anchor}">${esc(s.year)}</text></g>`;
+
+  $("wide").innerHTML =
+    line("M70 300H340Q380 300 400 270L440 215Q455 190 490 190", "study") +
+    line("M470 190H1150", "work") + line("M470 190Q500 190 515 165L555 95Q570 70 600 70H870Q900 70 915 95L945 165Q955 190 985 190", "side") +
+    '<path d="M1140 170l26 20-26 20" fill="none" stroke="#0a4fd6" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>' +
+    stops.map((s, i) => dot(s, i, s.x, s.y, s.x + (s.shift ?? 0), s.y + 44, "middle")).join("");
+
+  /* Phone: the same stations, top to bottom by year */
+  const order = stops.map((s, i) => ({ s, i })).sort((a, b) => parseInt(a.s.year) - parseInt(b.s.year));
+  const col = { study: 34, work: 70, side: 106 };
+  const yOf = new Map(order.map((o, n) => [o.i, 40 + n * 100]));
+  const run = (l, from, to) => line(`M${col[l]} ${from}V${to}`, l);
+  const ys = (l) => order.filter((o) => o.s.line === l).map((o) => yOf.get(o.i));
+  $("tall").innerHTML =
+    line(`M34 ${ys("study")[0]}V${ys("study").at(-1) + 30}Q34 ${ys("study").at(-1) + 60} 70 ${ys("work")[0]}`, "study") +
+    line(`M70 ${ys("work")[0]}Q106 ${ys("work")[0] + 30} 106 ${ys("side")[0]}V${ys("side").at(-1)}Q106 ${ys("side").at(-1) + 50} 70 ${ys("work").at(-1)}`, "side") +
+    run("work", ys("work")[0], ys("work").at(-1) + 44) +
+    order.map((o) => dot(o.s, o.i, col[o.s.line], yOf.get(o.i), 142, yOf.get(o.i) - 2, "start")).join("");
+
+  const show = (i) => {
+    const s = stops[i], box = $("info"), ul = document.createElement("ul"), left = document.createElement("div");
+    left.append(Object.assign(document.createElement("h3"), { textContent: s.title }), Object.assign(document.createElement("small"), { textContent: s.year }));
+    s.text.forEach((t) => ul.append(Object.assign(document.createElement("li"), { textContent: t })));
+    box.style.setProperty("--c", colour[s.line]);
+    box.replaceChildren(left, ul);
+    document.querySelectorAll(".stop").forEach((g) => g.classList.toggle("on", Number(g.dataset.i) === i));
+  };
+  document.querySelectorAll(".stop").forEach((g) => {
+    g.addEventListener("click", () => show(Number(g.dataset.i)));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(Number(g.dataset.i)); } });
+  });
+  $("print").addEventListener("click", () => print());
+  show(4);
+}
+</script>
+</body>
+</html>

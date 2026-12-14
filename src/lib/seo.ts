@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BRAND, FAQS } from "./constants";
+import { DESIGNS } from "./designs";
 import { THEMES } from "./themes";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? BRAND.url;
@@ -115,7 +116,7 @@ export const HOME_JSON_LD = {
       offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
       featureList: [
         "Website Builder with 20 Section Blocks (Products, Pricing, Team, Map & Hours, Video, Enquiry Form, Gallery, Reviews, FAQ and more)",
-        `${THEMES.length} Website Templates in 10 Categories`,
+        `${THEMES.length + DESIGNS.length} Website Templates in 10 Categories`,
         "Starter Pages, Brand Colour, Fonts & Live Phone/Desktop Preview",
         "Real-time View & Click Analytics",
       ],

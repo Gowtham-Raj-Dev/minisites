@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Check, Globe, Layers, Loader2, Sparkles } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { BRAND } from "@/lib/constants";
+import { DESIGNS } from "@/lib/designs";
 import { THEMES } from "@/lib/themes";
 import { LoginContent } from "./login-content";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 const PERKS = [
   "8 modular blocks: Store, Gallery, Story, Reviews & FAQs",
-  `${THEMES.length} full website templates that fit phone & desktop`,
+  `${THEMES.length + DESIGNS.length} full website templates that fit phone & desktop`,
   "Live visit & product click analytics synced to cloud",
   "Free forever at minisites.codelove.in/yourname",
 ];

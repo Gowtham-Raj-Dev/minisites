@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Image as ImageIcon, LayoutTemplate, Palette, RotateCcw, Search, Trash2, Type, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, Image as ImageIcon, LayoutTemplate, Palette, RotateCcw, Search, Sparkles, Trash2, Type, Upload } from "lucide-react";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { PreviewFrame } from "@/components/profile/preview-frame";
-import { TemplateThumb } from "@/components/site/template-thumb";
+import { DesignShots } from "@/components/designs/device-pair";
+import { SectionTemplatePair } from "@/components/designs/section-template-pair";
+import { UseDesignModal } from "@/components/designs/use-design-modal";
 import { useAppData } from "@/hooks/use-app-data";
 import {
   ALL_FONTS_URL,
@@ -18,6 +22,7 @@ import {
   type SiteTemplate,
   type TemplateCategory,
 } from "@/lib/themes";
+import { DESIGNS, activeDesign, getDesign, type SiteDesign } from "@/lib/designs";
 import { sampleData } from "@/lib/site-samples";
 import { cn } from "@/lib/utils";
 import { useImagePicker } from "@/components/builder/image-picker";
@@ -43,7 +48,7 @@ const ACCENTS = [
   "#0891b2", "#0f172a", "#78716c", "#ffffff",
 ];
 
-type Tab = "templates" | "style";
+type Tab = "designs" | "templates" | "style";
 type ContentMode = "sample" | "mine";
 
 function TemplateCard({
@@ -76,12 +81,9 @@ function TemplateCard({
       )}
     >
       <div className="relative">
-        <TemplateThumb
-          data={data}
-          templateId={template.id}
-          className="aspect-[16/10] w-full border-b border-border"
-          background={template.colors.bg}
-        />
+        <div className="border-b border-border bg-muted p-[4%]">
+          <SectionTemplatePair template={template} data={data} />
+        </div>
         {active ? (
           <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground shadow">
             <Check className="h-3 w-3" /> Active
@@ -110,11 +112,60 @@ function TemplateCard({
   );
 }
 
+function DesignCard({ design, active, onUse }: { design: SiteDesign; active: boolean; onUse: () => void }) {
+  return (
+    <div
+      className={cn(
+        "group flex flex-col overflow-hidden rounded-2xl border bg-card",
+        active ? "border-primary ring-2 ring-primary/40" : "border-border transition-colors hover:border-primary/40",
+      )}
+    >
+      <div className="relative border-b border-border bg-muted p-[4%]">
+        <DesignShots design={design} />
+        {active && (
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground shadow">
+            <Check className="h-3 w-3" /> On your site
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-3.5">
+        <p className="font-semibold tracking-tight">{design.name}</p>
+        <p className="text-xs text-muted-foreground">{design.kind}</p>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{design.description}</p>
+        <div className="mt-3.5 flex flex-wrap gap-2">
+          {active ? (
+            <Link href="/dashboard/sections" className={buttonVariants({ size: "sm" })}>
+              Edit words and photos
+            </Link>
+          ) : (
+            <Button type="button" size="sm" onClick={onUse}>
+              Use this design
+            </Button>
+          )}
+          <Link href={`/templates/${design.id}`} target="_blank" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            See it live
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** ?design=<id> or ?template=<id>: the template picked on the public Templates page. */
+function readPick() {
+  const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+  const template = params.get("template");
+  return { design: getDesign(params.get("design")), template: THEMES.find((t) => t.id === template) };
+}
+
 export default function ThemesPage() {
   const { data, ready, update } = useAppData();
   const { showToast } = useToast();
-  const [tab, setTab] = useState<Tab>("templates");
-  const [category, setCategory] = useState<TemplateCategory | "all">("all");
+  const { confirm, dialog: confirmDialog } = useConfirm();
+  const [pick] = useState(readPick);
+  const [tab, setTab] = useState<Tab>(pick.template ? "templates" : "designs");
+  const [using, setUsing] = useState<SiteDesign | null>(pick.design ?? null);
+  const [category, setCategory] = useState<TemplateCategory | "all">(pick.template?.category ?? "all");
   const [tone, setTone] = useState<"all" | "Light" | "Dark">("all");
   const [query, setQuery] = useState("");
   const [contentMode, setContentMode] = useState<ContentMode>("sample");
@@ -150,8 +201,21 @@ export default function ThemesPage() {
     if (msg) showToast(msg);
   };
 
-  const selectTemplate = (t: SiteTemplate) => {
-    update((prev) => ({ ...prev, themeId: t.id }));
+  const isCustom = data.profile.buildMode === "custom";
+  const design = activeDesign(data.profile);
+
+  const selectTemplate = async (t: SiteTemplate) => {
+    if (
+      isCustom &&
+      !(await confirm({
+        title: `Switch your site to ${t.name}?`,
+        message: `Your site shows ${design ? `the ${design.name} design` : "your own code"} now. It stays saved, and you can switch back on the Website Builder page.`,
+        confirmLabel: "Switch",
+        tone: "default",
+      }))
+    )
+      return;
+    update((prev) => ({ ...prev, themeId: t.id, profile: isCustom ? { ...prev.profile, buildMode: "template" } : prev.profile }));
     showToast(`Template changed to ${t.name}`);
   };
 
@@ -176,7 +240,8 @@ export default function ThemesPage() {
     contentMode === "mine" ? data : (samples.get(t.category) as AppData);
 
   const TABS = [
-    { id: "templates" as const, label: `Templates (${THEMES.length})`, icon: LayoutTemplate },
+    { id: "designs" as const, label: `Designer (${DESIGNS.length})`, icon: Sparkles },
+    { id: "templates" as const, label: `Sections (${THEMES.length})`, icon: LayoutTemplate },
     { id: "style" as const, label: "Colour, font & image", icon: Palette },
   ];
 
@@ -184,18 +249,22 @@ export default function ThemesPage() {
     <div className="space-y-6">
       <link rel="stylesheet" href={ALL_FONTS_URL} />
       {picker.modal}
+      {confirmDialog}
+      {using && <UseDesignModal key={using.id} design={using} data={data} update={update} onClose={() => setUsing(null)} />}
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight">Website Templates</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {THEMES.length} complete website designs — each with its own navigation, hero, section layout, fonts and colours.
+            Every template on desktop and phone. Designer templates are finished pages in HTML and CSS, section templates use the blocks you added.
           </p>
         </div>
         <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium">
-          <span className="h-3 w-3 rounded-full" style={{ background: data.profile.accentColor || current.colors.accent }} />
-          Using <strong className="font-semibold">{current.name}</strong>
-          <span className="text-muted-foreground">· {categoryOf(current).label}</span>
+          <span
+            className="h-3 w-3 rounded-full"
+            style={{ background: design ? design.colors[0] : data.profile.accentColor || current.colors.accent }}
+          />
+          Using <strong className="font-semibold">{design ? design.name : isCustom ? "your own code" : current.name}</strong>
         </span>
       </div>
 
@@ -208,15 +277,23 @@ export default function ThemesPage() {
                 type="button"
                 onClick={() => setTab(tb.id)}
                 className={cn(
-                  "flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all",
+                  "flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-semibold transition-all sm:px-3",
                   tab === tb.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <tb.icon className="h-3.5 w-3.5" />
+                <tb.icon className="hidden h-3.5 w-3.5 shrink-0 sm:block" />
                 {tb.label}
               </button>
             ))}
           </div>
+
+          {tab === "designs" && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {DESIGNS.map((d) => (
+                <DesignCard key={d.id} design={d} active={design?.id === d.id} onUse={() => setUsing(d)} />
+              ))}
+            </div>
+          )}
 
           {tab === "templates" && (
             <div className="space-y-4">
@@ -289,13 +366,13 @@ export default function ThemesPage() {
               </div>
 
               {filtered.length ? (
-                <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2">
                   {filtered.map((t) => (
                     <TemplateCard
                       key={t.id}
                       template={t}
                       data={thumbData(t)}
-                      active={current.id === t.id}
+                      active={!isCustom && current.id === t.id}
                       onSelect={() => selectTemplate(t)}
                     />
                   ))}
@@ -310,6 +387,15 @@ export default function ThemesPage() {
 
           {tab === "style" && (
             <div className="space-y-5">
+              {isCustom && (
+                <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+                  These settings are for section templates. {design ? `${design.name} keeps its colours at the top of its code` : "Your site runs on your own code"}, so change them in the{" "}
+                  <Link href="/dashboard/sections" className="font-semibold text-primary hover:underline">
+                    code studio
+                  </Link>
+                  .
+                </p>
+              )}
               {/* Accent colour */}
               <section className="rounded-2xl border border-border bg-card p-5">
                 <div className="flex items-center justify-between gap-3">

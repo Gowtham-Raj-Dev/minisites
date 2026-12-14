@@ -163,7 +163,7 @@ export default function OverviewPage() {
                 Are you building with a template or your own HTML / CSS / JS?
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Pick ready-made sections &amp; 48 website templates, or write pure HTML, CSS &amp; JavaScript directly.
+                Pick ready-made sections &amp; 62 website templates, or write pure HTML, CSS &amp; JavaScript directly.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">

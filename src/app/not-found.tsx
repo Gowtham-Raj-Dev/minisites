@@ -25,6 +25,8 @@ const RESERVED_TOP_ROUTES = new Set([
   "login",
   "privacy",
   "showcase",
+  "templates",
+  "designs",
   "terms",
   "websites",
   "404",

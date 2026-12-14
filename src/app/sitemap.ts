@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 export const dynamic = "force-static";
 import { BLOG_POSTS } from "@/lib/blog";
+import { DESIGNS } from "@/lib/designs";
 import { LANDING_PAGES } from "@/lib/landing-pages";
 import { SITE_URL } from "@/lib/seo";
 import { getIndexableSites } from "@/lib/public-sites";
@@ -14,7 +15,7 @@ import { getIndexableSites } from "@/lib/public-sites";
 // lastModified is a real date per page, not the build time: Google stops
 // trusting lastmod when every URL claims to change on every deploy.
 // Bump SITE_UPDATED when the home or keyword pages change meaningfully.
-const SITE_UPDATED = "2026-11-24";
+const SITE_UPDATED = "2026-12-14";
 const LEGAL_UPDATED = "2026-10-01";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -30,6 +31,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     entry("", SITE_UPDATED, 1.0),
+    entry("/templates", SITE_UPDATED, 0.9),
+    ...DESIGNS.map((d) => entry(`/templates/${d.id}`, SITE_UPDATED, 0.7)),
     entry("/websites", SITE_UPDATED, 0.9),
     entry("/showcase", SITE_UPDATED, 0.85),
     ...LANDING_PAGES.map((page) => entry(`/${page.slug}`, SITE_UPDATED, 0.9)),

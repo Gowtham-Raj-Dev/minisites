@@ -80,7 +80,7 @@ export function Features() {
               Fits Phone &amp; Desktop
             </span>
             <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
-              48 Website Templates
+              62 Website Templates
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Cafés, shops, salons, studios, resumes and weddings — every design fits phones and widescreens.

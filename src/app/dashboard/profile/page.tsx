@@ -48,7 +48,7 @@ export default function ProfilePage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const RESERVED_SLUGS = new Set(["about", "blog", "community", "contact", "dashboard", "demo", "login", "privacy", "terms", "u"]);
+  const RESERVED_SLUGS = new Set(["about", "blog", "community", "contact", "dashboard", "demo", "login", "privacy", "terms", "u", "websites", "showcase", "templates", "designs"]);
   const isReserved = Boolean(form?.username && RESERVED_SLUGS.has(form.username.toLowerCase()));
 
   const [usernameTaken, setUsernameTaken] = useState(false);

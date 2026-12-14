@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rose and Comb</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Gilda+Display&display=swap">
+<style>
+/* Colours: change these to re-theme the page */
+:root { --pink: #e3a9b6; --blush: #fbe9ec; --wine: #4d0f2a; --wine-2: #6f1b40; --rose: #c22f5d; --ink: #2d0a1a; --white: #ffffff; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 17.5px/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: "Gilda Display", Georgia, serif; font-weight: 400; line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font-size: clamp(38px, 5.4vw, 70px); }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 54px; padding: 4px 30px; border: 0; border-radius: 99px; background: var(--wine); color: #fff; font-weight: 700; text-decoration: none; }
+.btn:hover { background: var(--wine-2); }
+
+/* First screen: the photo's own pink wall runs to the edge */
+.hero { position: relative; background: #dca0ae url("/designs/img/hair.webp") 62% 30% / cover; min-height: max(620px, 94vh); display: grid; grid-template-rows: auto 1fr; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; width: 100%; }
+.top b { font: 400 27px/1 "Gilda Display", serif; }
+.top nav { display: flex; gap: 26px; font-weight: 500; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.hero .say { align-self: center; width: 100%; }
+.hero h1 { font-size: clamp(60px, 7.9vw, 124px); line-height: .88; max-width: 5em; }
+.hero p { margin: 22px 0 28px; max-width: 22em; font-size: 20px; font-weight: 500; }
+
+/* Booking */
+.book { background: var(--blush); padding-block: clamp(54px, 8vw, 104px); }
+.cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); margin-top: 34px; align-items: start; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tabs button { min-height: 46px; padding: 2px 20px; border: 1.5px solid #dfb4bf; border-radius: 99px; background: none; font-weight: 500; }
+.tabs [aria-pressed=true] { background: var(--rose); border-color: var(--rose); color: #fff; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 0 18px; align-items: center; padding: 15px 18px; margin-top: 8px; border-radius: 14px; background: #fff; cursor: pointer; }
+.item b { font-size: 19px; font-weight: 700; }
+.item small { grid-column: 1; font-size: 16px; color: #7c5262; }
+.item strong { grid-area: 1 / 2 / 3; font-size: 19px; font-weight: 500; }
+.item input { grid-area: 1 / 3 / 3; width: 26px; height: 26px; accent-color: var(--rose); cursor: pointer; }
+.item:has(:checked) { box-shadow: inset 0 0 0 2px var(--rose); }
+.bill { position: sticky; top: 20px; padding: clamp(24px, 3vw, 38px); border-radius: 22px; background: var(--wine); color: #fff; }
+.bill h3 { font: 400 32px/1.1 "Gilda Display", serif; }
+.bill ul { margin: 18px 0; padding: 0; list-style: none; min-height: 84px; }
+.bill li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #7b3355; }
+.total { display: flex; align-items: baseline; justify-content: space-between; font-size: 18px; }
+.total strong { font: 400 46px/1.1 "Gilda Display", serif; }
+.days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 18px 0; }
+.days button { min-height: 62px; padding: 4px; border: 1.5px solid #8f4c6b; border-radius: 12px; background: none; line-height: 1.2; }
+.days small { display: block; font-size: 14px; }
+.days [aria-pressed=true] { background: #fff; border-color: #fff; color: var(--wine); font-weight: 700; }
+.bill .btn { width: 100%; background: var(--pink); color: var(--ink); }
+.bill .btn:hover { background: #f1c3cd; }
+
+/* People */
+.team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--wine); color: #fff; }
+.team > img { width: 100%; height: 100%; min-height: 380px; object-fit: cover; }
+.team > div { padding: clamp(38px, 7vw, 100px) clamp(18px, 6vw, 90px); align-self: center; }
+.team dl { margin: 28px 0 0; }
+.team dl div { padding: 16px 0; border-top: 1px solid #7b3355; }
+.team dt { font: 400 28px/1.2 "Gilda Display", serif; }
+.team dd { margin: 2px 0 0; color: #f0cdd6; }
+.care { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); padding-block: clamp(54px, 8vw, 104px); }
+.care h3 { font: 400 29px/1.15 "Gilda Display", serif; margin-bottom: 8px; }
+.care > h2 { grid-column: 1 / -1; }
+footer { background: var(--pink); padding: 34px 0 92px; font-weight: 500; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 30px; }
+
+@media (max-width: 820px) {
+  .top nav a:not(:last-child) { display: none; }
+  .hero { background-position: 70% 50%; min-height: 660px; }
+  .hero .say { align-self: end; padding-bottom: 30px; }
+  .hero { background-image: linear-gradient(#e3a9b600 24%, #e3a9b6 53%), url("/designs/img/hair.webp"); background-size: cover, auto 72%; background-position: 0 0, 68% 8%; background-repeat: no-repeat; background-color: #d8a0ad; }
+  .cols, .team, .care { grid-template-columns: minmax(0, 1fr); }
+  .bill { position: static; }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="wrap top"><b>Rose and Comb</b><nav aria-label="Main"><a href="#book">Services</a><a href="#team">Our people</a><a href="#book">Book</a></nav></div>
+  <div class="wrap say"><h1>Good hair, unhurried</h1><p>A small salon in Salem with four chairs and no double bookings. Your hour is yours.</p><a class="btn" href="#book">Plan my visit</a></div>
+</section>
+
+<section class="book" id="book"><div class="wrap">
+  <h2>Choose what you need</h2>
+  <div class="cols">
+    <div><div class="tabs" id="tabs" role="group" aria-label="Type of service"></div><div id="list"></div></div>
+    <aside class="bill" aria-live="polite"><h3>Your visit</h3><ul id="bag"></ul><div class="total"><span id="mins"></span><strong id="sum"></strong></div><div class="days" id="days" role="group" aria-label="Choose a day"></div><a class="btn" id="send" data-phone="919876543210" href="https://wa.me/919876543210" target="_blank" rel="noopener">Ask for this time on WhatsApp</a></aside>
+  </div>
+</div></section>
+
+<section class="team" id="team"><img src="/designs/img/blowdry.webp" loading="lazy" alt="Stylist drying a client’s hair"><div><h2>Three pairs of hands</h2><dl><div><dt>Revathi</dt><dd>Cuts and curls. Fourteen years at the chair.</dd></div><div><dt>Farida</dt><dd>Colour. She will talk you out of bleach if she should.</dd></div><div><dt>Selvi</dt><dd>Bridal make-up, sarees and very steady eyeliner.</dd></div></dl></div></section>
+
+<section class="wrap care"><h2>Before you come</h2><div><h3>Come with dry hair</h3><p>We like to see how it falls on a normal day, oil and all.</p></div><div><h3>Bring a photo</h3><p>Two is better: one you love and one you would hate.</p></div><div><h3>Running late?</h3><p>Message us. We hold the chair for 15 minutes, no charge.</p></div></section>
+
+<footer><div class="wrap"><span>Rose and Comb, 17 Fairlands Main Road, Salem</span><span>Tuesday to Sunday, 10 am to 8 pm</span><span>+91 98765 43210</span><span>hello@example.com</span></div></footer>
+
+<script>
+{
+  /* Services: [name, note, minutes, price] */
+  const menu = {
+    Hair: [["Cut and blow-dry", "Wash and head massage included", 60, 650], ["Root touch-up", "Ammonia free colour", 75, 1400], ["Keratin smoothing", "Lasts about four months", 180, 4500], ["Hot oil ritual", "Coconut, hibiscus, 20 minute steam", 45, 800]],
+    Skin: [["Clean-up", "For the week before a function", 40, 700], ["Gold facial", "With neck and shoulder massage", 75, 1600], ["Threading", "Brows and upper lip", 15, 120]],
+    Bridal: [["Trial look", "Make-up and hair, photographed in daylight", 120, 2500], ["Muhurtham look", "At your home or the hall", 180, 12000], ["Saree draping", "Any style, pins included", 30, 900]],
+  };
+  const all = Object.values(menu).flat(), $ = (id) => document.getElementById(id);
+  const add = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const picked = new Set([all[0], all[3]]);
+  let day = "";
+  const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
+  const total = () => {
+    const items = [...picked], mins = items.reduce((a, x) => a + x[2], 0), sum = items.reduce((a, x) => a + x[3], 0);
+    $("bag").replaceChildren(...(items.length ? items.map((x) => { const li = add("li", x[0]); li.append(add("span", rupees(x[3]))); return li; }) : [add("li", "Nothing chosen yet")]));
+    $("mins").textContent = mins >= 60 ? `About ${Math.floor(mins / 60)} h ${mins % 60 ? `${mins % 60} min` : ""}` : `About ${mins} min`;
+    $("sum").textContent = rupees(sum);
+    const text = `Hello! I would like to book ${items.map((x) => x[0]).join(", ") || "a visit"} on ${day}. Is there a chair free?`;
+    $("send").href = `https://wa.me/${$("send").dataset.phone}?text=${encodeURIComponent(text)}`;
+    [...$("days").children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.day === day));
+  };
+  const show = (key) => {
+    [...$("tabs").children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === key));
+    $("list").replaceChildren(...menu[key].map((x) => {
+      const l = add("label", ""), c = document.createElement("input");
+      l.className = "item"; c.type = "checkbox"; c.checked = picked.has(x);
+      c.addEventListener("change", () => { if (c.checked) picked.add(x); else picked.delete(x); total(); });
+      l.append(add("b", x[0]), add("strong", rupees(x[3])), c, add("small", `${x[1]}, ${x[2]} min`));
+      return l;
+    }));
+  };
+  Object.keys(menu).forEach((k) => { const b = add("button", k); b.type = "button"; b.addEventListener("click", () => show(k)); $("tabs").append(b); });
+  /* The next five open days (closed on Monday) */
+  for (let i = 1, n = 0; n < 5; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    if (d.getDay() === 1) continue;
+    const b = add("button", ""), name = d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+    b.type = "button"; b.dataset.day = name; b.setAttribute("aria-label", name);
+    b.append(add("small", d.toLocaleDateString("en-IN", { weekday: "short" })), String(d.getDate()));
+    b.addEventListener("click", () => { day = name; total(); });
+    $("days").append(b);
+    day ||= name; n++;
+  }
+  show("Hair");
+  total();
+}
+</script>
+</body>
+</html>

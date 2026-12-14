@@ -14,7 +14,8 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loading && !user && configured) {
-      router.replace("/login?redirect=/dashboard");
+      const { pathname, search } = window.location;
+      router.replace(`/login?redirect=${encodeURIComponent(pathname + search)}`);
     }
   }, [loading, user, configured, router]);
 

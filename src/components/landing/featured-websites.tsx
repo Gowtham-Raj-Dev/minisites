@@ -90,7 +90,7 @@ export function FeaturedWebsites() {
                 Publish your website to appear in Connected Websites
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Claim your handle, pick one of 48 templates, and go live in minutes.
+                Claim your handle, pick one of 62 templates, and go live in minutes.
               </p>
               <Link href="/login?tab=signup" className="mt-4 inline-block">
                 <Button size="sm">Create your MiniSite</Button>

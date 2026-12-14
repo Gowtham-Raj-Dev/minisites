@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nila Frames</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&family=Reenie+Beanie&display=swap">
+<style>
+/* Colours: change these to re-theme the page */
+:root { --paper: #ffffff; --ink: #0d0d0d; --film: #0d0d0d; --edge: #f3a33a; --pencil: #e3172d; --soft: #5f5f5f; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.5 "Familjen Grotesk", system-ui, sans-serif; overflow-x: clip; }
+img { display: block; max-width: 100%; }
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--pencil); outline-offset: 3px; }
+.wrap { padding-inline: clamp(18px, 4vw, 56px); }
+.hand { font-family: "Reenie Beanie", cursive; color: var(--pencil); line-height: .9; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+.top b { font-size: 21px; letter-spacing: -.01em; }
+.top nav { display: flex; gap: 22px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.intro { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px 60px; align-items: end; padding-block: clamp(10px, 2vw, 26px) clamp(26px, 3vw, 44px); }
+.intro h1 { font-size: clamp(40px, 6vw, 88px); font-weight: 700; line-height: .95; letter-spacing: -.035em; text-wrap: balance; }
+.intro p { color: var(--soft); max-width: 30em; }
+
+/* Contact sheet: strips of film with the chosen frames marked in red pencil */
+.sheet { background: var(--film); padding-block: 22px; display: grid; gap: 18px; }
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 32px clamp(18px, 4vw, 56px) 48px; position: relative; background-image: repeating-linear-gradient(90deg, #fff 0 16px, transparent 16px 34px), repeating-linear-gradient(90deg, #fff 0 16px, transparent 16px 34px); background-size: 100% 13px, 100% 13px; background-position: 0 6px, 0 calc(100% - 6px); background-repeat: no-repeat; }
+.frame { position: relative; padding: 0; border: 0; background: none; aspect-ratio: 3 / 2; text-align: left; }
+.frame img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
+.frame small { position: absolute; left: 4px; bottom: -19px; font-size: 13px; line-height: 1; color: var(--edge); font-variant-numeric: tabular-nums; }
+.frame svg { position: absolute; inset: -9%; width: 118%; height: 118%; overflow: visible; pointer-events: none; }
+.frame .hand { position: absolute; right: 4%; bottom: 4%; font-size: clamp(26px, 3.2vw, 46px); transform: rotate(-6deg); color: #fff; background: var(--pencil); padding: 4px 12px 2px; }
+.frame:hover img { filter: brightness(1.12); }
+
+/* Story */
+.story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.story img { width: 100%; height: 100%; max-height: 900px; object-fit: cover; }
+.story div { align-self: center; padding: clamp(34px, 7vw, 110px) clamp(18px, 5vw, 84px); }
+.story h2, .rates h2, .book h2 { font-size: clamp(34px, 4.6vw, 64px); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
+.story p { margin-top: 20px; max-width: 34em; font-size: 19px; }
+
+.rates { padding-block: clamp(54px, 8vw, 110px); }
+.rates table { width: 100%; margin-top: 34px; border-collapse: collapse; }
+.rates td { padding: 18px 16px 18px 0; border-top: 2px solid var(--ink); vertical-align: baseline; }
+.rates td:first-child { font-size: clamp(22px, 2.6vw, 34px); font-weight: 700; letter-spacing: -.02em; }
+.rates td:last-child { padding-right: 0; text-align: right; font-size: clamp(22px, 2.6vw, 34px); white-space: nowrap; }
+
+.book { background: var(--pencil); color: #fff; padding-block: clamp(50px, 8vw, 110px) 90px; }
+.book h2 { font-size: clamp(44px, 8vw, 120px); }
+.book .links { display: flex; flex-wrap: wrap; gap: 12px 34px; margin-top: 34px; font-size: clamp(20px, 2.2vw, 28px); }
+.book .links a { display: inline-flex; min-height: 44px; align-items: center; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.book .links a:hover { text-decoration-thickness: 5px; }
+
+dialog { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 18px; border: 0; background: rgb(13 13 13 / .96); color: #fff; }
+dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+dialog img { width: 100%; height: 100%; object-fit: contain; }
+dialog div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+dialog button { min-width: 48px; min-height: 48px; padding: 0 16px; border: 2px solid #fff; border-radius: 99px; background: none; }
+dialog button:hover { background: #fff; color: #000; }
+
+@media (max-width: 760px) {
+  .intro, .story { grid-template-columns: minmax(0, 1fr); }
+  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .top nav a:not(:last-child) { display: none; }
+  .rates tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 2px solid var(--ink); padding: 14px 0; }
+  .rates td { border: 0; padding: 0; }
+  .rates td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; color: var(--soft); }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top"><b>Nila Frames</b><nav aria-label="Main"><a href="#sheet">Photos</a><a href="#story">About</a><a href="#rates">Rates</a><a href="#book">Book a shoot</a></nav></div>
+  <div class="intro"><h1>I take four hundred. You keep the twelve that matter.</h1><p>Portraits, weddings and places, photographed across South India. Tap any frame to see it large.</p></div>
+</header>
+
+<main>
+  <section class="sheet" id="sheet" aria-label="Contact sheet"></section>
+
+  <section class="story" id="story">
+    <img src="/designs/img/portrait-night.webp" loading="lazy" alt="Portrait in soft window light">
+    <div>
+      <h2>No posing. I wait.</h2>
+      <p>Most people need twenty minutes to forget the camera. I plan for that. We walk, talk and drink tea, and the photographs happen somewhere in the middle.</p>
+      <p>I shoot in available light with two lenses, and I hand over a small, finished set instead of a folder of nine hundred files.</p>
+    </div>
+  </section>
+
+  <section class="rates wrap" id="rates">
+    <h2>Rates</h2>
+    <table>
+      <tr><td>Portrait walk</td><td>90 minutes, 12 edited photos</td><td>₹6,000</td></tr>
+      <tr><td>Small wedding</td><td>One day, 150 edited photos, one print box</td><td>₹45,000</td></tr>
+      <tr><td>Place or hotel</td><td>One day on site, 25 photos with usage rights</td><td>₹28,000</td></tr>
+      <tr><td>Prints</td><td>A3 on cotton paper, signed</td><td>₹2,500</td></tr>
+    </table>
+  </section>
+</main>
+
+<footer class="book wrap" id="book">
+  <h2>Pick a date. I’ll bring the tea.</h2>
+  <div class="links"><a href="https://wa.me/919876543210" target="_blank" rel="noopener">+91 98765 43210</a><a href="mailto:hello@example.com" target="_self">hello@example.com</a></div>
+</footer>
+
+<dialog id="big" aria-label="Photo viewer">
+  <div><span id="cap"></span><button type="button" id="close">Close</button></div>
+  <img id="photo" alt="">
+  <div><button type="button" id="prev" aria-label="Previous photo">Previous</button><span id="num"></span><button type="button" id="next" aria-label="Next photo">Next</button></div>
+</dialog>
+
+<script>
+{
+  /* Your photos: file, caption, pencil note ("" = not picked) */
+  const photos = [
+    ["/designs/img/ridge.webp", "First light on the ridge", ""],
+    ["/designs/img/palace.webp", "Wind palace, Jaipur", "yes!"],
+    ["/designs/img/portrait-violet.webp", "Studio, one lamp", ""],
+    ["/designs/img/houseboat.webp", "Kettuvallam, Alappuzha", ""],
+    ["/designs/img/temple.webp", "Gopuram after rain", ""],
+    ["/designs/img/peaks.webp", "Above the clouds", ""],
+    ["/designs/img/taj.webp", "Before the gates open", "print A3"],
+    ["/designs/img/van.webp", "Road trip, day one", ""],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const ring = '<svg viewBox="0 0 120 84" fill="none" stroke="#e3172d" stroke-width="2.6" stroke-linecap="round" preserveAspectRatio="none" aria-hidden="true"><path d="M12 14C40 4 96 3 110 16c7 20 5 44-2 58C80 82 28 83 11 74 4 54 5 30 13 12c18-6 40-7 58-6" vector-effect="non-scaling-stroke" style="stroke-width:5px"/></svg>';
+  let at = 0;
+  const show = (i) => {
+    at = (i + photos.length) % photos.length;
+    $("photo").src = photos[at][0];
+    $("photo").alt = $("cap").textContent = photos[at][1];
+    $("num").textContent = `${at + 1} / ${photos.length}`;
+  };
+  for (let s = 0; s < photos.length; s += 4) {
+    const strip = document.createElement("div");
+    strip.className = "strip";
+    photos.slice(s, s + 4).forEach(([src, caption, note], n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "frame"; b.setAttribute("aria-label", `Open: ${caption}`);
+      const img = Object.assign(new Image(), { src, alt: caption });
+      const no = document.createElement("small");
+      no.textContent = `${s + n + 11}A`;
+      b.append(img, no);
+      if (note) {
+        b.insertAdjacentHTML("beforeend", ring);
+        const h = document.createElement("span");
+        h.className = "hand"; h.textContent = note;
+        b.append(h);
+      }
+      b.addEventListener("click", () => { show(s + n); $("big").showModal(); });
+      strip.append(b);
+    });
+    $("sheet").append(strip);
+  }
+  $("close").addEventListener("click", () => $("big").close());
+  $("prev").addEventListener("click", () => show(at - 1));
+  $("next").addEventListener("click", () => show(at + 1));
+  $("big").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+}
+</script>
+</body>
+</html>

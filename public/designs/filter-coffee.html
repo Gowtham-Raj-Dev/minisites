@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Degree Coffee House</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Rozha+One&display=swap">
+<style>
+/* Colours: change these to re-theme the page */
+:root { --green: #0f4a37; --deep: #09342a; --brass: #e2ad3b; --coffee: #7a4322; --milk: #ffffff; --leaf: #e6f1e4; --ink: #12261f; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--milk); color: var(--ink); font: 400 18px/1.55 Mukta, system-ui, sans-serif; overflow-x: clip; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: "Rozha One", Georgia, serif; font-weight: 400; line-height: 1.02; text-wrap: balance; }
+h2 { font-size: clamp(34px, 5vw, 58px); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 4px 24px; border-radius: 6px; background: var(--brass); color: #241803; font-weight: 700; text-decoration: none; }
+.btn:hover { background: #f3c45a; }
+.btn.line { background: none; color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); }
+.btn.line:hover { background: rgb(255 255 255 / .12); }
+
+/* First screen */
+.hero { position: relative; background: var(--green); color: #fff; overflow: clip; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; }
+.top b { font-family: "Rozha One", serif; font-weight: 400; font-size: 24px; }
+.top nav { display: flex; gap: 26px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500; }
+.top nav a:hover { color: var(--brass); }
+.grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 20px; align-items: center; min-height: min(680px, 84vh); }
+.hero h1 { font-size: clamp(50px, 8vw, 106px); line-height: .94; }
+.hero .lead { max-width: 30em; margin: 24px 0 30px; font-size: 20px; color: #d3e6db; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.pour { align-self: stretch; min-height: 520px; }
+.pour svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.stream { stroke-dasharray: 26 8; animation: pour .7s linear infinite; }
+@keyframes pour { to { stroke-dashoffset: -34; } }
+.steam path { animation: steam 4s ease-in-out infinite alternate; }
+@keyframes steam { to { transform: translateY(-14px); opacity: .25; } }
+
+/* Menu board */
+.board { background: var(--deep); color: #fff; padding-block: clamp(52px, 7vw, 92px); }
+.row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 46px; padding: 2px 18px; border: 2px solid #3d6a5b; border-radius: 6px; background: none; font-weight: 500; }
+.tabs button[aria-pressed=true] { background: #fff; border-color: #fff; color: var(--deep); }
+.menu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 60px); margin-top: 34px; align-items: stretch; }
+.menu figure { margin: 0; position: relative; border-radius: 10px; overflow: hidden; min-height: 320px; }
+.menu figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 18px; padding: 15px 0; border-bottom: 1px solid #2b5648; }
+.list b { font-size: 22px; line-height: 1.25; }
+.list span { grid-column: 1; color: #a9c6b9; font-size: 16.5px; }
+.list em { grid-area: 1 / 2; font-style: normal; font-family: "Rozha One", serif; font-size: 25px; color: var(--brass); }
+
+/* How it is made */
+.make { padding-block: clamp(52px, 7vw, 96px); background: var(--leaf); }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+.steps div { border-top: 5px solid var(--green); padding-top: 16px; }
+.steps strong { display: block; font-family: "Rozha One", serif; font-weight: 400; font-size: 42px; line-height: 1; }
+.steps h3 { margin: 10px 0 4px; font-size: 20px; }
+.steps p { color: #47604f; font-size: 17px; }
+
+.visit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.visit img { width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
+.visit > div { background: var(--brass); color: #241803; padding: clamp(32px, 6vw, 88px); }
+.visit dl { margin: 26px 0 30px; }
+.visit dl div { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid rgb(36 24 3 / .3); }
+.visit dd { margin: 0; font-weight: 700; text-align: right; }
+.visit .btn { background: #241803; color: #fff; }
+footer { background: var(--deep); color: #a9c6b9; padding: 26px 0 84px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+@media (max-width: 860px) {
+  .grid, .menu, .visit { grid-template-columns: minmax(0, 1fr); }
+  .grid { min-height: 0; padding-top: 14px; }
+  .pour { min-height: 0; height: 400px; margin-top: 6px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu figure { min-height: 240px; }
+}
+@media (max-width: 560px) { .top nav a:not(:last-child) { display: none; } .tabs { width: 100%; } .tabs button { flex: 1; padding-inline: 8px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="top"><b>Degree Coffee House</b><nav aria-label="Main"><a href="#menu">Menu</a><a href="#make">Our decoction</a><a href="#visit">Visit us</a></nav></div>
+    <div class="grid">
+      <div>
+        <h1>Coffee, poured a metre high.</h1>
+        <p class="lead">First decoction, boiled cow’s milk and a long pour for the froth. Serving Kumbakonam style filter coffee and tiffin from 6 in the morning.</p>
+        <div class="acts"><a class="btn" href="#menu">See today’s menu</a><a class="btn line" href="https://wa.me/919876543210" target="_blank" rel="noopener">Order on WhatsApp</a></div>
+      </div>
+      <div class="pour">
+        <svg viewBox="0 0 460 620" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Filter coffee poured from a brass tumbler into a davara">
+          <defs>
+            <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#f6d680"/><stop offset=".35" stop-color="#e2ad3b"/><stop offset="1" stop-color="#a06d14"/></linearGradient>
+            <linearGradient id="cf" x1="0" x2="1"><stop offset="0" stop-color="#b9733f"/><stop offset="1" stop-color="#7a4322"/></linearGradient>
+          </defs>
+          <circle cx="240" cy="330" r="226" fill="#17604a"/>
+          <!-- pouring tumbler -->
+          <g transform="rotate(118 300 92)">
+            <path d="M250 30h104l-12 122q-40 12-80 0z" fill="url(#br)"/>
+            <path d="M318 30h36l-12 122q-12 4-24 5z" fill="#8a5c0f" opacity=".45"/>
+            <rect x="242" y="20" width="120" height="14" rx="7" fill="#f8dd92"/>
+            <path d="M253 62h98" stroke="#a06d14" stroke-width="3"/>
+          </g>
+          <!-- stream -->
+          <path d="M214 118q-20 40-20 130v180" fill="none" stroke="#8f512a" stroke-width="20" stroke-linecap="round"/>
+          <path class="stream" d="M210 124q-16 40-16 124v180" fill="none" stroke="#d09a66" stroke-width="6" stroke-linecap="round"/>
+          <!-- steam -->
+          <g class="steam" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5">
+            <path d="M286 392q18-22 0-46t0-46"/><path d="M328 402q16-20 0-40t0-40"/>
+          </g>
+          <!-- davara and tumbler -->
+          <ellipse cx="226" cy="596" rx="214" ry="20" fill="#09342a"/>
+          <path d="M40 486h372q-14 100-92 108H132q-78-8-92-108z" fill="url(#br)"/>
+          <path d="M300 486h112q-14 100-92 108h-56q34-30 36-108z" fill="#8a5c0f" opacity=".38"/>
+          <ellipse cx="226" cy="486" rx="196" ry="25" fill="#f8dd92"/>
+          <ellipse cx="226" cy="487" rx="180" ry="18" fill="#a06d14"/>
+          <path d="M124 410h204l-20 88q-82 22-164 0z" fill="url(#br)"/>
+          <path d="M270 410h58l-20 88q-22 6-44 9z" fill="#8a5c0f" opacity=".4"/>
+          <ellipse cx="226" cy="410" rx="110" ry="24" fill="#f8dd92"/>
+          <ellipse cx="226" cy="411" rx="96" ry="17" fill="url(#cf)"/>
+          <g fill="#f3dcc0"><ellipse cx="196" cy="411" rx="52" ry="11"/><circle cx="256" cy="406" r="7"/><circle cx="276" cy="412" r="5"/><circle cx="246" cy="418" r="5"/><circle cx="158" cy="402" r="5"/></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="menu">
+  <div class="wrap">
+    <div class="row"><div><h2 id="menuTitle">Morning tiffin</h2><p id="menuTime" style="margin-top:10px;color:#a9c6b9"></p></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Choose a time of day"></div></div>
+    <div class="menu"><figure><img id="menuImg" src="/designs/img/idli.webp" alt=""></figure><ul class="list" id="list"></ul></div>
+  </div>
+</section>
+
+<section class="make" id="make">
+  <div class="wrap">
+    <h2>How a tumbler gets made</h2>
+    <div class="steps">
+      <div><strong>80:20</strong><h3>Coffee to chicory</h3><p>Peaberry and Plantation A from Coorg, ground every morning.</p></div>
+      <div><strong>20 min</strong><h3>Slow decoction</h3><p>Hot water through a brass filter. No pressing, no hurry.</p></div>
+      <div><strong>1 boil</strong><h3>Fresh milk</h3><p>Boiled once and never again, so it stays sweet.</p></div>
+      <div><strong>3 pours</strong><h3>For the froth</h3><p>Tumbler to davara and back, as high as the arm goes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <img src="/designs/img/cafe-room.webp" loading="lazy" alt="Inside the coffee house">
+  <div>
+    <h2>Come and sit down</h2>
+    <dl>
+      <div><dt>Monday to Friday</dt><dd>6 am to 9 pm</dd></div>
+      <div><dt>Saturday, Sunday</dt><dd>6 am to 10 pm</dd></div>
+      <div><dt>Address</dt><dd>24 Big Street, Kumbakonam</dd></div>
+      <div><dt>Phone</dt><dd>+91 98765 43210</dd></div>
+    </dl>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Big+Street+Kumbakonam" target="_blank" rel="noopener">Open in Google Maps</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>Degree Coffee House, Kumbakonam</span><a href="mailto:hello@example.com" target="_self">hello@example.com</a></div></footer>
+
+<script>
+{
+  /* Your menu: each time of day has a photo and a list of [name, note, price] */
+  const menus = {
+    Morning: { title: "Morning tiffin", time: "6 am to 11 am", from: 0, img: "idli", items: [
+      ["Degree coffee", "Brass tumbler and davara", 35], ["Idli, two pieces", "Coconut chutney, tomato chutney, sambar", 45],
+      ["Ghee pongal", "Pepper, cashew and a ladle of gothsu", 70], ["Medu vadai", "Fried to order", 25], ["Rava kichadi", "Vegetables and lemon", 60]] },
+    Noon: { title: "Noon meals", time: "11 am to 3:30 pm", from: 11, img: "tiffin", items: [
+      ["Plantain leaf meals", "Rice, sambar, rasam, two vegetables, payasam", 140], ["Curd rice", "Pomegranate and mustard", 70],
+      ["Lemon rice", "Peanuts, curry leaves", 70], ["Buttermilk", "Ginger and green chilli", 25]] },
+    Evening: { title: "Evening tiffin", time: "3:30 pm to closing", from: 15.5, img: "dosa", items: [
+      ["Degree coffee", "Brass tumbler and davara", 35], ["Ghee roast dosa", "Paper thin, with three chutneys", 95],
+      ["Onion bajji", "Four pieces, coconut chutney", 50], ["Kadappa", "Potato and moong, the Kumbakonam way", 60], ["Asoka halwa", "Moong dal, ghee and patience", 55]] },
+  };
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const show = (key) => {
+    const m = menus[key];
+    $("menuTitle").textContent = m.title;
+    $("menuTime").textContent = `Served ${m.time}`;
+    $("menuImg").src = `/designs/img/${m.img}.webp`;
+    $("menuImg").alt = m.title;
+    $("list").replaceChildren(...m.items.map(([name, note, price]) => {
+      const li = document.createElement("li");
+      li.append(make("b", name), make("em", `₹${price}`), make("span", note));
+      return li;
+    }));
+    [...$("tabs").children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === key));
+  };
+  Object.keys(menus).forEach((key) => {
+    const b = make("button", key);
+    b.type = "button";
+    b.addEventListener("click", () => show(key));
+    $("tabs").append(b);
+  });
+  /* Opens on the menu being served right now */
+  const hour = new Date().getHours() + new Date().getMinutes() / 60;
+  show(Object.keys(menus).filter((k) => hour >= menus[k].from).pop());
+}
+</script>
+</body>
+</html>

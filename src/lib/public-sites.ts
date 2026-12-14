@@ -10,8 +10,11 @@
  * Server / build only: it imports the whole block catalog to recognise sample text.
  */
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { BLOCKS, STARTER_PAGES } from "./blocks";
 import { DEMO_DATA, DEMO_USERNAME } from "./demo";
+import { designMarker, getDesign } from "./designs";
 import { LANDING_PAGES } from "./landing-pages";
 import { SITE_URL } from "./seo";
 import { sampleData } from "./site-samples";
@@ -34,7 +37,7 @@ const USERNAME_RE = /^[a-z0-9_-]{1,30}$/;
  *  /u/<name> as the canonical address instead of /<name>. */
 const RESERVED_TOP = new Set([
   "", "about", "blog", "community", "contact", "dashboard", "demo", "login", "privacy", "terms",
-  "u", "websites", "showcase", "404", "index", "_next", "_not-found", "sitemap", "robots", "ads", "icon", "apple-icon",
+  "u", "websites", "showcase", "templates", "designs", "404", "index", "_next", "_not-found", "sitemap", "robots", "ads", "icon", "apple-icon",
   "favicon", "manifest", "auth", "bg-images", "codelove",
   ...LANDING_PAGES.map((p) => p.slug),
 ]);
@@ -108,6 +111,32 @@ export function isOwnValue(value: string | undefined): value is string {
   return Boolean(value && value.trim() && !defaultTextSet().has(norm(value)));
 }
 
+/** Visible words of an HTML document. */
+const htmlText = (html: string) =>
+  html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const wordsOf = (text: string) => norm(text).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+
+/** A site that started from a designer template counts only words the template did not have,
+ *  so an untouched template with a new name on it is not indexed. */
+function ownDesignText(html: string): string | null {
+  const design = getDesign(designMarker(html));
+  if (!design) return null;
+  try {
+    const sample = readFileSync(path.join(process.cwd(), "public", "designs", `${design.id}.html`), "utf8");
+    const known = new Set(wordsOf(htmlText(sample)));
+    return [...new Set(wordsOf(htmlText(html)))].filter((w) => !known.has(w)).join(" ");
+  } catch (err) {
+    console.warn(`[public-sites] Could not read the ${design.id} template: its site is not indexed.`, err);
+    return "";
+  }
+}
+
 /** Characters of the owner's own words on the visible page (sample text, links,
  *  code and repeats don't count). */
 export function ownTextLength(data: AppData): number {
@@ -123,12 +152,7 @@ export function ownTextLength(data: AppData): number {
     texts
   );
   if (data.profile.buildMode === "custom" && data.profile.customHtml) {
-    const visibleHtml = data.profile.customHtml
-      .replace(/<style[\s\S]*?<\/style>/gi, " ")
-      .replace(/<script[\s\S]*?<\/script>/gi, " ")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const visibleHtml = ownDesignText(data.profile.customHtml) ?? htmlText(data.profile.customHtml);
     if (visibleHtml) texts.push(visibleHtml);
   }
   const own = new Set(texts.map(norm).filter((t) => !defaultTextSet().has(t)));
