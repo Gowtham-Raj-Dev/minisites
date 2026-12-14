@@ -77,8 +77,11 @@
   }
 }
 
-* {
-  border-color: var(--border);
+/* In the base layer, so border-primary, border-zinc-800 and the like can still change it. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 body {
@@ -186,6 +189,17 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Slim scrollbar for menus and the code editor. */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
+}
+.code-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
+  color-scheme: dark;
 }
 
 html {

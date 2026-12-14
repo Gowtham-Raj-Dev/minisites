@@ -4,6 +4,8 @@ import { collection, doc, getDoc, getDocs, increment, setDoc } from "firebase/fi
 import { getFirebaseDb } from "@/lib/firebase";
 import { DEMO_USERNAMES } from "@/lib/demo-shared";
 import { categoryOf, getTheme } from "@/lib/themes";
+import { filesOf, hasCode, liveMode } from "@/lib/custom-code";
+import { emptyData } from "@/lib/storage";
 import type { AppData } from "@/lib/types";
 
 export interface PublicWebsiteEntry {
@@ -23,14 +25,18 @@ export interface PublicWebsiteEntry {
   sectionsCount: number;
   linksCount: number;
   hasCustomCode: boolean;
+  /** The whole site is the owner's own HTML/CSS/JS, not a template. */
+  isOwnCode: boolean;
   views: number;
   clicks: number;
   likes: number;
   updatedAt: string;
   isPinned?: boolean;
+  /** Full site for the live card preview. Too big for the session cache, so it is missing until the list is fetched. */
+  data?: AppData;
 }
 
-const CACHE_KEY = "minisites:directory:v2";
+const CACHE_KEY = "minisites:directory:v3";
 const LIKED_PREFIX = "minisites:liked:";
 const PINNED_USERNAMES = new Set(["gowtham", "gowthamraj"]);
 
@@ -53,8 +59,21 @@ function toPublicEntry(
   const sectionsCount = activeSections.length;
   const hasCustomCode = activeSections.some((s) => s.type === "code");
 
+  const base = emptyData();
+  const data: AppData = {
+    ...base,
+    ...raw,
+    // Visitors only see the live code, never the mode the owner is still working on.
+    profile: { ...base.profile, ...p, customEditing: undefined },
+    settings: { ...base.settings, ...raw.settings },
+    links,
+    sections,
+    socials: raw.socials ?? base.socials,
+  };
+  const isOwnCode = p?.buildMode === "custom" && hasCode(filesOf(data.profile, liveMode(data.profile)));
+
   const theme = getTheme(raw.themeId || "corporate");
-  const categoryLabel = categoryOf(theme).label;
+  const categoryLabel = isOwnCode ? "Custom" : categoryOf(theme).label;
   const accentColor = String(p?.accentColor || "").trim() || theme.colors.accent;
   const coverBackground = p?.customTheme?.enabled
     ? `linear-gradient(125deg, ${p.customTheme.coverColor} 0%, ${p.customTheme.coverGradientTo} 100%)`
@@ -77,6 +96,8 @@ function toPublicEntry(
     sectionsCount,
     linksCount,
     hasCustomCode,
+    isOwnCode,
+    data,
     views: Math.max(0, Number(views) || 0),
     clicks: Math.max(0, Number(clicks) || 0),
     likes: Math.max(0, Number(likes) || 0),
@@ -151,7 +172,7 @@ export async function fetchPublicWebsites(): Promise<PublicWebsiteEntry[]> {
 
   try {
     if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list }));
+      window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list: list.map((s) => ({ ...s, data: undefined })) }));
     }
   } catch {
     /* ignore */

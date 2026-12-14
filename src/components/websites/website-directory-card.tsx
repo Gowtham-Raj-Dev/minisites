@@ -1,149 +1,172 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Code2, Eye, Heart, Layers, Link2, MapPin, MousePointerClick, Pin } from "lucide-react";
+import { ArrowUpRight, Code2, Eye, Heart, Layers, LayoutTemplate, Link2, MapPin, MousePointerClick, Pin } from "lucide-react";
+import { DeviceShots } from "@/components/websites/site-shot";
 import {
   hasLikedWebsite,
   likePublicWebsite,
   type PublicWebsiteEntry,
 } from "@/lib/public-directory";
+import { cn } from "@/lib/utils";
+
+const CHIP = "inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1";
+
+/** Two cards per row on large screens; an odd last card takes the whole row, side by side. */
+export function WebsiteDirectoryGrid({ sites, showClicks = false }: { sites: PublicWebsiteEntry[]; showClicks?: boolean }) {
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {sites.map((site, i) => (
+        <WebsiteDirectoryCard
+          key={site.username}
+          site={site}
+          showClicks={showClicks}
+          wide={i === sites.length - 1 && sites.length % 2 === 1}
+        />
+      ))}
+    </div>
+  );
+}
 
 export function WebsiteDirectoryCard({
   site,
   showClicks = false,
+  wide = false,
 }: {
   site: PublicWebsiteEntry;
   showClicks?: boolean;
+  wide?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const [liked, setLiked] = useState(() => hasLikedWebsite(site.username));
-  const [likes, setLikes] = useState(site.likes);
+  // Added on top of the server count until the next load brings the new one.
+  const [extraLike, setExtraLike] = useState(0);
   const initial = (site.displayName || site.username || "M").charAt(0).toUpperCase();
 
-  const handleLike = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleLike = () => {
     if (liked) return;
     setLiked(true);
-    setLikes((n) => n + 1);
+    setExtraLike(1);
     void likePublicWebsite(site.username);
   };
 
   return (
-    <a
-      href={`/u/${encodeURIComponent(site.username)}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg"
+    <article
+      className={cn(
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 hover:border-primary/60",
+        wide && "lg:col-span-2 lg:flex-row",
+      )}
     >
-      {/* Template Cover */}
-      <div
-        className="relative h-20 w-full shrink-0 overflow-hidden"
-        style={{ background: site.coverBackground }}
-      >
-        <div className="absolute left-3 top-3 flex items-center gap-1.5">
+      {/* The site itself, desktop and phone */}
+      <div className={cn("border-b border-border bg-muted/50 p-4 sm:p-6", wide && "lg:w-[62%] lg:shrink-0 lg:border-b-0 lg:border-r lg:p-8")}>
+        <DeviceShots data={site.data} username={site.username} />
+      </div>
+
+      <div className={cn("flex min-w-0 flex-1 flex-col p-5 sm:p-6", wide && "lg:justify-center lg:p-8")}>
+        <div className="flex items-center gap-3.5">
+          <div
+            className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted text-lg font-bold"
+            style={{ color: site.accentColor }}
+          >
+            {site.avatar && !imgFailed ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={site.avatar} alt="" onError={() => setImgFailed(true)} className="h-full w-full object-cover" />
+            ) : (
+              <span>{initial}</span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-lg font-bold leading-tight text-foreground">
+              {/* The link covers the whole card; the like button sits above it. */}
+              <a
+                href={`/u/${encodeURIComponent(site.username)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="outline-none after:absolute after:inset-0 after:z-10 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary"
+              >
+                {site.displayName}
+              </a>
+            </h3>
+            <p className="mt-0.5 truncate text-sm text-muted-foreground">/{site.username}</p>
+          </div>
+          <span
+            aria-hidden
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
+          >
+            <ArrowUpRight className="h-4 w-4" />
+          </span>
+        </div>
+
+        <p className={cn("mt-4 text-sm leading-relaxed text-muted-foreground", wide ? "line-clamp-5" : "line-clamp-2 flex-1")}>
+          {site.bio || site.tagline || `${site.categoryLabel} mini website built on MiniSites.`}
+        </p>
+
+        {site.location && (
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{site.location}</span>
+          </p>
+        )}
+
+        <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-4 text-xs font-medium text-muted-foreground">
           {site.isPinned && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-sm">
-              <Pin className="h-2.5 w-2.5" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-primary-foreground">
+              <Pin className="h-3 w-3" />
               Pinned
             </span>
           )}
-          <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-            {site.themeName}
-          </span>
-        </div>
-
-        <div className="absolute right-3 top-3 flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-            <Eye className="h-3 w-3" />
-            <span className="tabular-nums">{site.views.toLocaleString()}</span>
-          </span>
-          <button
-            type="button"
-            onClick={handleLike}
-            aria-label={`Like ${site.displayName}`}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition ${
-              liked
-                ? "bg-rose-500 text-white shadow-sm"
-                : "bg-black/60 text-white hover:bg-rose-500/85"
-            }`}
-          >
-            <Heart className={`h-3 w-3 ${liked ? "fill-white" : ""}`} />
-            <span className="tabular-nums">{likes.toLocaleString()}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="relative flex flex-1 flex-col px-5 pb-5 pt-9">
-        <div
-          className="absolute -top-8 left-5 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-muted text-lg font-bold shadow-md"
-          style={{ color: site.accentColor }}
-        >
-          {site.avatar && !imgFailed ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={site.avatar}
-              alt={site.displayName}
-              onError={() => setImgFailed(true)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span>{initial}</span>
-          )}
-        </div>
-
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-primary">
-              {site.displayName}
-            </h3>
-            <p className="truncate font-mono text-[11px] font-medium text-muted-foreground">
-              /{site.username}
-            </p>
-          </div>
-          <span
-            title="Open MiniSite in new tab"
-            className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
-          >
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </span>
-        </div>
-
-        <p className="mt-3 line-clamp-2 flex-1 text-xs leading-relaxed text-muted-foreground">
-          {site.bio || site.tagline || `${site.categoryLabel} mini website built on MiniSites.codelove.in.`}
-        </p>
-
-        {/* Stats Footer */}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-3 text-[11px] font-medium text-muted-foreground">
-          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
-            <Layers className="h-3 w-3" />
-            {site.sectionsCount} {site.sectionsCount === 1 ? "block" : "blocks"}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
-            <Link2 className="h-3 w-3" />
-            {site.linksCount} {site.linksCount === 1 ? "link" : "links"}
-          </span>
-          {site.hasCustomCode && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-primary">
+          {site.isOwnCode ? (
+            <span className={CHIP}>
               <Code2 className="h-3 w-3" />
-              HTML/CSS/JS
+              Own HTML design
             </span>
+          ) : (
+            <>
+              <span className={CHIP}>
+                <LayoutTemplate className="h-3 w-3" />
+                {site.themeName}
+              </span>
+              {site.sectionsCount > 0 && (
+                <span className={CHIP}>
+                  <Layers className="h-3 w-3" />
+                  {site.sectionsCount} {site.sectionsCount === 1 ? "block" : "blocks"}
+                </span>
+              )}
+              {site.linksCount > 0 && (
+                <span className={CHIP}>
+                  <Link2 className="h-3 w-3" />
+                  {site.linksCount} {site.linksCount === 1 ? "link" : "links"}
+                </span>
+              )}
+            </>
           )}
-          {showClicks && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
-              <MousePointerClick className="h-3 w-3" />
-              {site.clicks.toLocaleString()}
+          <span className="ml-auto inline-flex items-center gap-1.5">
+            {showClicks && (
+              <span className={CHIP} title="Link clicks">
+                <MousePointerClick className="h-3 w-3" />
+                <span className="tabular-nums">{site.clicks.toLocaleString()}</span>
+              </span>
+            )}
+            <span className={CHIP} title="Views">
+              <Eye className="h-3 w-3" />
+              <span className="tabular-nums">{site.views.toLocaleString()}</span>
             </span>
-          )}
-          {site.location && (
-            <span className="ml-auto inline-flex max-w-[120px] items-center gap-1 truncate">
-              <MapPin className="h-3 w-3 shrink-0" />
-              <span className="truncate">{site.location}</span>
-            </span>
-          )}
+            <button
+              type="button"
+              onClick={handleLike}
+              aria-pressed={liked}
+              aria-label={`Like ${site.displayName}`}
+              className={cn(
+                "relative z-20 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 transition-colors",
+                liked ? "bg-rose-500 text-white" : "bg-muted hover:bg-rose-500/15 hover:text-rose-500",
+              )}
+            >
+              <Heart className={cn("h-3 w-3", liked && "fill-white")} />
+              <span className="tabular-nums">{(site.likes + extraLike).toLocaleString()}</span>
+            </button>
+          </span>
         </div>
       </div>
-    </a>
+    </article>
   );
 }

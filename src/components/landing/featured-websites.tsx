@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Code2, Eye, Globe } from "lucide-react";
 import { Container, SectionHeading } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
-import { WebsiteDirectoryCard } from "@/components/websites/website-directory-card";
+import { WebsiteDirectoryGrid } from "@/components/websites/website-directory-card";
 import {
   fetchPublicWebsites,
   readCachedWebsites,
@@ -42,12 +42,12 @@ export function FeaturedWebsites() {
   return (
     <section id="connected-websites" className="border-y border-border/60 bg-muted/20 py-16 sm:py-24">
       <Container>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             eyebrow="Connected Websites"
             title="Live websites built with MiniSites"
             subtitle="Browse public small websites published by creators and brands, complete with real-time visitor counts."
-            className="mb-0"
+            centered={false}
           />
 
           <div className="flex flex-wrap items-center gap-3">
@@ -79,18 +79,13 @@ export function FeaturedWebsites() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10">
           {loading ? (
-            Array.from({ length: 4 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-64 animate-pulse rounded-2xl border border-border bg-card"
-              />
-            ))
+            <div className="h-[26rem] animate-pulse rounded-2xl border border-border bg-card" />
           ) : topFour.length > 0 ? (
-            topFour.map((site) => <WebsiteDirectoryCard key={site.username} site={site} />)
+            <WebsiteDirectoryGrid sites={topFour} />
           ) : (
-            <div className="col-span-full rounded-2xl border border-dashed border-border bg-card/70 p-8 text-center">
+            <div className="rounded-2xl border border-dashed border-border bg-card/70 p-8 text-center">
               <p className="text-sm font-medium text-foreground">
                 Publish your website to appear in Connected Websites
               </p>

@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
 import { LANDING_PAGES } from "@/lib/landing-pages";
+import { photosLoading, useImageSrc } from "@/lib/site-images";
 
 const PublicProfileClient = dynamic(
   () => import("./u/[username]/client-page").then((m) => m.PublicProfileClient),
@@ -41,6 +42,24 @@ function ProfileLoader() {
 
 const noop = () => () => {};
 
+/** /img/<id>.webp opened in a tab: show the uploaded photo. */
+function PhotoPage({ id }: { id: string }) {
+  const src = useImageSrc(`fsimg://${id}`);
+  const loading = photosLoading([`fsimg://${id}`]);
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+      {loading ? (
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      ) : src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" className="max-h-[92vh] max-w-full rounded-lg" />
+      ) : (
+        <p className="text-sm text-muted-foreground">This photo was deleted or the address is wrong.</p>
+      )}
+    </div>
+  );
+}
+
 function usePathOnClient(): string | null {
   return useSyncExternalStore(
     noop,
@@ -69,7 +88,8 @@ export default function NotFound() {
   const path = usePathOnClient();
   const router = useRouter();
   const slug = extractSlugFromPath(path);
-  const isReal404 = path !== null && !slug;
+  const photoId = path && /^\/img\/([A-Za-z0-9_-]+)(?:\.(?:jpg|webp))?\/?$/.exec(path)?.[1];
+  const isReal404 = path !== null && !slug && !photoId;
   const [left, setLeft] = useState(3);
 
   useEffect(() => {
@@ -84,6 +104,7 @@ export default function NotFound() {
     }
   }, [isReal404, router]);
 
+  if (photoId) return <PhotoPage id={photoId} />;
   if (slug) {
     return <PublicProfileClient username={slug} />;
   }

@@ -203,6 +203,16 @@ export interface ProfileData {
   customHtml?: string;
   customCss?: string;
   customJs?: string;
+  /** Saved code of the modes that are not live, each on its own. */
+  customDrafts?: Partial<Record<CustomCodeFormat, CustomCodeFiles>>;
+  /** Mode open in the code studio; visitors always see customFormat. */
+  customEditing?: CustomCodeFormat;
+}
+
+export interface CustomCodeFiles {
+  html: string;
+  css: string;
+  js: string;
 }
 
 export type CustomCodeFormat = "auto" | "single" | "tailwind" | "react" | "markdown";

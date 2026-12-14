@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { CustomCodeFormat } from "@/lib/types";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { guessPageBackground, isFullHtmlDoc } from "@/lib/custom-code";
+import type { CustomCodeFiles, CustomCodeFormat } from "@/lib/types";
 
 /** Template values handed to user code as CSS variables. */
 export interface CodeTheme {
@@ -21,8 +22,13 @@ export interface CodeTheme {
 const MAX_HEIGHT = 24000;
 
 const BRIDGE_SCRIPT = `<script>(function(){
-function send(){var h=Math.ceil(document.body.getBoundingClientRect().height);if(h>0)parent.postMessage({__minisitesCode:true,h:h},"*");}
+function bg(){var c=getComputedStyle(document.body).backgroundColor;if(/^transparent$|^rgba\(.*, 0\)$/.test(c))c=getComputedStyle(document.documentElement).backgroundColor;return /^transparent$|^rgba\(.*, 0\)$/.test(c)?"":c;}
+function send(){var h=Math.ceil(document.body.getBoundingClientRect().height);if(h>0)parent.postMessage({__minisitesCode:true,h:h,bg:bg()},"*");}
 try{new ResizeObserver(send).observe(document.body);}catch(e){}
+document.addEventListener("transitionend",function(e){if(e.target===document.body||e.target===document.documentElement)send();});
+document.addEventListener("click",function(){setTimeout(send,60);});
+var y=0,t=0;addEventListener("scroll",function(){if(t)return;t=setTimeout(function(){t=0;y=Math.round(scrollY);parent.postMessage({__minisitesCode:true,y:y},"*");},120);},{passive:true});
+addEventListener("message",function(e){if(e.source===parent&&e.data&&typeof e.data.__minisitesScroll==="number")scrollTo({top:e.data.__minisitesScroll,behavior:"instant"});});
 addEventListener("load",send);setTimeout(send,50);setTimeout(send,350);setTimeout(send,1000);setTimeout(send,2200);send();
 document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
@@ -55,13 +61,9 @@ const MARKDOWN_CSS = `
 .ms-md img{border-radius:14px;display:block;margin:16px 0}
 .ms-md hr{border:0;border-top:1px solid var(--border);margin:2em 0}`;
 
-export function isFullHtmlDoc(html: string): boolean {
-  return /^\s*(?:<!doctype\b|<html[\s>])/i.test(html);
-}
-
 function injectBefore(doc: string, tagRegex: RegExp, snippet: string): string {
   if (!snippet) return doc;
-  if (tagRegex.test(doc)) return doc.replace(tagRegex, `${snippet}$&`);
+  if (tagRegex.test(doc)) return doc.replace(tagRegex, (m) => `${snippet}${m}`);
   return `${doc}${snippet}`;
 }
 
@@ -126,7 +128,7 @@ export function buildCodeDoc(
       `<script src="https://cdn.tailwindcss.com"></script>\n` +
       `<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\n` +
       `<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\n` +
-      `<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n`;
+      `<script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>\n`;
     if (!bodyContent.trim()) {
       bodyContent = `<div id="root"></div>`;
     }
@@ -156,10 +158,34 @@ ${footerScript}
 </body></html>`;
 }
 
+interface Frame {
+  key: number;
+  doc: string;
+  height: number;
+  ready: boolean;
+}
+
+/** Time for layout, Tailwind and fonts to settle before a new version is shown. */
+const SETTLE_MS = 160;
+/** Show the new version anyway when a slow image or CDN keeps it loading. */
+const MAX_WAIT_MS = 2500;
+
+/**
+ * How a whole website sits in its frame: the frame is as tall as its box and the page scrolls inside
+ * it, so fixed/sticky headers and vh units behave as in any browser.
+ *  - "page": the visitor's full window.
+ *  - "box": a dashboard or directory preview (no scrollbar drawn).
+ */
+export type FrameFill = "page" | "box";
+const HIDE_SCROLLBAR = `<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style>`;
+
 /**
  * Runs user HTML/CSS/JS inside a sandboxed frame. Without `allow-same-origin` the code gets an
  * opaque origin: it cannot read the visitor's login, cookies or storage, or touch the page around it.
  * It also cannot redirect the page (no top navigation). Links open in a new tab.
+ *
+ * An edit loads in a second, hidden frame and replaces the old one once it is drawn, so the
+ * preview never blinks white between two versions.
  */
 export function CodeFrame({
   html,
@@ -168,6 +194,9 @@ export function CodeFrame({
   theme,
   title,
   format = "auto",
+  fill,
+  quiet = false,
+  onBackground,
 }: {
   html: string;
   css: string;
@@ -175,32 +204,162 @@ export function CodeFrame({
   theme: CodeTheme;
   title: string;
   format?: CustomCodeFormat;
+  /** Leave out for a code block: the frame then grows to the height of its content. */
+  fill?: FrameFill;
+  /** Picture-like preview on our own pages: no dialogs, popups or form posts. */
+  quiet?: boolean;
+  /** Page background the code ended up with ("" = see-through). */
+  onBackground?: (color: string) => void;
 }) {
-  const ref = useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = useState(160);
-  const doc = useMemo(() => buildCodeDoc(html, css, js, theme, format, true), [html, css, js, theme, format]);
+  const nodes = useRef(new Map<number, HTMLIFrameElement>());
+  const timers = useRef(new Map<number, number>());
+  const colors = useRef(new Map<number, string>());
+  const report = useRef(onBackground);
+  /** Where the owner had scrolled to, so an edit does not jump the preview back to the top. */
+  const scrollTop = useRef(0);
+  const doc = useMemo(
+    () => buildCodeDoc(html, css, js, theme, format, true) + (fill === "box" ? HIDE_SCROLLBAR : ""),
+    [html, css, js, theme, format, fill],
+  );
+  const [frames, setFrames] = useState<Frame[]>([{ key: 0, doc, height: 160, ready: true }]);
+  const shownKey = frames[0].key;
+  const shown = useRef(shownKey);
+
+  // Newest code waits behind the version on screen.
+  const newest = frames[frames.length - 1];
+  if (newest.doc !== doc) {
+    const front = frames[0];
+    setFrames(front.doc === doc ? [front] : [front, { key: newest.key + 1, doc, height: 160, ready: false }]);
+  }
 
   useEffect(() => {
+    report.current = onBackground;
+  }, [onBackground]);
+
+  useEffect(() => {
+    shown.current = shownKey;
+    const color = colors.current.get(shownKey);
+    if (color !== undefined) report.current?.(color);
+  }, [shownKey]);
+
+  const swap = (key: number, wait: number) => {
+    const old = timers.current.get(key);
+    if (old !== undefined) window.clearTimeout(old);
+    timers.current.set(
+      key,
+      window.setTimeout(() => {
+        timers.current.delete(key);
+        if (scrollTop.current > 0) nodes.current.get(key)?.contentWindow?.postMessage({ __minisitesScroll: scrollTop.current }, "*");
+        setFrames((list) => {
+          const next = list.find((f) => f.key === key);
+          return next && !next.ready ? [{ ...next, ready: true }] : list;
+        });
+      }, wait),
+    );
+  };
+
+  useEffect(() => {
+    if (!newest.ready) swap(newest.key, MAX_WAIT_MS);
+  }, [newest.key, newest.ready]);
+
+  useEffect(() => {
+    const pending = timers.current;
     const onMessage = (e: MessageEvent) => {
-      if (!ref.current || e.source !== ref.current.contentWindow) return;
-      const d = e.data as { __minisitesCode?: boolean; h?: number } | null;
-      if (d?.__minisitesCode && typeof d.h === "number" && Number.isFinite(d.h)) {
-        setHeight(Math.min(Math.max(Math.ceil(d.h), 20), MAX_HEIGHT));
+      const d = e.data as { __minisitesCode?: boolean; h?: number; y?: number; bg?: string } | null;
+      if (d?.__minisitesCode && typeof d.y === "number") {
+        if (nodes.current.get(shown.current)?.contentWindow === e.source) scrollTop.current = d.y;
+        return;
+      }
+      if (!d?.__minisitesCode || typeof d.h !== "number" || !Number.isFinite(d.h)) return;
+      const key = [...nodes.current].find(([, el]) => el.contentWindow === e.source)?.[0];
+      if (key === undefined) return;
+      const height = Math.min(Math.max(Math.ceil(d.h), 20), MAX_HEIGHT);
+      setFrames((list) => (list.some((f) => f.key === key && f.height !== height) ? list.map((f) => (f.key === key ? { ...f, height } : f)) : list));
+      if (typeof d.bg === "string" && /^(|[a-z]+\([\w\s.,%/+-]*\))$/i.test(d.bg) && colors.current.get(key) !== d.bg) {
+        colors.current.set(key, d.bg);
+        if (key === shown.current) report.current?.(d.bg);
       }
     };
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      pending.forEach((t) => window.clearTimeout(t));
+      pending.clear();
+    };
   }, []);
 
   return (
-    <iframe
-      ref={ref}
-      title={title}
-      srcDoc={doc}
-      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals"
-      loading="lazy"
-      className="block w-full"
-      style={{ height, border: 0, background: "transparent", colorScheme: "normal" }}
-    />
+    <div className={fill ? "absolute inset-0 overflow-hidden" : "relative w-full overflow-hidden"} style={fill ? undefined : { height: frames[0].height }}>
+      {frames.map((f) => (
+        <iframe
+          key={f.key}
+          ref={(el) => {
+            if (el) nodes.current.set(f.key, el);
+            else nodes.current.delete(f.key);
+          }}
+          title={title}
+          srcDoc={f.doc}
+          sandbox={quiet ? "allow-scripts" : "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals"}
+          loading={f.key === 0 ? "lazy" : "eager"}
+          onLoad={(e) => {
+            if (!f.ready) swap(f.key, SETTLE_MS);
+            // The page scrolls inside the frame, so arrow keys and Space must land there.
+            if (fill === "page" && document.activeElement === document.body) e.currentTarget.focus({ preventScroll: true });
+          }}
+          aria-hidden={!f.ready}
+          tabIndex={f.ready ? undefined : -1}
+          className="absolute inset-x-0 top-0 block w-full"
+          style={{
+            height: fill ? "100%" : f.height,
+            border: 0,
+            background: "transparent",
+            colorScheme: "normal",
+            opacity: f.ready ? 1 : 0,
+            pointerEvents: f.ready ? undefined : "none",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** A whole website in the owner's own code. The area around the frame takes the page's own background. */
+export function CustomCodePage({
+  files,
+  format,
+  theme,
+  title,
+  className,
+  style,
+  loading = false,
+  fill,
+  quiet,
+  children,
+}: {
+  files: CustomCodeFiles;
+  format: CustomCodeFormat;
+  theme: CodeTheme;
+  title: string;
+  className: string;
+  style: CSSProperties;
+  /** Photos are still on their way: wait, so the code runs once with all of them. */
+  loading?: boolean;
+  fill: FrameFill;
+  quiet?: boolean;
+  children?: ReactNode;
+}) {
+  const [reported, setReported] = useState<string | null>(null);
+  const { html, css, js } = files;
+  const guess = useMemo(() => guessPageBackground({ html, css, js }), [html, css, js]);
+  // A complete HTML file without a background is a white page, as in any browser.
+  const fallback = isFullHtmlDoc(html) ? "#ffffff" : theme.bg;
+  const background = reported || (reported === null && guess) || fallback;
+  return (
+    <div className={className} style={{ ...style, background, colorScheme: background.startsWith("light-dark") ? "light dark" : undefined }}>
+      {children}
+      <main className="relative w-full flex-1">
+        {!loading && <CodeFrame html={html} css={css} js={js} theme={theme} title={title} format={format} fill={fill} quiet={quiet} onBackground={setReported} />}
+      </main>
+    </div>
   );
 }

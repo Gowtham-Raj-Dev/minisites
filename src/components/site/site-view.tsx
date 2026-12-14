@@ -26,8 +26,10 @@ import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { SOCIAL_PLATFORMS } from "@/lib/constants";
 import { withProtocol } from "@/lib/utils";
-import { useResolvedImages } from "@/lib/site-images";
-import { CodeFrame, type CodeTheme } from "@/components/site/code-frame";
+import { photosLoading, useResolvedImages } from "@/lib/site-images";
+import { CodeFrame, CustomCodePage, type CodeTheme } from "@/components/site/code-frame";
+import { Select } from "@/components/ui/select";
+import { editingMode, filesOf, hasCode, liveMode } from "@/lib/custom-code";
 import {
   categoryOf,
   fontKeyByFamily,
@@ -194,6 +196,8 @@ export interface SiteViewProps {
   preview?: boolean;
   /** Tiny gallery thumbnail: only the navigation and hero. */
   thumb?: boolean;
+  /** Directory card: own code runs without dialogs or popups. */
+  quiet?: boolean;
   /** Skip the per-template font stylesheet (the page already loads all fonts). */
   skipFonts?: boolean;
   onTrack?: (id: string) => void;
@@ -205,7 +209,7 @@ interface Cta {
   trackId?: string;
 }
 
-export function SiteView({ data: rawData, templateId, preview = false, thumb = false, skipFonts = false, onTrack }: SiteViewProps) {
+export function SiteView({ data: rawData, templateId, preview = false, thumb = false, quiet = false, skipFonts = false, onTrack }: SiteViewProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   /** Photos are stored as `fsimg://` references; swap them for the real images. */
   const data = useResolvedImages(rawData);
@@ -2566,14 +2570,19 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
           </label>
         </div>
         {options.length > 0 && (
-          <label className="flex flex-col gap-1.5 text-xs font-semibold" style={{ color: c.muted }}>
+          <div className="flex flex-col gap-1.5 text-xs font-semibold" style={{ color: c.muted }}>
             Interested in
-            <select name="topic" className={field} style={fieldStyle} defaultValue={options[0].title}>
-              {options.map((o) => (
-                <option key={o.id}>{o.title}</option>
-              ))}
-            </select>
-          </label>
+            <Select
+              name="topic"
+              aria-label="Interested in"
+              className={`${field} font-normal`}
+              style={fieldStyle}
+              menuStyle={{ ...fieldStyle, background: c.surface.startsWith("#") ? c.surface : c.bg, fontFamily: body }}
+              activeStyle={{ background: c.accent, color: c.accentText }}
+              defaultValue={options[0].title}
+              options={options.map((o) => ({ value: o.title, label: o.title }))}
+            />
+          </div>
         )}
         <label className="flex flex-col gap-1.5 text-xs font-semibold" style={{ color: c.muted }}>
           Message
@@ -2865,31 +2874,30 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
 
   /* ---- Own HTML / CSS / JS full-page mode ---- */
   if (profile.buildMode === "custom") {
-    const html = profile.customHtml ?? "";
-    const css = profile.customCss ?? "";
-    const js = profile.customJs ?? "";
-    const hasCustomCode = Boolean(html.trim() || css.trim() || js.trim());
+    // The dashboard preview follows the mode open in the code studio; visitors get the live one.
+    const mode = preview ? editingMode(profile) : liveMode(profile);
+    const files = filesOf(profile, mode);
 
+    if (hasCode(files)) {
+      return (
+        <CustomCodePage key={mode} files={files} loading={photosLoading(Object.values(filesOf(rawData.profile, mode)))} format={mode} theme={codeTheme} title={brand} fill={preview ? "box" : "page"} quiet={quiet} className={`@container isolate flex w-full flex-col ${preview ? "relative h-full" : "fixed inset-0"}`} style={{ color: c.text, fontFamily: body }}>
+          {fontLink}
+          {watermarkBadge}
+        </CustomCodePage>
+      );
+    }
     return (
-      <div className={rootCls} style={{ background: hasCustomCode ? c.bg : "#0b0d12", color: c.text, fontFamily: body }}>
-        {fontLink}
+      <div className={rootCls} style={{ background: "#0b0d12", fontFamily: body }}>
         {watermarkBadge}
-        {hasCustomCode ? (
-          <main className="w-full flex-1">
-            <CodeFrame html={html} css={css} js={js} theme={codeTheme} title={brand} format={profile.customFormat ?? "auto"} />
-          </main>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-            <p className="text-sm font-semibold text-zinc-200">Blank HTML / CSS / JS canvas</p>
-            <p className="mt-1 max-w-xs text-xs text-zinc-400">
-              Write your own HTML, CSS &amp; JavaScript on the left (or pick a snippet) to render your site here.
-            </p>
-          </div>
-        )}
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+          <p className="text-sm font-semibold text-zinc-200">{preview ? "This mode is empty" : "This website is being built"}</p>
+          <p className="mt-1 max-w-xs text-xs text-zinc-400">
+            {preview ? "Write code or pick a starter on the left and it shows here." : "Please check back soon."}
+          </p>
+        </div>
       </div>
     );
   }
-
   /* ---- Template mode with all sections removed -> empty canvas on preview/live ---- */
   if (sections.length === 0) {
     return (

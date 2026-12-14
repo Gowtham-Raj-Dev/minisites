@@ -141,6 +141,8 @@ function PreviewPanel({
                   style={{
                     width: `${DESKTOP_VIRTUAL_WIDTH}px`,
                     minHeight: `${DESKTOP_MIN_VIRTUAL_HEIGHT}px`,
+                    // Own-code sites scroll inside their frame, so it needs a fixed window height.
+                    height: data.profile.buildMode === "custom" ? `${DESKTOP_MIN_VIRTUAL_HEIGHT}px` : undefined,
                     transform: `scale(${DESKTOP_SCALE})`,
                     transformOrigin: "top left",
                   }}

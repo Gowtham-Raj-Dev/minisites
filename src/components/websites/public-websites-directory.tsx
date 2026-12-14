@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Code2, Eye, Globe, Heart, Layers, Search } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
-import { WebsiteDirectoryCard } from "@/components/websites/website-directory-card";
+import { WebsiteDirectoryGrid } from "@/components/websites/website-directory-card";
 import {
   fetchPublicWebsites,
   readCachedWebsites,
@@ -176,20 +176,16 @@ export function PublicWebsitesDirectory() {
 
         {/* Websites Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, idx) => (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-64 animate-pulse rounded-2xl border border-border bg-card"
+                className="h-[28rem] animate-pulse rounded-2xl border border-border bg-card"
               />
             ))}
           </div>
         ) : filtered.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {filtered.map((site) => (
-              <WebsiteDirectoryCard key={site.username} site={site} showClicks />
-            ))}
-          </div>
+          <WebsiteDirectoryGrid sites={filtered} showClicks />
         ) : (
           <div className="rounded-2xl border border-dashed border-border bg-card/60 p-12 text-center">
             <p className="text-base font-semibold text-foreground">

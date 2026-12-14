@@ -26,67 +26,64 @@ export const SAMPLE_IMAGES = ["bg-1.webp", "bg-2.jpg", "bg-4.jpg", "bg-5.jpg", "
 
 type Problem = { message: string; compress: boolean } | null;
 
-/** Your-photos library: up to 20 JPG/WebP photos under 100 KB each, plus free sample pictures. */
-export function ImagePickerModal({
-  open,
-  onClose,
-  onPick,
-  current,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onPick: (src: string) => void;
-  current?: string;
-}) {
+/** The signed-in user's photos: list, upload and delete. Shared by the picker and the code studio. */
+export function useImageLibrary(active: boolean) {
   const { user } = useAuth();
   const uid = user?.uid;
   const [images, setImages] = useState<SiteImage[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const { confirm, dialog } = useConfirm();
 
   useEffect(() => {
-    if (!open || !uid) return;
+    if (!active || !uid) return;
     let alive = true;
     listSiteImages(uid)
       .then((rows) => alive && setImages(rows))
-      .catch(() => alive && setImages([]));
+      .catch(() => {
+        if (!alive) return;
+        setImages([]);
+        setProblem({ message: "Could not load your photos. Check your connection and open this again.", compress: false });
+      });
     return () => {
       alive = false;
     };
-  }, [open, uid]);
+  }, [active, uid]);
 
   const count = images?.length ?? 0;
-  const full = count >= MAX_IMAGES;
 
-  const onFile = async (file?: File) => {
-    if (!file) return;
+  /** Uploads the files that pass the check and returns them; the first problem is shown. */
+  const upload = async (files: File[]): Promise<SiteImage[]> => {
+    if (!files.length || busy) return [];
     setProblem(null);
-    const check = checkImage(file);
-    if (!check.ok) {
-      setProblem({ message: check.message, compress: true });
-      return;
-    }
     if (!uid) {
       setProblem({ message: "Please log in to upload photos.", compress: false });
-      return;
+      return [];
     }
-    if (full) {
-      setProblem({ message: `You already have ${MAX_IMAGES} photos. Delete one below to add a new one.`, compress: false });
-      return;
-    }
+    const done: SiteImage[] = [];
+    let issue: Problem = null;
     setBusy(true);
-    try {
-      const img = await uploadSiteImage(uid, file, count);
-      setImages((prev) => [img, ...(prev ?? [])]);
-      onPick(img.ref);
-      onClose();
-    } catch (e) {
-      setProblem({ message: e instanceof Error ? e.message : "Upload failed. Please try again.", compress: false });
-    } finally {
-      setBusy(false);
+    for (const file of files) {
+      const check = checkImage(file);
+      if (!check.ok) {
+        issue ??= { message: files.length > 1 ? `${file.name}: ${check.message}` : check.message, compress: true };
+        continue;
+      }
+      if (count + done.length >= MAX_IMAGES) {
+        issue ??= { message: `You already have ${MAX_IMAGES} photos. Delete one below to add a new one.`, compress: false };
+        break;
+      }
+      try {
+        const img = await uploadSiteImage(uid, file, count + done.length);
+        done.push(img);
+        setImages((prev) => [img, ...(prev ?? [])]);
+      } catch (e) {
+        issue ??= { message: e instanceof Error ? e.message : "Upload failed. Please try again.", compress: false };
+      }
     }
+    setProblem(issue);
+    setBusy(false);
+    return done;
   };
 
   const remove = async (img: SiteImage) => {
@@ -102,6 +99,60 @@ export function ImagePickerModal({
     } catch {
       setProblem({ message: "Could not delete this photo. Please try again.", compress: false });
     }
+  };
+
+  return { uid, images, busy, problem, setProblem, count, full: count >= MAX_IMAGES, upload, remove, dialog };
+}
+
+/** Why an upload was refused, with our free compressor one click away. */
+export function ImageProblem({ problem }: { problem: Problem }) {
+  if (!problem) return null;
+  return (
+    <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+      <p className="flex items-start gap-2 text-sm font-semibold text-foreground">
+        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+        {problem.message}
+      </p>
+      {problem.compress && (
+        <>
+          <p className="mt-1.5 pl-6 text-xs text-muted-foreground">
+            Convert it or make it smaller with our free compressor: choose WebP or JPG as the output, lower the quality until it is under 100 KB,
+            download, then upload the new file here. Still too big? Resize it to about 1200px wide first.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2 pl-6">
+            <Button type="button" size="sm" onClick={() => window.open(COMPRESS_URL, "_blank", "noopener")}>
+              Open free Image Compressor <ExternalLink className="h-3.5 w-3.5" />
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => window.open(RESIZE_URL, "_blank", "noopener")}>
+              Image Resizer <ExternalLink className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Your-photos library: up to 20 JPG/WebP photos under 100 KB each, plus free sample pictures. */
+export function ImagePickerModal({
+  open,
+  onClose,
+  onPick,
+  current,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPick: (src: string) => void;
+  current?: string;
+}) {
+  const { uid, images, busy, problem, setProblem, count, full, upload, remove, dialog } = useImageLibrary(open);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const onFile = async (file?: File) => {
+    const [img] = file ? await upload([file]) : [];
+    if (!img) return;
+    onPick(img.ref);
+    onClose();
   };
 
   const close = () => {
@@ -141,30 +192,7 @@ export function ImagePickerModal({
           />
         </div>
 
-        {problem && (
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-            <p className="flex items-start gap-2 text-sm font-semibold text-foreground">
-              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-              {problem.message}
-            </p>
-            {problem.compress && (
-              <>
-                <p className="mt-1.5 pl-6 text-xs text-muted-foreground">
-                  Make it smaller with our free compressor: choose WebP or JPG as the output, lower the quality until it is under 100 KB,
-                  download, then upload the new file here. Still too big? Resize it to about 1200px wide first.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2 pl-6">
-                  <Button type="button" size="sm" onClick={() => window.open(COMPRESS_URL, "_blank", "noopener")}>
-                    Open free Image Compressor <ExternalLink className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => window.open(RESIZE_URL, "_blank", "noopener")}>
-                    Image Resizer <ExternalLink className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
+        <ImageProblem problem={problem} />
 
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">My photos</p>

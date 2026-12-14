@@ -2,10 +2,12 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, where } from "firebase/firestore";
+import { BRAND } from "./constants";
 import { getFirebaseDb, isFirebaseConfigured } from "./firebase";
 
 /** Site photos live in Firestore, one document per photo (`siteImages/{id}`), so the site
- *  document itself stays small. Pages store a reference like `fsimg://<id>`. */
+ *  document itself stays small. Pages store a reference like `fsimg://<id>`; people writing their
+ *  own code use the same photo as https://minisites.codelove.in/img/<id>.webp. */
 
 export const MAX_IMAGES = 20;
 export const MAX_IMAGE_BYTES = 100 * 1024;
@@ -13,6 +15,7 @@ export const ALLOWED_TYPES = ["image/jpeg", "image/webp"];
 export const COMPRESS_URL = "https://toolkit.codelove.in/tools/image-tools/image-compressor";
 export const RESIZE_URL = "https://toolkit.codelove.in/tools/image-tools/image-resizer";
 const REF = "fsimg://";
+const IMG_BASE = `${BRAND.url}/img/`;
 const COLLECTION = "siteImages";
 
 export interface SiteImage {
@@ -21,6 +24,11 @@ export interface SiteImage {
   data: string;
   bytes: number;
   name: string;
+}
+
+/** Address of a photo for HTML, CSS, JSX and Markdown. Mini sites swap it for the photo itself. */
+export function imageUrl(img: SiteImage): string {
+  return img.id ? `${IMG_BASE}${img.id}.${img.data.startsWith("data:image/webp") ? "webp" : "jpg"}` : img.data;
 }
 
 export type ImageCheck = { ok: true } | { ok: false; reason: "type" | "size"; message: string };
@@ -93,11 +101,34 @@ const subscribe = (l: () => void) => {
 };
 const getVersion = () => version;
 
-const REF_RE = /fsimg:\/\/([A-Za-z0-9_-]+)/g;
+const REF_RE = /(?:fsimg:\/\/|https:\/\/minisites\.codelove\.in\/img\/)([A-Za-z0-9_-]+)(?:\.(?:jpg|webp))?/g;
+
+const hasRef = (s: string) => s.includes(REF) || s.includes(IMG_BASE);
+
+/** True while photos used in these texts are still on their way. */
+export function photosLoading(texts: string[]): boolean {
+  if (!isFirebaseConfigured) return false;
+  return texts.some((s) => hasRef(s) && [...s.matchAll(REF_RE)].some((m) => !cache.has(m[1])));
+}
+
+/** Swaps photo addresses for the photos, e.g. for a downloaded file that must work on its own. */
+export async function embedPhotos(text: string): Promise<string> {
+  const db = getFirebaseDb();
+  const ids = [...new Set([...text.matchAll(REF_RE)].map((m) => m[1]))].filter((id) => !cache.has(id));
+  if (db) {
+    await Promise.all(
+      ids.map(async (id) => {
+        const snap = await getDoc(doc(db, COLLECTION, id));
+        cache.set(id, (snap.exists() && (snap.data().data as string)) || "");
+      }),
+    );
+  }
+  return text.replace(REF_RE, (whole, id: string) => cache.get(id) || whole);
+}
 
 function swapRefs<T>(value: T, missing: string[]): T {
   if (typeof value === "string") {
-    if (!value.includes(REF)) return value;
+    if (!hasRef(value)) return value;
     return value.replace(REF_RE, (_, id: string) => {
       const hit = cache.get(id);
       if (hit === undefined) missing.push(id);
