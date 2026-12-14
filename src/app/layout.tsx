@@ -3,6 +3,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/goog
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import RouteScrollReset from "@/components/RouteScrollReset";
+import { AdRoute } from "@/components/ad-route";
 import { BRAND } from "@/lib/constants";
 import { ADSENSE_CLIENT, GA_MEASUREMENT_ID } from "@/lib/adsense";
 import Script from "next/script";
@@ -22,6 +23,10 @@ const RESERVED_BOOT_SLUGS = [
   "privacy",
   "terms",
   "u",
+  "websites",
+  "showcase",
+  "templates",
+  "designs",
   "404",
   ...LANDING_PAGES.map((p) => p.slug),
 ];
@@ -132,7 +137,7 @@ export default function RootLayout({
         {/* CodeLove Analytics (admin.codelove.in). async, not defer: React treats <script async src> as a resource and
             skips it during hydration; a defer script gets compared with the script AdSense inserts into <head>. */}
         <script async src="https://admin.codelove.in/t.js" />
-        {/* AdMaven Pop + Floater: switch on or off in src/lib/admaven.ts */}
+        {/* AdMaven Floater: switch it on or off in src/lib/admaven.ts */}
         {ADMAVEN_SCRIPT ? <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADMAVEN_SCRIPT }} /> : null}
       </head>
       <body className="min-h-full overflow-x-clip" suppressHydrationWarning>
@@ -148,6 +153,7 @@ export default function RootLayout({
         />
         <Providers>
           <RouteScrollReset />
+          <AdRoute />
           {children}
         </Providers>
         {/* Google Analytics — only once a measurement ID is set in src/lib/adsense.ts */}

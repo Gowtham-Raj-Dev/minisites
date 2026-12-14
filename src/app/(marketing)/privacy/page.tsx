@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How MiniSites handles your data: Firebase sign-in, website sections, products, layouts, analytics, cookies and Google AdSense.",
+    "How MiniSites handles your data: Firebase sign-in, website sections, products, layouts, analytics, cookies and advertising.",
   path: "/privacy",
 });
 
@@ -97,32 +97,19 @@ export default function PrivacyPage() {
 
           <h2>5. Advertising</h2>
           <p>
-            We use or may use Google AdSense to show ads on this site. Google and
-            third-party vendors use cookies to serve ads based on a user&apos;s
-            prior visits to this website and other sites on the internet. Google&apos;s
-            use of advertising cookies enables it and its partners to serve ads
-            based on your visit to our site and/or other sites.
+            We show one floating ad from Ad-Maven on MiniSites&apos; own pages,
+            such as the home page, the templates and the blog. Ad-Maven and its
+            partners may use cookies and similar technologies, your IP address
+            and your browser type to choose and measure ads. You can read more
+            in the{" "}
+            <a href="https://ad-maven.com/privacy-policy/" rel="noopener noreferrer">
+              Ad-Maven privacy policy
+            </a>
+            , and block cookies in your browser settings.
           </p>
           <p>
-            You can opt out of personalised advertising by visiting{" "}
-            <a href="https://adssettings.google.com" rel="noopener noreferrer">
-              Google Ads Settings
-            </a>
-            , or by visiting{" "}
-            <a href="https://www.aboutads.info" rel="noopener noreferrer">
-              www.aboutads.info
-            </a>{" "}
-            to opt out of the use of cookies by third-party vendors for
-            personalised advertising. To learn more about how Google uses data
-            when you use our site, see{" "}
-            <a
-              href="https://policies.google.com/technologies/partner-sites"
-              rel="noopener noreferrer"
-            >
-              How Google uses information from sites or apps that use our services
-            </a>
-            . Where the law requires your consent for advertising cookies, we
-            will ask for it before they are used.
+            Websites published by our users, the sign-in page and the dashboard
+            do not show ads.
           </p>
 
           <h2>6. Sharing</h2>
