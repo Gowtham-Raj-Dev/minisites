@@ -33,6 +33,8 @@ import { BRAND_ICON_NAMES, LINK_ICONS } from "@/lib/constants";
 import { createId, cn } from "@/lib/utils";
 import type { LinkItem } from "@/lib/types";
 
+const OWNER_EMAIL = "gowthamraje1221@gmail.com";
+
 const CODELOVE_24_SITES: Array<{ title: string; url: string; icon: string }> = [
   { title: "CodeLove Hub — Free Online Tools & Apps", url: "https://codelove.in", icon: "Globe" },
   { title: "Gowtham — Developer Portfolio", url: "https://gowtham.codelove.in", icon: "Briefcase" },
@@ -161,9 +163,10 @@ export default function LinksPage() {
     showToast("Sample links added to your page", "Added");
   };
 
-  const isOwner = user?.email?.toLowerCase() === "gowthamraje1221@gmail.com";
+  const isOwner = user?.email?.toLowerCase() === OWNER_EMAIL;
 
   const addAllCodeLoveSites = () => {
+    if (!isOwner) return;
     const existingUrls = new Set(
       links.map((l) => l.url.trim().toLowerCase().replace(/\/+$/, ""))
     );

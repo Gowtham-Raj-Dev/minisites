@@ -56,6 +56,8 @@ export function PublicWebsitesDirectory() {
         .includes(q);
     });
     return list.slice().sort((a, b) => {
+      const pinDiff = Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
+      if (pinDiff !== 0) return pinDiff;
       if (sortBy === "recent") return b.updatedAt.localeCompare(a.updatedAt);
       if (sortBy === "sections") return b.sectionsCount - a.sectionsCount || b.views - a.views;
       return b.views - a.views || b.likes - a.likes || b.sectionsCount - a.sectionsCount;

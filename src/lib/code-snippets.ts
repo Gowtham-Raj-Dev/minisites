@@ -15,6 +15,56 @@ export const CODE_VARIABLES = ["--accent", "--accent-text", "--text", "--muted",
 
 export const CODE_SNIPPETS: CodeSnippet[] = [
   {
+    id: "full-site",
+    name: "Full Website (Header + Hero + Footer)",
+    desc: "Complete custom website starter — design your own navigation header, hero, feature grid and footer in HTML, CSS & JS.",
+    html: `<header class="site-header">
+  <a class="logo" href="#top">YourBrand</a>
+  <nav class="nav-links">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section id="top" class="hero">
+  <span class="pill">CUSTOM HTML · CSS · JS WEBSITE</span>
+  <h1>Design every pixel — header, body &amp; footer.</h1>
+  <p>Edit this HTML, CSS &amp; JavaScript directly to build your entire website without fixed template restrictions.</p>
+  <a class="cta" href="#contact" id="ctaBtn">Get in touch →</a>
+</section>
+
+<section id="work" class="grid">
+  <article class="card"><h3>Fast &amp; Responsive</h3><p>Fits mobile phones and widescreen desktops automatically.</p></article>
+  <article class="card"><h3>Full Control</h3><p>Style your own navbar, cards, gradients, animations &amp; scripts.</p></article>
+  <article class="card"><h3>Live Analytics</h3><p>Tracked cleanly on minisites.codelove.in with zero extra setup.</p></article>
+</section>
+
+<footer id="contact" class="site-footer">
+  <p>© 2026 YourBrand · Built with custom HTML, CSS &amp; JS</p>
+</footer>`,
+    css: `body { margin: 0; background: #090d16; color: #f8fafc; font-family: var(--font); }
+.site-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(9,13,22,0.85); backdrop-filter: blur(12px); position: sticky; top: 0; }
+.logo { font: 800 18px var(--head-font); color: #fff; text-decoration: none; }
+.nav-links { display: flex; gap: 18px; }
+.nav-links a { color: #94a3b8; font-size: 14px; font-weight: 500; text-decoration: none; }
+.nav-links a:hover { color: #38bdf8; }
+.hero { text-align: center; padding: 72px 24px 48px; max-width: 760px; margin: 0 auto; }
+.pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(56,189,248,0.14); color: #38bdf8; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.hero h1 { font-family: var(--head-font); font-size: clamp(28px, 6vw, 52px); line-height: 1.08; margin: 16px 0; }
+.hero p { color: #94a3b8; font-size: 16px; margin: 0 auto 26px; max-width: 540px; }
+.cta { display: inline-block; padding: 13px 26px; border-radius: 999px; background: #38bdf8; color: #04131c; font-weight: 700; text-decoration: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; max-width: 960px; margin: 0 auto 56px; padding: 0 24px; }
+.card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; }
+.card h3 { margin: 0 0 8px; font-size: 17px; }
+.card p { margin: 0; font-size: 13px; color: #94a3b8; }
+.site-footer { border-top: 1px solid rgba(255,255,255,0.08); padding: 26px 24px; text-align: center; font-size: 13px; color: #64748b; }`,
+    js: `document.getElementById("ctaBtn")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+});`,
+  },
+  {
     id: "starter",
     name: "Blank starter",
     desc: "A simple card to start writing your own code.",

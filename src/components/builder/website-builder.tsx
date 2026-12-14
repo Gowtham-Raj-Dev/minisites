@@ -1,12 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
   ChevronDown,
+  Code2,
   Copy,
   Eye,
   EyeOff,
@@ -414,13 +415,29 @@ function SimpleRows<T extends { id: string }>({
 }
 
 const CODE_LIMIT = 20000;
+const FULL_SITE_CODE_LIMIT = 120000;
 type CodeTab = "html" | "css" | "js";
 
-/** HTML / CSS / JS editor for the Custom code block. Edits reach the preview after a short pause. */
-function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<MiniSiteSection>) => void }) {
+/** HTML / CSS / JS editor for either a Custom code block or an entire Own HTML/CSS/JS website. */
+function CodeEditor({
+  html,
+  css,
+  js,
+  onPatch,
+  fullPage = false,
+  onClear,
+}: {
+  html: string;
+  css: string;
+  js: string;
+  onPatch: (p: { html?: string; css?: string; js?: string }) => void;
+  fullPage?: boolean;
+  onClear?: () => void;
+}) {
+  const limit = fullPage ? FULL_SITE_CODE_LIMIT : CODE_LIMIT;
   const [tab, setTab] = useState<CodeTab>("html");
-  const [draft, setDraft] = useState({ html: sec.html ?? "", css: sec.css ?? "", js: sec.js ?? "" });
-  const [snippet, setSnippet] = useState(CODE_SNIPPETS[0].id);
+  const [draft, setDraft] = useState({ html, css, js });
+  const [snippet, setSnippet] = useState(fullPage ? CODE_SNIPPETS[0].id : (CODE_SNIPPETS[1]?.id ?? CODE_SNIPPETS[0].id));
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
   const { confirm, dialog } = useConfirm();
@@ -428,14 +445,14 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
   const commit = (next: typeof draft, now = false) => {
     if (timer.current) window.clearTimeout(timer.current);
     if (now) {
-      patch(next);
+      onPatch(next);
       return;
     }
-    timer.current = window.setTimeout(() => patch(next), 500);
+    timer.current = window.setTimeout(() => onPatch(next), 400);
   };
 
   const edit = (value: string) => {
-    const next = { ...draft, [tab]: value.slice(0, CODE_LIMIT) };
+    const next = { ...draft, [tab]: value.slice(0, limit) };
     setDraft(next);
     commit(next);
   };
@@ -448,6 +465,16 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
     const next = { html: sn.html, css: sn.css, js: sn.js };
     setDraft(next);
     commit(next, true);
+  };
+
+  const handleClearAll = async () => {
+    const hasCode = draft.html.trim() || draft.css.trim() || draft.js.trim();
+    if (!hasCode) return;
+    if (!(await confirm({ title: "Clear all custom code?", message: "Your HTML, CSS and JS will be cleared from both the editor and the live preview.", confirmLabel: "Clear all", tone: "default" }))) return;
+    const blank = { html: "", css: "", js: "" };
+    setDraft(blank);
+    commit(blank, true);
+    onClear?.();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -489,6 +516,11 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
           <Button type="button" size="sm" variant="outline" onClick={applySnippet}>
             <Wand2 className="h-3.5 w-3.5" /> Use snippet
           </Button>
+          {fullPage && (draft.html.trim() || draft.css.trim() || draft.js.trim()) && (
+            <Button type="button" size="sm" variant="ghost" onClick={handleClearAll} className="text-red-500 hover:bg-red-500/10">
+              <Trash2 className="h-3.5 w-3.5" /> Clear all
+            </Button>
+          )}
         </div>
         {chosen && <p className="mt-1.5 text-[11px] text-muted-foreground">{chosen.desc}</p>}
       </div>
@@ -512,7 +544,7 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
             ))}
           </div>
           <span className="font-mono text-[10px] text-zinc-500">
-            {lines} lines · {value.length.toLocaleString()} / {CODE_LIMIT.toLocaleString()}
+            {lines} lines · {value.length.toLocaleString()} / {limit.toLocaleString()}
           </span>
         </div>
         <textarea
@@ -524,8 +556,18 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
           autoCapitalize="off"
           autoComplete="off"
           wrap="off"
-          rows={Math.min(22, Math.max(10, lines + 1))}
-          placeholder={tab === "html" ? "<div>Your HTML…</div>" : tab === "css" ? ".box { color: var(--accent); }" : "// Your JavaScript…"}
+          rows={Math.min(fullPage ? 26 : 22, Math.max(fullPage ? 14 : 10, lines + 1))}
+          placeholder={
+            tab === "html"
+              ? fullPage
+                ? "<header>...</header>\n<main>...</main>\n<footer>...</footer>"
+                : "<div>Your HTML…</div>"
+              : tab === "css"
+                ? fullPage
+                  ? "body { margin: 0; font-family: sans-serif; }\nheader { ... }\nfooter { ... }"
+                  : ".box { color: var(--accent); }"
+                : "// Your JavaScript…"
+          }
           className="block w-full resize-y bg-transparent p-3 font-mono text-[12.5px] leading-relaxed text-zinc-100 outline-none placeholder:text-zinc-600"
           style={{ tabSize: 2 }}
         />
@@ -533,7 +575,7 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
 
       <div className="rounded-xl border border-border bg-background p-3 text-xs text-muted-foreground">
         <p className="mb-2">
-          Use your template&apos;s colours and fonts in CSS (tap to copy):
+          Optional template tokens available in CSS (tap to copy):
         </p>
         <div className="flex flex-wrap gap-1.5">
           {CODE_VARIABLES.map((v) => (
@@ -548,8 +590,9 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
           ))}
         </div>
         <p className="mt-2.5">
-          Your code runs in a safe sandbox: it can show anything, run scripts and open links, but it cannot read visitor logins or change the
-          rest of your page. Changes appear in the preview half a second after you stop typing.
+          {fullPage
+            ? "Design your entire website — header, navigation, body and footer — freely in HTML, CSS and JavaScript."
+            : "Your code runs in a safe sandbox: it can show anything, run scripts and open links, but it cannot read visitor logins or change the rest of your page."}
         </p>
       </div>
     </div>
@@ -559,7 +602,14 @@ function CodeEditor({ sec, patch }: { sec: MiniSiteSection; patch: (p: Partial<M
 function SpecialEditor({ sec, patch, upload }: { sec: MiniSiteSection; patch: (p: Partial<MiniSiteSection>) => void; upload: Upload }) {
   switch (BLOCK_BY_TYPE[sec.type]?.special) {
     case "code":
-      return <CodeEditor sec={sec} patch={patch} />;
+      return (
+        <CodeEditor
+          html={sec.html ?? ""}
+          css={sec.css ?? ""}
+          js={sec.js ?? ""}
+          onPatch={(p) => patch(p)}
+        />
+      );
     case "products":
       return <ProductsEditor sec={sec} patch={patch} upload={upload} />;
     case "gallery":
@@ -802,6 +852,21 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   const hasLinksBlock = sections.some((s) => s.type === "links");
   const firstHeroId = sections.find((s) => s.type === "hero_banner" && s.enabled !== false)?.id;
   const sectionsOrder = data.profile.sectionsOrder || "after_links";
+  const buildMode = data.profile.buildMode;
+  const needsInitialChoice = !buildMode && sections.length === 0;
+  const isCustomMode = buildMode === "custom";
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "custom" && data.profile.buildMode !== "custom") {
+      update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: "custom" } }));
+    }
+  }, [data.profile.buildMode, update]);
+
+  const setBuildMode = (mode: "template" | "custom") => {
+    update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: mode } }));
+  };
 
   const upload: Upload = (cb, current) => picker.pick(cb, current);
 
@@ -910,19 +975,147 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Website Builder</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Add, arrange and edit the sections of your website. Changes show in the preview right away.
+              {isCustomMode
+                ? "Design your entire website — header, body & footer — in your own HTML, CSS & JavaScript."
+                : "Add, arrange and edit the sections of your website. Changes show in the preview right away."}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={() => setStarterOpen(true)}>
-              <Wand2 className="h-4 w-4" /> Starter pages
-            </Button>
-            <Button type="button" size="sm" onClick={() => setLibraryAt(sections.length)}>
-              <Plus className="h-4 w-4" /> Add section
-            </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-border bg-card p-1">
+              <button
+                type="button"
+                onClick={() => setBuildMode("template")}
+                className={cn(
+                  "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  !isCustomMode && !needsInitialChoice
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <LayoutTemplate className="h-3.5 w-3.5" /> Templates
+              </button>
+              <button
+                type="button"
+                onClick={() => setBuildMode("custom")}
+                className={cn(
+                  "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  isCustomMode
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Code2 className="h-3.5 w-3.5" /> Own HTML / CSS
+              </button>
+            </div>
+            {!isCustomMode && (
+              <>
+                <Button type="button" size="sm" variant="outline" onClick={() => setStarterOpen(true)}>
+                  <Wand2 className="h-4 w-4" /> Starter pages
+                </Button>
+                <Button type="button" size="sm" onClick={() => setLibraryAt(sections.length)}>
+                  <Plus className="h-4 w-4" /> Add section
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
+        {needsInitialChoice ? (
+          <Card className="p-6 sm:p-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                First Step
+              </p>
+              <h2 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
+                How would you like to build your website?
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Pick a ready-made template with modular blocks, or design the entire site yourself using HTML, CSS &amp; JavaScript. You can switch anytime.
+              </p>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setBuildMode("template");
+                  setStarterOpen(true);
+                }}
+                className="group flex cursor-pointer flex-col items-start rounded-2xl border border-border bg-background p-5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <LayoutTemplate className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-base font-bold group-hover:text-primary">
+                  Ready-Made Templates &amp; Sections
+                </h3>
+                <p className="mt-1.5 flex-1 text-xs leading-relaxed text-muted-foreground">
+                  Choose from 48 responsive templates and arrange visual blocks like Hero, Products, Gallery, Reviews &amp; FAQ with zero coding.
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                  Start with Templates →
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setBuildMode("custom")}
+                className="group flex cursor-pointer flex-col items-start rounded-2xl border border-border bg-background p-5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <Code2 className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-base font-bold group-hover:text-primary">
+                  Own HTML, CSS &amp; JavaScript
+                </h3>
+                <p className="mt-1.5 flex-1 text-xs leading-relaxed text-muted-foreground">
+                  Design the entire website yourself — custom header, navbar, hero, sections and footer — directly in HTML, CSS &amp; JS.
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                  Write HTML / CSS / JS →
+                </span>
+              </button>
+            </div>
+          </Card>
+        ) : isCustomMode ? (
+          <Card className="p-4 sm:p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-semibold">Full Website HTML, CSS &amp; JS Editor</h2>
+                <p className="text-xs text-muted-foreground">
+                  Your HTML, CSS and JavaScript control the full page including header, hero, body and footer.
+                </p>
+              </div>
+              <Button type="button" size="sm" variant="outline" onClick={() => setBuildMode("template")}>
+                Switch to Templates
+              </Button>
+            </div>
+            <CodeEditor
+              fullPage
+              html={data.profile.customHtml ?? ""}
+              css={data.profile.customCss ?? ""}
+              js={data.profile.customJs ?? ""}
+              onPatch={(p) =>
+                update((prev) => ({
+                  ...prev,
+                  profile: {
+                    ...prev.profile,
+                    customHtml: p.html !== undefined ? p.html : prev.profile.customHtml,
+                    customCss: p.css !== undefined ? p.css : prev.profile.customCss,
+                    customJs: p.js !== undefined ? p.js : prev.profile.customJs,
+                  },
+                }))
+              }
+              onClear={() =>
+                update((prev) => ({
+                  ...prev,
+                  profile: { ...prev.profile, customHtml: "", customCss: "", customJs: "" },
+                }))
+              }
+            />
+          </Card>
+        ) : (
+        <>
         {/* Page structure */}
         <Card className="p-3 sm:p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
@@ -1150,6 +1343,8 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
             </span>
           </div>
         </Card>
+        </>
+        )}
 
         <p className="text-xs text-muted-foreground">
           Photos: up to {MAX_IMAGES} per account, JPG or WebP, under 100 KB each.{" "}

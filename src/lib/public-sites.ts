@@ -122,6 +122,15 @@ export function ownTextLength(data: AppData): number {
     ],
     texts
   );
+  if (data.profile.buildMode === "custom" && data.profile.customHtml) {
+    const visibleHtml = data.profile.customHtml
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (visibleHtml) texts.push(visibleHtml);
+  }
   const own = new Set(texts.map(norm).filter((t) => !defaultTextSet().has(t)));
   let total = 0;
   for (const t of own) total += t.length;

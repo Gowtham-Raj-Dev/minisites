@@ -198,6 +198,10 @@ export interface ProfileData {
   accentColor?: string;
   customTheme?: CustomThemeConfig;
   sectionsOrder?: "after_links" | "before_links";
+  buildMode?: "template" | "custom";
+  customHtml?: string;
+  customCss?: string;
+  customJs?: string;
 }
 
 export interface LinkItem {

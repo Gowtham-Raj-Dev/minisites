@@ -29,13 +29,19 @@ import { ProfileView } from "@/components/profile/profile-view";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
-const NAV = [
+const NAV: Array<{
+  label: string;
+  href: string;
+  icon: typeof LayoutGrid;
+  external?: boolean;
+}> = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid },
   { label: "Site Identity", href: "/dashboard/profile", icon: UserCircle },
   { label: "Website Builder", href: "/dashboard/sections", icon: Layers },
   { label: "Action Links", href: "/dashboard/links", icon: Link2 },
   { label: "Website Templates", href: "/dashboard/themes", icon: Palette },
   { label: "Social Bar", href: "/dashboard/socials", icon: Share2 },
+  { label: "Link in Bio", href: "https://linkinbio.codelove.in", icon: Link2, external: true },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
@@ -79,6 +85,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       <nav aria-label="Dashboard left tabs" className="flex-1 space-y-1 px-3 py-4">
         {NAV.map((item) => {
+          if (item.external) {
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <item.icon className="h-[18px] w-[18px] shrink-0 text-primary" />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70" />
+              </a>
+            );
+          }
           const active =
             item.href === "/dashboard"
               ? pathname === "/dashboard"

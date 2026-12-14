@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Code2, Eye, Heart, Layers, Link2, MapPin, MousePointerClick } from "lucide-react";
+import { ArrowUpRight, Code2, Eye, Heart, Layers, Link2, MapPin, MousePointerClick, Pin } from "lucide-react";
 import {
   hasLikedWebsite,
   likePublicWebsite,
@@ -42,6 +42,12 @@ export function WebsiteDirectoryCard({
         style={{ background: site.coverBackground }}
       >
         <div className="absolute left-3 top-3 flex items-center gap-1.5">
+          {site.isPinned && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-sm">
+              <Pin className="h-2.5 w-2.5" />
+              Pinned
+            </span>
+          )}
           <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
             {site.themeName}
           </span>

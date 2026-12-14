@@ -27,10 +27,12 @@ export interface PublicWebsiteEntry {
   clicks: number;
   likes: number;
   updatedAt: string;
+  isPinned?: boolean;
 }
 
-const CACHE_KEY = "minisites:directory:v1";
+const CACHE_KEY = "minisites:directory:v2";
 const LIKED_PREFIX = "minisites:liked:";
+const PINNED_USERNAMES = new Set(["gowtham", "gowthamraj"]);
 
 function toPublicEntry(
   id: string,
@@ -79,6 +81,7 @@ function toPublicEntry(
     clicks: Math.max(0, Number(clicks) || 0),
     likes: Math.max(0, Number(likes) || 0),
     updatedAt: String(raw.updatedAt || ""),
+    isPinned: PINNED_USERNAMES.has(username),
   };
 }
 
@@ -139,6 +142,7 @@ export async function fetchPublicWebsites(): Promise<PublicWebsiteEntry[]> {
 
   const list = Array.from(byUsername.values()).sort(
     (a, b) =>
+      Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)) ||
       b.views - a.views ||
       b.likes - a.likes ||
       b.sectionsCount - a.sectionsCount ||

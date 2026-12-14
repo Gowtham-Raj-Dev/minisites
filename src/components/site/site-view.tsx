@@ -2863,6 +2863,51 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
     );
   }
 
+  /* ---- Own HTML / CSS / JS full-page mode ---- */
+  if (profile.buildMode === "custom") {
+    const html = profile.customHtml ?? "";
+    const css = profile.customCss ?? "";
+    const js = profile.customJs ?? "";
+    const hasCustomCode = Boolean(html.trim() || css.trim() || js.trim());
+
+    return (
+      <div className={rootCls} style={{ background: hasCustomCode ? c.bg : "#0b0d12", color: c.text, fontFamily: body }}>
+        {fontLink}
+        {watermarkBadge}
+        {hasCustomCode ? (
+          <main className="w-full flex-1">
+            <CodeFrame html={html} css={css} js={js} theme={codeTheme} title={brand} />
+          </main>
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+            <p className="text-sm font-semibold text-zinc-200">Blank HTML / CSS / JS canvas</p>
+            <p className="mt-1 max-w-xs text-xs text-zinc-400">
+              Write your own HTML, CSS &amp; JavaScript on the left (or pick a snippet) to render your site here.
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ---- Template mode with all sections removed -> empty canvas on preview/live ---- */
+  if (sections.length === 0) {
+    return (
+      <div className={rootCls} style={{ background: c.bg, color: c.text, fontFamily: body }}>
+        {fontLink}
+        {watermarkBadge}
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+          <p className="text-sm font-semibold" style={{ color: c.text }}>
+            No sections on your page yet
+          </p>
+          <p className="mt-1.5 max-w-xs text-xs leading-relaxed" style={{ color: c.muted }}>
+            Add sections or apply a starter page on the left to build your website preview.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const main = (
     <>
       {linksBlock ? (
