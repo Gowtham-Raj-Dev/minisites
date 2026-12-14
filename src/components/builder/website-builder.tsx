@@ -9,14 +9,17 @@ import {
   ChevronDown,
   Code2,
   Copy,
+  Download,
   Eye,
   EyeOff,
+  FileUp,
   GripVertical,
   MoreVertical,
   ImagePlus,
   LayoutTemplate,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   Wand2,
   X,
@@ -33,8 +36,9 @@ import { cn } from "@/lib/utils";
 import { SAMPLE_IMAGES, useImagePicker } from "@/components/builder/image-picker";
 import { COMPRESS_URL, MAX_IMAGES, isImageRef, useImageSrc } from "@/lib/site-images";
 import { CODE_SNIPPETS, CODE_VARIABLES } from "@/lib/code-snippets";
+import { buildCodeDoc, isFullHtmlDoc } from "@/components/site/code-frame";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { categoryOf, getTheme } from "@/lib/themes";
+import { categoryOf, fontStack, getTheme } from "@/lib/themes";
 import {
   BLOCKS,
   BLOCK_BY_TYPE,
@@ -50,7 +54,7 @@ import {
   type ItemKey,
   type SectionKey,
 } from "@/lib/blocks";
-import type { AppData, BlockItem, MiniSiteSection, ProductCardItem, SectionTone, SectionType } from "@/lib/types";
+import type { AppData, BlockItem, CustomCodeFormat, MiniSiteSection, ProductCardItem, SectionTone, SectionType } from "@/lib/types";
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -418,11 +422,21 @@ const CODE_LIMIT = 20000;
 const FULL_SITE_CODE_LIMIT = 120000;
 type CodeTab = "html" | "css" | "js";
 
-/** HTML / CSS / JS editor for either a Custom code block or an entire Own HTML/CSS/JS website. */
+const CODE_FORMATS: { id: CustomCodeFormat; label: string; hint: string }[] = [
+  { id: "auto", label: "Auto / HTML+CSS", hint: "Smart mode: supports HTML+CSS+JS fragments, SVG art, or a full <!DOCTYPE html> single file." },
+  { id: "single", label: "Single File (.html)", hint: "Paste or upload one complete <!DOCTYPE html> file (supports external CDNs like Three.js, GSAP, Google Fonts)." },
+  { id: "tailwind", label: "Tailwind CSS", hint: "Tailwind Play CDN loaded automatically — build advanced Bento & responsive designs with utility classes." },
+  { id: "react", label: "React + JSX", hint: "React 18 + Babel + Tailwind loaded automatically — write interactive JSX components with hooks in the JSX tab." },
+  { id: "markdown", label: "Markdown", hint: "Zero HTML/CSS needed — write headings, tables, lists, links & quotes in plain Markdown." },
+];
+
+/** HTML / CSS / JS / Single-File / Tailwind / React / Markdown editor for Custom code blocks or Full Own Website mode. */
 function CodeEditor({
   html,
   css,
   js,
+  format = "auto",
+  themeId,
   onPatch,
   fullPage = false,
   onClear,
@@ -430,7 +444,9 @@ function CodeEditor({
   html: string;
   css: string;
   js: string;
-  onPatch: (p: { html?: string; css?: string; js?: string }) => void;
+  format?: CustomCodeFormat;
+  themeId?: string;
+  onPatch: (p: { html?: string; css?: string; js?: string; format?: CustomCodeFormat }) => void;
   fullPage?: boolean;
   onClear?: () => void;
 }) {
@@ -440,12 +456,14 @@ function CodeEditor({
   const [snippet, setSnippet] = useState(fullPage ? CODE_SNIPPETS[0].id : (CODE_SNIPPETS[1]?.id ?? CODE_SNIPPETS[0].id));
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const { confirm, dialog } = useConfirm();
+  const { showToast } = useToast();
 
-  const commit = (next: typeof draft, now = false) => {
+  const commit = (next: typeof draft, now = false, nextFormat?: CustomCodeFormat) => {
     if (timer.current) window.clearTimeout(timer.current);
     if (now) {
-      onPatch(next);
+      onPatch(nextFormat ? { ...next, format: nextFormat } : next);
       return;
     }
     timer.current = window.setTimeout(() => onPatch(next), 400);
@@ -457,14 +475,100 @@ function CodeEditor({
     commit(next);
   };
 
+  const setFormat = (nextFormat: CustomCodeFormat) => {
+    onPatch({ format: nextFormat });
+    if (nextFormat === "react" && !draft.js.trim()) setTab("js");
+    else if (nextFormat !== "react" && tab !== "html") setTab("html");
+  };
+
   const applySnippet = async () => {
     const sn = CODE_SNIPPETS.find((x) => x.id === snippet);
     if (!sn) return;
     const hasCode = draft.html.trim() || draft.css.trim() || draft.js.trim();
-    if (hasCode && !(await confirm({ title: `Use "${sn.name}"?`, message: "This replaces the HTML, CSS and JS you have now.", confirmLabel: "Replace code", tone: "default" }))) return;
+    if (hasCode && !(await confirm({ title: `Use "${sn.name}"?`, message: "This replaces the code you have now.", confirmLabel: "Replace code", tone: "default" }))) return;
     const next = { html: sn.html, css: sn.css, js: sn.js };
+    const nextFormat = sn.format ?? "auto";
+    setDraft(next);
+    commit(next, true, nextFormat);
+    setTab(nextFormat === "react" && sn.js.trim() ? "js" : "html");
+  };
+
+  const handleUploadFile = async (file: File | undefined) => {
+    if (!file) return;
+    const raw = (await file.text()).slice(0, limit);
+    const name = file.name.toLowerCase();
+    let nextFormat: CustomCodeFormat = format;
+    let next = { html: raw, css: "", js: "" };
+    if (name.endsWith(".md") || name.endsWith(".markdown")) {
+      nextFormat = "markdown";
+      setTab("html");
+    } else if (name.endsWith(".jsx")) {
+      nextFormat = "react";
+      next = { html: `<div id="root"></div>`, css: draft.css, js: raw };
+      setTab("js");
+    } else if (isFullHtmlDoc(raw)) {
+      nextFormat = "single";
+      setTab("html");
+    } else {
+      nextFormat = "auto";
+      setTab("html");
+    }
+    setDraft(next);
+    commit(next, true, nextFormat);
+    showToast(`Loaded ${file.name}`);
+  };
+
+  const handleSplitInline = () => {
+    let bodyHtml = draft.html;
+    const styles: string[] = [];
+    const scripts: string[] = [];
+    bodyHtml = bodyHtml.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, inner: string) => {
+      if (inner.trim()) styles.push(inner.trim());
+      return "";
+    });
+    bodyHtml = bodyHtml.replace(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi, (_, inner: string) => {
+      if (inner.trim()) scripts.push(inner.trim());
+      return "";
+    });
+    if (styles.length === 0 && scripts.length === 0) return;
+    const next = {
+      html: bodyHtml.trim(),
+      css: [draft.css.trim(), ...styles].filter(Boolean).join("\n\n").slice(0, limit),
+      js: [draft.js.trim(), ...scripts].filter(Boolean).join("\n\n").slice(0, limit),
+    };
     setDraft(next);
     commit(next, true);
+    showToast("Split inline <style> & <script> into CSS / JS tabs");
+  };
+
+  const handleDownloadHtml = () => {
+    const t = getTheme(themeId);
+    const doc = buildCodeDoc(
+      draft.html,
+      draft.css,
+      draft.js,
+      {
+        accent: t.colors.accent,
+        accentText: t.colors.accentText,
+        text: t.colors.text,
+        muted: t.colors.muted,
+        bg: t.colors.bg,
+        surface: t.colors.surface,
+        border: t.colors.border,
+        radius: t.radius,
+        font: fontStack(t.font),
+        headFont: fontStack(t.headingFont),
+      },
+      format,
+      false,
+    );
+    const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "minisite.html";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleClearAll = async () => {
@@ -495,12 +599,76 @@ function CodeEditor({
   const value = draft[tab];
   const lines = value.split("\n").length;
   const chosen = CODE_SNIPPETS.find((x) => x.id === snippet);
+  const activeFormat = CODE_FORMATS.find((f) => f.id === format) ?? CODE_FORMATS[0];
+  const canSplitInline =
+    !isFullHtmlDoc(draft.html) &&
+    format !== "markdown" &&
+    (/<style\b[^>]*>[\s\S]*?<\/style>/i.test(draft.html) || /<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/i.test(draft.html));
+  const tabLabel = (k: CodeTab) => {
+    if (k === "html") {
+      if (format === "single") return "Single File";
+      if (format === "markdown") return "Markdown";
+      if (/^\s*<svg[\s>]/i.test(draft.html)) return "SVG / HTML";
+      return "HTML";
+    }
+    if (k === "js" && format === "react") return "JSX / React";
+    return k.toUpperCase();
+  };
 
   return (
     <div className="space-y-3">
       {dialog}
+
+      {fullPage && (
+        <div className="rounded-xl border border-border bg-background p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label className="mb-0 flex items-center gap-1.5 text-xs">
+              <Sparkles className="h-3.5 w-3.5 text-primary" /> Engine / Format
+            </Label>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".html,.htm,.md,.markdown,.svg,.jsx,.txt"
+                className="hidden"
+                onChange={(e) => {
+                  void handleUploadFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
+                <FileUp className="h-3.5 w-3.5" /> Import file
+              </Button>
+              {(draft.html.trim() || draft.css.trim() || draft.js.trim()) && (
+                <Button type="button" size="sm" variant="outline" onClick={handleDownloadHtml}>
+                  <Download className="h-3.5 w-3.5" /> Export .html
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {CODE_FORMATS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFormat(f.id)}
+                className={cn(
+                  "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors",
+                  format === f.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">{activeFormat.hint}</p>
+        </div>
+      )}
+
       <div className="rounded-xl border border-border bg-background p-3">
-        <Label className="text-xs">Start from a ready snippet</Label>
+        <Label className="text-xs">Start from a ready template or snippet</Label>
         <div className="flex flex-wrap gap-2">
           <select
             value={snippet}
@@ -516,6 +684,11 @@ function CodeEditor({
           <Button type="button" size="sm" variant="outline" onClick={applySnippet}>
             <Wand2 className="h-3.5 w-3.5" /> Use snippet
           </Button>
+          {canSplitInline && (
+            <Button type="button" size="sm" variant="outline" onClick={handleSplitInline}>
+              Split CSS/JS
+            </Button>
+          )}
           {fullPage && (draft.html.trim() || draft.css.trim() || draft.js.trim()) && (
             <Button type="button" size="sm" variant="ghost" onClick={handleClearAll} className="text-red-500 hover:bg-red-500/10">
               <Trash2 className="h-3.5 w-3.5" /> Clear all
@@ -527,23 +700,23 @@ function CodeEditor({
 
       <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
         <div className="flex items-center justify-between gap-2 border-b border-zinc-800 px-2">
-          <div className="flex">
+          <div className="flex overflow-x-auto">
             {(["html", "css", "js"] as const).map((k) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => setTab(k)}
                 className={cn(
-                  "-mb-px cursor-pointer border-b-2 px-3 py-2 font-mono text-xs font-semibold uppercase",
+                  "-mb-px cursor-pointer whitespace-nowrap border-b-2 px-3 py-2 font-mono text-xs font-semibold",
                   tab === k ? "border-violet-400 text-white" : "border-transparent text-zinc-500 hover:text-zinc-300",
                 )}
               >
-                {k}
+                {tabLabel(k)}
                 {draft[k].trim() ? <span className="ml-1 text-violet-400">•</span> : null}
               </button>
             ))}
           </div>
-          <span className="font-mono text-[10px] text-zinc-500">
+          <span className="shrink-0 font-mono text-[10px] text-zinc-500">
             {lines} lines · {value.length.toLocaleString()} / {limit.toLocaleString()}
           </span>
         </div>
@@ -559,14 +732,22 @@ function CodeEditor({
           rows={Math.min(fullPage ? 26 : 22, Math.max(fullPage ? 14 : 10, lines + 1))}
           placeholder={
             tab === "html"
-              ? fullPage
-                ? "<header>...</header>\n<main>...</main>\n<footer>...</footer>"
-                : "<div>Your HTML…</div>"
+              ? format === "markdown"
+                ? "# Hi, I’m ...\n\nWrite Markdown headings, lists, tables & links here."
+                : format === "single"
+                  ? "<!DOCTYPE html>\n<html>\n  <head>...</head>\n  <body>...</body>\n</html>"
+                  : format === "tailwind"
+                    ? '<div class="min-h-screen bg-slate-950 text-white p-8">...</div>'
+                    : fullPage
+                      ? "Paste a full <!DOCTYPE html> single file OR HTML body (<header>...</header><main>...</main>)"
+                      : "<div>Your HTML or <svg>…</div>"
               : tab === "css"
                 ? fullPage
-                  ? "body { margin: 0; font-family: sans-serif; }\nheader { ... }\nfooter { ... }"
+                  ? "/* Optional CSS (even in Single File, Tailwind or Markdown mode) */\nbody { margin: 0; }"
                   : ".box { color: var(--accent); }"
-                : "// Your JavaScript…"
+                : format === "react"
+                  ? "const { useState } = React;\nfunction App() { return <h1 className='text-2xl font-bold'>Hello</h1>; }\nReactDOM.createRoot(document.getElementById('root')).render(<App />);"
+                  : "// Your JavaScript…"
           }
           className="block w-full resize-y bg-transparent p-3 font-mono text-[12.5px] leading-relaxed text-zinc-100 outline-none placeholder:text-zinc-600"
           style={{ tabSize: 2 }}
@@ -591,7 +772,7 @@ function CodeEditor({
         </div>
         <p className="mt-2.5">
           {fullPage
-            ? "Design your entire website — header, navigation, body and footer — freely in HTML, CSS and JavaScript."
+            ? "Supports Single-File <!DOCTYPE html>, HTML/CSS/JS, Tailwind CSS, React JSX, Three.js / WebGL, SVG & Markdown — including external CDN libraries."
             : "Your code runs in a safe sandbox: it can show anything, run scripts and open links, but it cannot read visitor logins or change the rest of your page."}
         </p>
       </div>
@@ -1066,13 +1247,13 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
                   <Code2 className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 text-base font-bold group-hover:text-primary">
-                  Own HTML, CSS &amp; JavaScript
+                  Own Code / Single-File Website
                 </h3>
                 <p className="mt-1.5 flex-1 text-xs leading-relaxed text-muted-foreground">
-                  Design the entire website yourself — custom header, navbar, hero, sections and footer — directly in HTML, CSS &amp; JS.
+                  Build or paste a Single-File HTML site, HTML/CSS/JS, Tailwind CSS, React JSX, Three.js 3D or Markdown website.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-                  Write HTML / CSS / JS →
+                  Open Code Studio →
                 </span>
               </button>
             </div>
@@ -1081,9 +1262,9 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           <Card className="p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold">Full Website HTML, CSS &amp; JS Editor</h2>
+                <h2 className="text-base font-semibold">Full Website Code Studio (Single-File · HTML · Tailwind · React · Markdown)</h2>
                 <p className="text-xs text-muted-foreground">
-                  Your HTML, CSS and JavaScript control the full page including header, hero, body and footer.
+                  Paste a complete single-file website, upload an .html/.md/.jsx file, or write HTML, CSS, JS, Tailwind, React JSX or Markdown.
                 </p>
               </div>
               <Button type="button" size="sm" variant="outline" onClick={() => setBuildMode("template")}>
@@ -1092,6 +1273,8 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
             </div>
             <CodeEditor
               fullPage
+              format={data.profile.customFormat ?? "auto"}
+              themeId={data.themeId}
               html={data.profile.customHtml ?? ""}
               css={data.profile.customCss ?? ""}
               js={data.profile.customJs ?? ""}
@@ -1100,6 +1283,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
                   ...prev,
                   profile: {
                     ...prev.profile,
+                    customFormat: p.format !== undefined ? p.format : prev.profile.customFormat,
                     customHtml: p.html !== undefined ? p.html : prev.profile.customHtml,
                     customCss: p.css !== undefined ? p.css : prev.profile.customCss,
                     customJs: p.js !== undefined ? p.js : prev.profile.customJs,

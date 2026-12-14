@@ -2876,7 +2876,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
         {watermarkBadge}
         {hasCustomCode ? (
           <main className="w-full flex-1">
-            <CodeFrame html={html} css={css} js={js} theme={codeTheme} title={brand} />
+            <CodeFrame html={html} css={css} js={js} theme={codeTheme} title={brand} format={profile.customFormat ?? "auto"} />
           </main>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">

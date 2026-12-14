@@ -199,10 +199,13 @@ export interface ProfileData {
   customTheme?: CustomThemeConfig;
   sectionsOrder?: "after_links" | "before_links";
   buildMode?: "template" | "custom";
+  customFormat?: CustomCodeFormat;
   customHtml?: string;
   customCss?: string;
   customJs?: string;
 }
+
+export type CustomCodeFormat = "auto" | "single" | "tailwind" | "react" | "markdown";
 
 export interface LinkItem {
   id: string;
