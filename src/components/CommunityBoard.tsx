@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const PROJECT = "codelove-analytics";
-const API_KEY = process.env.NEXT_PUBLIC_COMMUNITY_FIREBASE_API_KEY || "";
+const API_KEY = (process.env.NEXT_PUBLIC_COMMUNITY_FIREBASE_API_KEY || "")
+  .replace(/[\uFEFF\u200B-\u200D]/g, "")
+  .trim();
 const BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 
 export type Category = "feedback" | "suggestion" | "feature" | "bug" | "question";

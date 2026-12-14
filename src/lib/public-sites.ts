@@ -218,8 +218,10 @@ let sitesPromise: Promise<AppData[]> | null = null;
  *  without user pages (they still work through the 404 fallback, just not indexed). */
 function loadAllSites(): Promise<AppData[]> {
   sitesPromise ??= (async () => {
-    // Trim: a CI secret pasted with a trailing newline/space breaks the REST URL (HTTP 403).
-    const projectId = (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "").trim();
+    // Trim + strip any accidental UTF-8 BOM from pasted CI secrets.
+    const projectId = (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "")
+      .replace(/[\uFEFF\u200B-\u200D]/g, "")
+      .trim();
     if (!projectId) {
       console.warn("[public-sites] NEXT_PUBLIC_FIREBASE_PROJECT_ID is not set: no user sites pre-rendered.");
       return [];

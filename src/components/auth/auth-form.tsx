@@ -35,6 +35,8 @@ function friendlyError(err: unknown): string {
       return "Too many attempts. Please try again later.";
     case "auth/popup-closed-by-user":
       return "Sign-in was cancelled.";
+    case "auth/network-request-failed":
+      return "Could not reach Firebase authentication servers. Please refresh or check your connection.";
     case "auth/operation-not-allowed":
       return "This sign-in method isn't enabled in Firebase yet.";
     default:
