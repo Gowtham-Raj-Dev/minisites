@@ -8,6 +8,7 @@ import { ADSENSE_CLIENT, GA_MEASUREMENT_ID } from "@/lib/adsense";
 import Script from "next/script";
 import { KEYWORDS, OG_IMAGE, SITE_JSON_LD } from "@/lib/seo";
 import { LANDING_PAGES } from "@/lib/landing-pages";
+import { ADMAVEN_SCRIPT } from "@/lib/admaven";
 
 const RESERVED_BOOT_SLUGS = [
   "",
@@ -131,6 +132,8 @@ export default function RootLayout({
         {/* CodeLove Analytics (admin.codelove.in). async, not defer: React treats <script async src> as a resource and
             skips it during hydration; a defer script gets compared with the script AdSense inserts into <head>. */}
         <script async src="https://admin.codelove.in/t.js" />
+        {/* AdMaven Pop + Floater: switch on or off in src/lib/admaven.ts */}
+        {ADMAVEN_SCRIPT ? <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADMAVEN_SCRIPT }} /> : null}
       </head>
       <body className="min-h-full overflow-x-clip" suppressHydrationWarning>
         {/* Apply the saved/system color mode before paint to avoid a flash. */}
