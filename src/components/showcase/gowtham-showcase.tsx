@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Code2, Copy, Eye, Globe, Sparkles } from "lucide-react";
+import { ArrowUpRight, Braces, Check, Code2, Copy, Eye, Globe, LayoutGrid, Palette, ShieldCheck, Sparkles } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { CodeFrame, type CodeTheme } from "@/components/site/code-frame";
 import { founderShot } from "@/lib/photos";
+import { CodeView, countLines } from "./code-view";
 
 export interface EcosystemSiteItem {
   name: string;
@@ -47,20 +48,37 @@ export const CODELOVE_24_ECOSYSTEM: EcosystemSiteItem[] = [
 interface DemoModule {
   id: string;
   title: string;
+  /** Short name for the module picker. */
+  short: string;
   tagline: string;
+  /** File name shown in the editor title bar. */
+  file: string;
+  icon: typeof LayoutGrid;
   html: string;
   css: string;
   js: string;
 }
 
+const CAT_KEY: Record<EcosystemSiteItem["category"], string> = {
+  "Creator & Web": "web",
+  "Video & Audio": "media",
+  "3D & Design": "design",
+  Games: "games",
+};
+
+/** The explorer's data, written out from the same list the page uses. */
+const EXPLORER_SITES = CODELOVE_24_ECOSYSTEM.map(
+  (s) => `  { name: ${JSON.stringify(s.name)}, url: "${s.url}", cat: "${CAT_KEY[s.category]}", shot: "${s.shot}", about: ${JSON.stringify(s.summary)} },`,
+).join("\n");
+
 const SANDBOX_THEME: CodeTheme = {
-  accent: "#38bdf8",
-  accentText: "#04131c",
+  accent: "#818cf8",
+  accentText: "#0b1020",
   text: "#f8fafc",
   muted: "#94a3b8",
-  bg: "#090d16",
+  bg: "#0b0f19",
   surface: "#111827",
-  border: "rgba(148,163,184,0.22)",
+  border: "rgba(148,163,184,0.18)",
   radius: 16,
   font: "ui-sans-serif, system-ui, sans-serif",
   headFont: "ui-sans-serif, system-ui, sans-serif",
@@ -68,136 +86,961 @@ const SANDBOX_THEME: CodeTheme = {
 
 const DEMO_MODULES: DemoModule[] = [
   {
-    id: "ecosystem-radar",
+    id: "ecosystem-explorer",
     title: "CodeLove 24-Site Interactive Explorer",
-    tagline: "Built with pure CSS Grid, glass gradients & zero-dependency Vanilla JS filtering.",
-    html: `<div class="panel">
-  <div class="top">
+    short: "24-Site Explorer",
+    tagline: "Real screenshots, filters and search in plain JavaScript.",
+    file: "site-explorer.html",
+    icon: LayoutGrid,
+    html: `<section class="explorer">
+  <header class="head">
     <div>
-      <span class="pill">HTML + CSS + JS ENGINE</span>
-      <h2>CodeLove 24-Site Ecosystem Explorer</h2>
-      <p>Built by Gowtham — click a stack filter below to inspect modules in real time.</p>
+      <span class="eyebrow"><i></i>Live network</span>
+      <h2>Explore the CodeLove sites</h2>
+      <p>Free websites built by one developer. Filter, search, then open any site in a new tab.</p>
     </div>
-    <div class="stat"><b id="count">24</b><span>Live Domains</span></div>
-  </div>
-  <div class="tabs" id="tabs">
-    <button class="active" data-cat="all">All (24)</button>
-    <button data-cat="3d">3D &amp; Assets (4)</button>
-    <button data-cat="games">Games (3)</button>
-    <button data-cat="media">Video &amp; Audio (9)</button>
-    <button data-cat="web">Web &amp; SaaS (8)</button>
-  </div>
-  <div class="grid" id="grid"></div>
-</div>`,
-    css: `.panel { background: linear-gradient(155deg,#0f172a,#090d16); border:1px solid var(--border); border-radius:20px; padding:22px; }
-.top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; align-items:center; margin-bottom:18px; }
-.pill { display:inline-block; font:700 11px/1 var(--font); letter-spacing:.08em; padding:5px 10px; border-radius:999px; background:rgba(56,189,248,.14); color:#38bdf8; }
-h2 { margin:8px 0 4px; font-size:20px; color:#fff; }
-p { margin:0; font-size:13px; color:var(--muted); }
-.stat { background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:14px; padding:10px 16px; text-align:center; }
-.stat b { display:block; font-size:24px; color:#38bdf8; line-height:1.1; }
-.stat span { font-size:11px; color:var(--muted); }
-.tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-.tabs button { background:rgba(255,255,255,.05); color:#cbd5e1; border:1px solid var(--border); padding:7px 13px; border-radius:999px; font:600 12px var(--font); cursor:pointer; transition:.2s; }
-.tabs button.active,.tabs button:hover { background:#38bdf8; color:#04131c; border-color:#38bdf8; }
-.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:10px; }
-.card { display:flex; flex-direction:column; gap:4px; text-decoration:none; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:11px 12px; color:#f8fafc; transition:.18s; }
-.card:hover { border-color:#38bdf8; transform:translateY(-2px); background:rgba(56,189,248,.09); }
-.card small { font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:#38bdf8; }
-.card strong { font-size:13px; }
-.card span { font-size:11px; color:var(--muted); }`,
-    js: `const sites = [
-  {n:"CodeLove Hub",u:"https://codelove.in",c:"web",d:"Main tools hub"},
-  {n:"Gowtham",u:"https://gowtham.codelove.in",c:"web",d:"Developer portfolio"},
-  {n:"Free 3D Models",u:"https://models.codelove.in",c:"3d",d:".GLB / .GLTF assets"},
-  {n:"VOLTARC Arcade",u:"https://voltarc.codelove.in",c:"games",d:"3,100+ browser games"},
-  {n:"3D Browser Games",u:"https://games.codelove.in",c:"games",d:"Instant WebGL play"},
-  {n:"MiniSites Studio",u:"https://minisites.codelove.in",c:"web",d:"Small site builder"},
-  {n:"LinkinBio",u:"https://linkinbio.codelove.in",c:"web",d:"Creator bio pages"},
-  {n:"Insta Downloader",u:"https://downloader.codelove.in",c:"media",d:"Reels & video saver"},
-  {n:"Apps Portal",u:"https://apps.codelove.in",c:"web",d:"Android & web apps"},
-  {n:"Video to Images",u:"https://videotoimages.codelove.in",c:"media",d:"Frames & compressor"},
-  {n:"AI Video Maker",u:"https://videomaker.codelove.in",c:"media",d:"AI talking videos"},
-  {n:"Video Cut",u:"https://videocut.codelove.in",c:"media",d:"Shorts trimmer"},
-  {n:"Video to GIF",u:"https://videotogif.codelove.in",c:"media",d:"Clip to GIF maker"},
-  {n:"Satisfying Studio",u:"https://satisfying-video-maker.codelove.in",c:"media",d:"Physics simulations"},
-  {n:"uTubeFlow",u:"https://utubeflow.codelove.in",c:"media",d:"YouTube automation"},
-  {n:"JavaPlay J2ME",u:"https://javaplay.codelove.in",c:"games",d:"Retro J2ME emulator"},
-  {n:"Toolkit",u:"https://toolkit.codelove.in",c:"web",d:"Online converters"},
-  {n:"Webly",u:"https://webly.codelove.in",c:"web",d:"SEO & speed audit"},
-  {n:"Noise Remover",u:"https://noiseremover.codelove.in",c:"media",d:"AI voice cleaner"},
-  {n:"Audio to Text",u:"https://audiototext.codelove.in",c:"web",d:"Tamil & English ASR"},
-  {n:"Audio Translator",u:"https://audiotranslator.codelove.in",c:"media",d:"Voice & subtitle AI"},
-  {n:"SVG Icons",u:"https://icons.codelove.in",c:"3d",d:"Vector UI icons"},
-  {n:"HDRI Studio",u:"https://hdri.codelove.in",c:"3d",d:"360 lighting maps"},
-  {n:"PBR Textures",u:"https://pbr-textures.codelove.in",c:"3d",d:"3D material maps"}
-];
-const grid = document.getElementById("grid");
-const count = document.getElementById("count");
-function draw(cat){
-  const list = cat === "all" ? sites : sites.filter(s => s.c === cat);
-  count.textContent = list.length;
-  grid.innerHTML = list.map(s =>
-    '<a class="card" href="'+s.u+'" target="_blank" rel="noopener"><small>'+s.c+'</small><strong>'+s.n+'</strong><span>'+s.d+'</span></a>'
-  ).join("");
-}
-document.getElementById("tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  document.querySelectorAll("#tabs button").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  draw(b.dataset.cat);
-});
-draw("all");`,
-  },
-  {
-    id: "css-theme-studio",
-    title: "Live CSS Variable Design Token Customizer",
-    tagline: "Interactive HTML + CSS Custom Properties + JS generator powering MiniSites UI styling.",
-    html: `<div class="studio">
-  <div class="controls">
-    <h3>Interactive CSS Token Customizer</h3>
-    <p>Switch accent palette and glass radius to see CSS variables update live:</p>
-    <div class="swatches" id="swatches">
-      <button data-c="#38bdf8" style="background:#38bdf8"></button>
-      <button data-c="#a855f7" style="background:#a855f7"></button>
-      <button data-c="#10b981" style="background:#10b981"></button>
-      <button data-c="#f43f5e" style="background:#f43f5e"></button>
-      <button data-c="#f59e0b" style="background:#f59e0b"></button>
+    <p class="stat"><b id="count">24</b><span>of 24 sites<br>shown</span></p>
+  </header>
+
+  <div class="bar">
+    <div class="filters" id="filters" role="group" aria-label="Filter by category">
+      <button type="button" class="on" data-cat="all">All <b></b></button>
+      <button type="button" data-cat="web"><i></i>Creator &amp; Web <b></b></button>
+      <button type="button" data-cat="media"><i></i>Video &amp; Audio <b></b></button>
+      <button type="button" data-cat="design"><i></i>3D &amp; Design <b></b></button>
+      <button type="button" data-cat="games"><i></i>Games <b></b></button>
     </div>
-    <label>Corner Radius: <b id="rv">18px</b>
-      <input id="rng" type="range" min="4" max="30" value="18">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search sites" autocomplete="off">
     </label>
   </div>
-  <div class="preview" id="card">
-    <span class="tag">LIVE PREVIEW</span>
-    <h4>MiniSites Glass Architecture</h4>
-    <p>Every block on MiniSites reads dynamic CSS custom properties for instant responsiveness.</p>
-    <a href="https://minisites.codelove.in/websites" target="_blank">Explore Live Websites →</a>
-  </div>
-</div>`,
-    css: `.studio { --tok:#38bdf8; --rad:18px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; background:#0b1120; border:1px solid var(--border); border-radius:20px; padding:22px; }
-h3 { margin:0 0 6px; font-size:18px; }
-h4 { margin:10px 0 6px; font-size:19px; color:#fff; }
-p { margin:0 0 14px; font-size:13px; color:var(--muted); }
-.swatches { display:flex; gap:10px; margin-bottom:16px; }
-.swatches button { width:28px; height:28px; border-radius:999px; border:2px solid rgba(255,255,255,.35); cursor:pointer; }
-label { display:flex; flex-direction:column; gap:6px; font-size:12px; color:#e2e8f0; }
-input[type=range] { accent-color:var(--tok); cursor:pointer; }
-.preview { background:radial-gradient(circle at top right, color-mix(in srgb,var(--tok) 28%, transparent), rgba(255,255,255,.04)); border:1px solid color-mix(in srgb,var(--tok) 55%, rgba(255,255,255,.15)); border-radius:var(--rad); padding:20px; transition:.2s; }
-.tag { display:inline-block; font:700 10px var(--font); letter-spacing:.08em; padding:4px 9px; border-radius:999px; background:var(--tok); color:#04131c; }
-.preview a { display:inline-block; margin-top:6px; color:var(--tok); font:600 13px var(--font); text-decoration:none; }`,
-    js: `const studio = document.querySelector(".studio");
-document.getElementById("swatches").addEventListener("click", (e) => {
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>No site matches that search.</p>
+  <button type="button" class="more" id="more" hidden></button>
+</section>`,
+    css: `.explorer {
+  --web: #818cf8;
+  --media: #f472b6;
+  --design: #34d399;
+  --games: #fbbf24;
+  color: var(--text);
+}
+
+/* Heading */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11px/1 var(--font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #a5b4fc;
+}
+.eyebrow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  animation: pulse 2s ease-in-out infinite;
+}
+h2 {
+  margin: 10px 0 6px;
+  font-size: clamp(20px, 3vw, 26px);
+  letter-spacing: -.02em;
+  color: #fff;
+}
+.head p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.head .stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .03);
+}
+.stat b {
+  font-size: 28px;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.stat span {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* Filters and search */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.filters {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .03);
+  color: #cbd5e1;
+  font: 500 13px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.filters button:hover {
+  border-color: rgba(148, 163, 184, .45);
+  color: #fff;
+}
+.filters button.on {
+  border-color: #fff;
+  background: #fff;
+  color: #0b1020;
+}
+.filters i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.filters b {
+  font-weight: 600;
+  opacity: .5;
+}
+[data-cat="web"] { --c: var(--web); }
+[data-cat="media"] { --c: var(--media); }
+[data-cat="design"] { --c: var(--design); }
+[data-cat="games"] { --c: var(--games); }
+
+.search {
+  display: flex;
+  flex: 0 1 230px;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .03);
+  transition: border-color .2s;
+}
+.search:focus-within {
+  border-color: var(--accent);
+}
+.search svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font: 13px var(--font);
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+
+/* Site cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, .14);
+  border-radius: 16px;
+  background: #101626;
+  color: inherit;
+  text-decoration: none;
+  animation: rise .45s ease backwards;
+  animation-delay: calc(var(--i) * 35ms);
+  transition: transform .25s ease, border-color .25s, box-shadow .25s;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: var(--c);
+}
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow: 0 22px 40px -20px color-mix(in srgb, var(--c) 70%, transparent);
+  outline: none;
+}
+.shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 45%, #0b1020), #0b1020);
+}
+.shot::before {
+  content: attr(data-initials);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 800 30px var(--font);
+  color: #fff;
+}
+.shot img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform .6s ease;
+}
+.card:hover .shot img {
+  transform: scale(1.06);
+}
+.shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #101626, transparent 45%);
+}
+.tag {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, .8);
+  backdrop-filter: blur(6px);
+  font: 600 10.5px/1 var(--font);
+  color: #e2e8f0;
+}
+.tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.go {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b1020;
+  font-size: 15px;
+  opacity: 0;
+  transform: translateY(6px) scale(.9);
+  transition: opacity .25s, transform .25s;
+}
+.card:hover .go,
+.card:focus-visible .go {
+  opacity: 1;
+  transform: none;
+}
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 14px 16px;
+}
+.mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 18%, #101626);
+  color: var(--c);
+  font: 700 12px var(--font);
+}
+/* Initials sit behind the favicon and show if it cannot load */
+.mark::before {
+  content: attr(data-initials);
+}
+.mark img {
+  position: absolute;
+  inset: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c) 18%, #101626);
+}
+.text {
+  min-width: 0;
+}
+.text strong {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.3;
+  color: #fff;
+}
+.text small {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font: 11px ui-monospace, Menlo, monospace;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.text em {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.5;
+  color: #94a3b8;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.empty {
+  margin: 28px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.more {
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin-top: 16px;
+  border: 1px dashed rgba(148, 163, 184, .35);
+  border-radius: 12px;
+  background: transparent;
+  color: #e2e8f0;
+  font: 600 13px var(--font);
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.more:hover {
+  border-color: rgba(148, 163, 184, .6);
+  background: rgba(255, 255, 255, .04);
+}
+.more[hidden] {
+  display: none;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes pulse {
+  50% { opacity: .35; }
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .head { margin-bottom: 16px; }
+  .head .stat { padding: 8px 12px; }
+  .stat b { font-size: 22px; }
+  .search { flex: 1 1 100%; }
+  .filters {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .body { padding: 8px 11px 12px; }
+  .mark, .text em { display: none; }
+  .text strong { font-size: 13px; }
+  .tag { left: 8px; bottom: 6px; padding: 4px 7px; font-size: 9.5px; }
+}
+@media (hover: none) {
+  .go { width: 26px; height: 26px; font-size: 13px; opacity: 1; transform: none; }
+}`,
+    js: `// One object per site
+const sites = [
+${EXPLORER_SITES}
+];
+
+const SHOTS = "https://minisites.codelove.in/founder/";
+const LABEL = { web: "Creator & Web", media: "Video & Audio", design: "3D & Design", games: "Games" };
+
+const grid = document.getElementById("grid");
+const count = document.getElementById("count");
+const empty = document.getElementById("empty");
+const more = document.getElementById("more");
+const search = document.getElementById("q");
+const filters = document.getElementById("filters");
+
+let cat = "all";
+let showAll = false;
+
+// How many sites sit behind each filter chip
+for (const b of filters.querySelectorAll("button")) {
+  const c = b.dataset.cat;
+  b.querySelector("b").textContent = c === "all" ? sites.length : sites.filter((s) => s.cat === c).length;
+}
+
+// "Free 3D Models" -> "FM": first letters of the words that start with a letter
+const initials = (name) => name.split(" ").filter((w) => w[0] > "9").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const columns = () => getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+
+function card(s, i) {
+  return \`<a class="card" data-cat="\${s.cat}" href="\${s.url}" target="_blank" rel="noopener" style="--i:\${i}">
+    <span class="shot" data-initials="\${initials(s.name)}">
+      <img src="\${SHOTS + s.shot}.webp" alt="\${s.name} website" loading="lazy">
+      <span class="tag"><i></i>\${LABEL[s.cat]}</span>
+      <span class="go" aria-hidden="true">&#8599;</span>
+    </span>
+    <span class="body">
+      <span class="mark" data-initials="\${initials(s.name)}"><img src="\${s.url}/favicon.ico" alt="" loading="lazy"></span>
+      <span class="text">
+        <strong>\${s.name}</strong>
+        <small>\${s.url.replace("https://", "")}</small>
+        <em>\${s.about}</em>
+      </span>
+    </span>
+  </a>\`;
+}
+
+function draw() {
+  const q = search.value.trim().toLowerCase();
+  const list = sites.filter((s) =>
+    (cat === "all" || s.cat === cat) &&
+    (!q || (s.name + " " + s.url + " " + s.about).toLowerCase().includes(q))
+  );
+  // "All" opens with two rows; a filter or a search shows every match
+  const rows = columns() * 2;
+  const folded = cat === "all" && !q && list.length > rows;
+  grid.innerHTML = (folded && !showAll ? list.slice(0, rows) : list).map(card).join("");
+  count.textContent = list.length;
+  empty.hidden = list.length > 0;
+  more.hidden = !folded;
+  more.textContent = showAll ? "Show fewer" : \`Show all \${list.length} sites\`;
+}
+
+// A screenshot or favicon that cannot load leaves the coloured initials behind it
+grid.addEventListener("error", (e) => {
+  if (e.target.tagName === "IMG") e.target.remove();
+}, true);
+
+filters.addEventListener("click", (e) => {
   const b = e.target.closest("button");
-  if (b) studio.style.setProperty("--tok", b.dataset.c);
+  if (!b) return;
+  filters.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  cat = b.dataset.cat;
+  draw();
 });
-document.getElementById("rng").addEventListener("input", (e) => {
-  document.getElementById("rv").textContent = e.target.value + "px";
-  studio.style.setProperty("--rad", e.target.value + "px");
-});`,
+search.addEventListener("input", draw);
+more.addEventListener("click", () => {
+  showAll = !showAll;
+  draw();
+});
+
+// Redraw only when the number of columns changes
+let cols = columns();
+addEventListener("resize", () => {
+  if (columns() !== cols) {
+    cols = columns();
+    draw();
+  }
+});
+draw();`,
+  },
+  {
+    id: "theme-studio",
+    title: "Live CSS Variable Design Token Customizer",
+    short: "Design Token Studio",
+    tagline: "CSS variables that restyle a whole page as you change them.",
+    file: "theme-studio.html",
+    icon: Palette,
+    html: `<section class="studio" id="studio">
+  <aside class="panel">
+    <header>
+      <span class="eyebrow">Design tokens</span>
+      <h3>Theme studio</h3>
+      <p>MiniSites templates read a few CSS variables. Change one and the page updates at once.</p>
+    </header>
+
+    <div class="field">
+      <span class="label">Accent colour</span>
+      <div class="swatches" data-token="accent">
+        <button type="button" class="on" data-v="#6366f1" style="--s:#6366f1" aria-label="Indigo"></button>
+        <button type="button" data-v="#0ea5e9" style="--s:#0ea5e9" aria-label="Sky"></button>
+        <button type="button" data-v="#10b981" style="--s:#10b981" aria-label="Emerald"></button>
+        <button type="button" data-v="#f59e0b" style="--s:#f59e0b" aria-label="Amber"></button>
+        <button type="button" data-v="#f43f5e" style="--s:#f43f5e" aria-label="Rose"></button>
+        <button type="button" data-v="#a855f7" style="--s:#a855f7" aria-label="Purple"></button>
+      </div>
+    </div>
+
+    <label class="field">
+      <span class="label">Corner radius <output id="radiusOut">14px</output></span>
+      <input id="radius" type="range" min="0" max="28" value="14">
+    </label>
+
+    <div class="field">
+      <span class="label">Page</span>
+      <div class="seg" data-token="mode">
+        <button type="button" class="on" data-v="dark">Dark</button>
+        <button type="button" data-v="light">Light</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">Font</span>
+      <div class="seg" data-token="font">
+        <button type="button" class="on" data-v="sans">Sans</button>
+        <button type="button" data-v="serif">Serif</button>
+        <button type="button" data-v="mono">Mono</button>
+      </div>
+    </div>
+
+    <pre class="out" id="out"></pre>
+  </aside>
+
+  <div class="stage">
+    <div class="browser">
+      <div class="chrome"><i></i><i></i><i></i><span>minisites.codelove.in/priya-bakes</span></div>
+      <div class="site" id="site">
+        <nav>
+          <span class="logo"><i></i>Priya Bakes</span>
+          <span class="links"><span>Menu</span><span>Story</span><span>Visit</span></span>
+          <span class="btn small">Order</span>
+        </nav>
+        <div class="hero">
+          <span class="chip">Open today, 7 am to 9 pm</span>
+          <h4>Fresh bread, baked every morning</h4>
+          <p>Sourdough, buns and birthday cakes from a small home kitchen. Order before noon and pick up the same day.</p>
+          <div class="actions">
+            <span class="btn">Order on WhatsApp</span>
+            <span class="btn ghost">See the menu</span>
+          </div>
+        </div>
+        <div class="tiles">
+          <div><b>4.9</b><span>Google rating</span></div>
+          <div><b>30+</b><span>Bakes a day</span></div>
+          <div><b>6 yrs</b><span>In the area</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>`,
+    css: `.studio {
+  --accent: #6366f1;
+  --on-accent: #fff;
+  --radius: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 20px;
+  color: var(--text);
+}
+
+/* Controls */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .03);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+.eyebrow {
+  font: 600 11px/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transition: color .3s;
+}
+h3 {
+  margin: 10px 0 6px;
+  font-size: 20px;
+  letter-spacing: -.01em;
+  color: #fff;
+}
+header p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+.label output {
+  font: 12px ui-monospace, Menlo, monospace;
+  color: var(--muted);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.swatches button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--s);
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.swatches button:hover {
+  transform: scale(1.1);
+}
+.swatches button.on {
+  box-shadow: 0 0 0 3px #0e1322, 0 0 0 5px var(--s);
+}
+input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.seg {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .04);
+}
+.seg button {
+  height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: 600 12.5px ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.seg button.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.out {
+  margin: 0;
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #060912;
+  font: 12px/1.7 ui-monospace, Menlo, monospace;
+  color: #e2e8f0;
+}
+.out i { font-style: normal; color: #7dd3fc; }
+.out b { font-weight: 400; color: #fdba74; }
+
+/* Live page */
+.stage {
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background:
+    radial-gradient(60% 60% at 85% 0%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%),
+    radial-gradient(rgba(148, 163, 184, .14) 1px, transparent 1px) 0 0 / 18px 18px;
+}
+.browser {
+  width: 100%;
+  max-width: 640px;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  background: #1c2132;
+}
+.chrome i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #475569;
+}
+.chrome span {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .25);
+  font: 11px ui-monospace, Menlo, monospace;
+  color: #94a3b8;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.site {
+  --page: #0f1422;
+  --ink: #f8fafc;
+  --soft: #94a3b8;
+  --card: #171e30;
+  --line: rgba(148, 163, 184, .16);
+  padding: 18px 24px 26px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  transition: background-color .35s, color .35s;
+}
+.site.light {
+  --page: #fffaf5;
+  --ink: #1c1917;
+  --soft: #57534e;
+  --card: #ffffff;
+  --line: rgba(28, 25, 23, .1);
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.logo i {
+  width: 22px;
+  height: 22px;
+  border-radius: calc(var(--radius) / 2);
+  background: var(--accent);
+}
+.links {
+  display: flex;
+  gap: 18px;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--soft);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color .3s, color .3s;
+}
+.btn.small {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.hero {
+  padding: 32px 0 26px;
+}
+.chip {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+h4 {
+  max-width: 460px;
+  margin: 14px 0 10px;
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.hero p {
+  max-width: 440px;
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--soft);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.tiles div {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  transition: background-color .35s;
+}
+.tiles b {
+  display: block;
+  font-size: 22px;
+  color: var(--accent);
+}
+.tiles span {
+  font-size: 12px;
+  color: var(--soft);
+}
+
+@media (max-width: 760px) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  .stage { order: -1; padding: 14px; }
+}
+@media (max-width: 480px) {
+  .links { display: none; }
+  .btn.small { margin-left: auto; }
+  .site { padding: 14px 16px 18px; }
+  .hero { padding: 24px 0 20px; }
+  .btn { height: 38px; padding: 0 14px; font-size: 13px; }
+  .tiles { gap: 8px; }
+  .tiles div { padding: 10px; }
+  .tiles b { font-size: 18px; }
+  .tiles span { font-size: 11px; }
+  .panel { padding: 18px; }
+}`,
+    js: `const studio = document.getElementById("studio");
+const site = document.getElementById("site");
+const out = document.getElementById("out");
+const radius = document.getElementById("radius");
+const radiusOut = document.getElementById("radiusOut");
+
+const FONTS = {
+  sans: "ui-sans-serif, system-ui, sans-serif",
+  serif: "Georgia, 'Times New Roman', serif",
+  mono: "ui-monospace, Menlo, monospace",
+};
+const PAGES = { dark: "#0f1422", light: "#fffaf5" };
+const tokens = { accent: "#6366f1", radius: 14, mode: "dark", font: "sans" };
+
+// Dark text on a light accent, white text on a deep one
+function inkFor(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111827" : "#ffffff";
+}
+
+function apply() {
+  const vars = {
+    "--accent": tokens.accent,
+    "--on-accent": inkFor(tokens.accent),
+    "--radius": tokens.radius + "px",
+    "--font": FONTS[tokens.font],
+  };
+  for (const [name, value] of Object.entries(vars)) studio.style.setProperty(name, value);
+  site.classList.toggle("light", tokens.mode === "light");
+  radiusOut.textContent = vars["--radius"];
+
+  // Show the tokens as the CSS a template would read
+  const lines = Object.entries({ ...vars, "--page": PAGES[tokens.mode] })
+    .map(([name, value]) => \`  <i>\${name}</i>: <b>\${value}</b>;\`);
+  out.innerHTML = ":root {\\n" + lines.join("\\n") + "\\n}";
+}
+
+// The swatches and both switches share one click handler
+studio.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-token] button");
+  if (!b) return;
+  const group = b.parentElement;
+  group.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  tokens[group.dataset.token] = b.dataset.v;
+  apply();
+});
+
+radius.addEventListener("input", () => {
+  tokens.radius = radius.value;
+  apply();
+});
+
+apply();`,
   },
 ];
+
+/** Editor tabs: short labels on a phone, file names from sm up. */
+const VIEWS = [
+  { id: "preview", label: "Preview", file: "Preview", dot: "" },
+  { id: "html", label: "HTML", file: "index.html", dot: "bg-orange-400" },
+  { id: "css", label: "CSS", file: "style.css", dot: "bg-sky-400" },
+  { id: "js", label: "JS", file: "script.js", dot: "bg-yellow-300" },
+] as const;
 
 const PHONE_SHOTS = new Set(CODELOVE_24_ECOSYSTEM.map((s) => s.shot).filter((s) => s !== "codelove" && s !== "gowtham"));
 const CATEGORIES = ["All", "Creator & Web", "Video & Audio", "3D & Design", "Games"] as const;
@@ -440,6 +1283,7 @@ export function GowthamShowcase() {
   const [copied, setCopied] = useState(false);
 
   const mod = DEMO_MODULES[activeMod];
+  const viewLabel = VIEWS.find((v) => v.id === viewMode)!.label;
   const visibleSites = category === "All" ? CODELOVE_24_ECOSYSTEM : CODELOVE_24_ECOSYSTEM.filter((s) => s.category === category);
   const countOf = (c: (typeof CATEGORIES)[number]) => (c === "All" ? CODELOVE_24_ECOSYSTEM.length : CODELOVE_24_ECOSYSTEM.filter((s) => s.category === c).length);
 
@@ -526,77 +1370,133 @@ export function GowthamShowcase() {
       </section>
 
       {/* Live HTML / CSS / JS */}
-      <section className="py-16 sm:py-24">
-        <Container className="space-y-4 lg:max-w-7xl">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Live HTML, CSS and JavaScript</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                These run inside the MiniSites code sandbox, the same one your own code uses. Switch modules or read the source.
+      <section id="live-code" className="relative isolate overflow-hidden py-16 sm:py-24">
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(50%_60%_at_50%_0%,color-mix(in_srgb,var(--primary)_10%,transparent),transparent_75%)]"
+        />
+        <Container className="lg:max-w-7xl">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-end lg:gap-10">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/[0.07] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                <Code2 className="h-3.5 w-3.5" /> Code sandbox
+              </span>
+              <h2 className="font-display mt-4 text-balance text-3xl font-bold tracking-tight sm:text-[2.6rem] sm:leading-[1.1]">Live HTML, CSS and JavaScript</h2>
+              <p className="mt-3 text-muted-foreground sm:text-lg">
+                Two small demos running in the MiniSites code sandbox, the same one your own code runs in. Try them, then read or copy the source.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {DEMO_MODULES.map((m, idx) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveMod(idx);
-                    setViewMode("preview");
-                  }}
-                  className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                    activeMod === idx ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {m.title}
-                </button>
-              ))}
+
+            <div role="group" aria-label="Choose a demo" className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              {DEMO_MODULES.map((m, idx) => {
+                const on = activeMod === idx;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={on}
+                    title={m.title}
+                    onClick={() => {
+                      setActiveMod(idx);
+                      setViewMode("preview");
+                    }}
+                    className={`group flex cursor-pointer items-center gap-3 rounded-2xl border p-3 sm:items-start text-left transition-all duration-200 sm:p-4 ${
+                      on
+                        ? "border-primary bg-primary/[0.06] shadow-lg shadow-primary/10 ring-1 ring-primary"
+                        : "border-border bg-card hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-10 sm:w-10 ${
+                        on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:text-foreground"
+                      }`}
+                    >
+                      <m.icon className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0 pt-0.5">
+                      <span className={`block text-sm font-semibold leading-tight ${on ? "text-foreground" : "text-foreground/85"}`}>{m.short}</span>
+                      <span className="mt-1 hidden text-xs leading-snug text-muted-foreground sm:block">{m.tagline}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-3">
-              <div className="flex items-center gap-1.5">
-                {(
-                  [
-                    { id: "preview", label: "Live Preview", icon: Eye },
-                    { id: "html", label: "HTML", icon: Code2 },
-                    { id: "css", label: "CSS", icon: Code2 },
-                    { id: "js", label: "JavaScript", icon: Code2 },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setViewMode(tab.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      viewMode === tab.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <tab.icon className="h-3.5 w-3.5" />
-                    {tab.label}
-                  </button>
-                ))}
+          {/* Editor window */}
+          <div className="mt-8 overflow-hidden rounded-2xl border border-zinc-900/10 bg-[#0b0f19] shadow-2xl shadow-zinc-900/20 dark:border-white/10 dark:shadow-black/50 sm:mt-10 sm:rounded-3xl">
+            {/* Title bar */}
+            <div className="grid h-11 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-white/[0.06] bg-[#111726] px-4">
+              <div className="flex gap-1.5" aria-hidden>
+                <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+                <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+              </div>
+              <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-zinc-400">
+                <Braces className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <span className="truncate">{mod.file}</span>
+              </div>
+              <span className="hidden items-center gap-1.5 justify-self-end rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300 sm:inline-flex">
+                <ShieldCheck className="h-3.5 w-3.5" /> Sandboxed
+              </span>
+            </div>
+
+            {/* File tabs and copy */}
+            <div className="flex items-stretch border-b border-white/[0.06] bg-[#0e1321]">
+              <div role="group" aria-label="View" className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto">
+                {VIEWS.map((v) => {
+                  const on = viewMode === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setViewMode(v.id)}
+                      className={`relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap border-r border-white/[0.06] px-3.5 font-mono text-xs transition-colors sm:px-5 ${
+                        on ? "bg-[#0b0f19] text-white" : "text-zinc-500 hover:bg-white/[0.03] hover:text-zinc-300"
+                      }`}
+                    >
+                      {on && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-primary" />}
+                      {v.id === "preview" ? <Eye className="h-3.5 w-3.5" /> : <span aria-hidden className={`h-2 w-2 rounded-full ${v.dot}`} />}
+                      <span className="sm:hidden">{v.label}</span>
+                      <span className="hidden sm:inline">{v.file}</span>
+                    </button>
+                  );
+                })}
               </div>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50"
+                aria-label={viewMode === "preview" ? "Copy full snippet" : `Copy ${viewLabel}`}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-l border-white/[0.06] px-3.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.05] hover:text-white sm:px-4"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? "Copied!" : `Copy ${viewMode === "preview" ? "Full Snippet" : viewMode.toUpperCase()}`}
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                <span className="hidden sm:inline">{copied ? "Copied" : viewMode === "preview" ? "Copy full snippet" : `Copy ${viewLabel}`}</span>
               </button>
             </div>
 
-            {viewMode === "preview" ? (
-              <div className="bg-[#090d16] p-4 sm:p-6">
-                <CodeFrame title={mod.title} html={mod.html} css={mod.css} js={mod.js} theme={SANDBOX_THEME} />
-              </div>
-            ) : (
-              <pre className="max-h-[420px] overflow-auto bg-zinc-950 p-5 font-mono text-xs leading-relaxed text-zinc-200">
-                <code>{viewMode === "html" ? mod.html : viewMode === "css" ? mod.css : mod.js}</code>
-              </pre>
-            )}
+            {/* The preview stays loaded while the code is read, so the demo keeps its state. */}
+            <div
+              className={
+                viewMode === "preview"
+                  ? "bg-[radial-gradient(70%_60%_at_50%_0%,rgba(99,102,241,0.13),transparent_70%)] p-3 sm:p-6 lg:p-8"
+                  : "hidden"
+              }
+            >
+              <CodeFrame title={mod.title} html={mod.html} css={mod.css} js={mod.js} theme={SANDBOX_THEME} />
+            </div>
+            {viewMode !== "preview" && <CodeView code={mod[viewMode]} lang={viewMode} />}
+
+            {/* Status bar */}
+            <div className="flex h-8 items-center justify-between gap-3 border-t border-white/[0.06] bg-[#111726] px-4 font-mono text-[11px] text-zinc-500">
+              <span className="inline-flex shrink-0 items-center gap-1.5">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {viewMode === "preview" ? "Running live" : `${countLines(mod[viewMode])} lines`}
+              </span>
+              <span className="truncate">
+                HTML {countLines(mod.html)} · CSS {countLines(mod.css)} · JS {countLines(mod.js)}
+              </span>
+            </div>
           </div>
         </Container>
       </section>
