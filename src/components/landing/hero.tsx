@@ -83,7 +83,7 @@ export function Hero() {
       <Container className="text-center lg:max-w-5xl">
         <p className="fade-up inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1 pl-1 pr-3.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur">
           <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">Free</span>
-          Free website maker · {TEMPLATE_COUNT} templates<span className="hidden sm:inline">&nbsp;with real photos</span>
+          Free website maker · {TEMPLATE_COUNT} templates<span className="hidden sm:inline"> with real photos</span>
         </p>
 
         <h1
