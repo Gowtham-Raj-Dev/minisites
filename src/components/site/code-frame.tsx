@@ -28,7 +28,7 @@ try{new ResizeObserver(send).observe(document.body);}catch(e){}
 document.addEventListener("transitionend",function(e){if(e.target===document.body||e.target===document.documentElement)send();});
 document.addEventListener("click",function(){setTimeout(send,60);});
 var y=0,t=0;addEventListener("scroll",function(){if(t)return;t=setTimeout(function(){t=0;y=Math.round(scrollY);parent.postMessage({__minisitesCode:true,y:y},"*");},120);},{passive:true});
-addEventListener("message",function(e){if(e.source===parent&&e.data&&typeof e.data.__minisitesScroll==="number")scrollTo({top:e.data.__minisitesScroll,behavior:"instant"});});
+addEventListener("message",function(e){if(e.source!==parent||!e.data)return;if(e.data.__minisitesPing)send();if(typeof e.data.__minisitesScroll==="number")scrollTo({top:e.data.__minisitesScroll,behavior:"instant"});});
 addEventListener("load",send);setTimeout(send,50);setTimeout(send,350);setTimeout(send,1000);setTimeout(send,2200);send();
 document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
@@ -281,7 +281,12 @@ export function CodeFrame({
       }
     };
     window.addEventListener("message", onMessage);
+    // A frame can load and report its height before this page hydrates; ask again now that we listen.
+    const ping = () => nodes.current.forEach((el) => el.contentWindow?.postMessage({ __minisitesPing: 1 }, "*"));
+    ping();
+    const late = window.setTimeout(ping, 1500);
     return () => {
+      window.clearTimeout(late);
       window.removeEventListener("message", onMessage);
       pending.forEach((t) => window.clearTimeout(t));
       pending.clear();
@@ -302,6 +307,7 @@ export function CodeFrame({
           sandbox={quiet ? "allow-scripts" : "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals"}
           loading={f.key === 0 ? "lazy" : "eager"}
           onLoad={(e) => {
+            e.currentTarget.contentWindow?.postMessage({ __minisitesPing: 1 }, "*");
             if (!f.ready) swap(f.key, SETTLE_MS);
             // The page scrolls inside the frame, so arrow keys and Space must land there.
             if (fill === "page" && document.activeElement === document.body) e.currentTarget.focus({ preventScroll: true });
