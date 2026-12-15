@@ -542,7 +542,7 @@ function card(s, i) {
       <span class="go" aria-hidden="true">&#8599;</span>
     </span>
     <span class="body">
-      <span class="mark" data-initials="\${initials(s.name)}"><img src="\${s.url}/favicon.ico" alt="" loading="lazy"></span>
+      <span class="mark" data-initials="\${initials(s.name)}"><img src="\${s.url}/favicon.ico" alt=""></span>
       <span class="text">
         <strong>\${s.name}</strong>
         <small>\${s.url.replace("https://", "")}</small>
