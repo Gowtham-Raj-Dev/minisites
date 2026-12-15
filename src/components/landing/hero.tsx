@@ -103,22 +103,21 @@ export function Hero() {
         <div className="text-center lg:text-left">
           <p className="fade-up inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1 pl-1 pr-3.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur">
             <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">Free</span>
-            {TEMPLATE_COUNT} templates made with real photos
+            Free website maker · {TEMPLATE_COUNT} templates
           </p>
 
           <h1
-            className="fade-up font-display mt-6 text-balance text-[2.6rem] font-bold leading-[1.03] tracking-tight sm:text-6xl lg:text-[4.1rem] xl:text-[4.5rem]"
+            className="fade-up font-display mt-6 text-balance text-[2.4rem] font-bold leading-[1.05] tracking-tight sm:text-[3.4rem] lg:text-[3.5rem] xl:text-[3.9rem]"
             style={delay(0.05)}
           >
-            Your own website, <span className="headline-gradient">ready today.</span>
+            Free Website Builder for <span className="headline-gradient">Small Businesses</span>
           </h1>
 
           <p
             className="fade-up mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0"
             style={delay(0.12)}
           >
-            Pick a template, add your photos, products and prices, and take orders on WhatsApp. It looks right on phones and computers, and
-            it lives at <span className="font-semibold text-foreground">minisites.codelove.in/yourname</span>.
+            Make a free website for your shop, café, salon, clinic or portfolio in minutes. Pick a template with real photos, add your products and prices, and take orders on WhatsApp. No coding, made for phones and computers, live at <span className="font-semibold text-foreground">minisites.codelove.in/yourname</span>.
           </p>
 
           <div className="fade-up mt-8" style={delay(0.18)}>

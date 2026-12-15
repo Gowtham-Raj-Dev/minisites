@@ -7,7 +7,7 @@ export const BRAND = {
   founder: "Gowtham",
   founderUrl: "https://gowtham.codelove.in",
   url: "https://minisites.codelove.in",
-  seoTitle: "Free Small Website Builder & Micro-Site Studio | MiniSites by CodeLove",
+  seoTitle: "Free Website Builder for Small Business in India | MiniSites by CodeLove",
   description:
     "Create your own custom small website at minisites.codelove.in/yourname for free. Build product catalogs, story & about sections, photo galleries, reviews, FAQs & socials using 61 ready-made website templates.",
 };
