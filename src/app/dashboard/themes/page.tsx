@@ -180,11 +180,8 @@ export default function ThemesPage() {
     );
   }, [category, tone, query]);
 
-  const samples = useMemo(() => {
-    const map = new Map<TemplateCategory, AppData>();
-    for (const c of TEMPLATE_CATEGORIES) map.set(c.id, sampleData(c.id, ""));
-    return map;
-  }, []);
+  // Every template is shown with its own sample business and photos.
+  const samples = useMemo(() => new Map<string, AppData>(THEMES.map((t) => [t.id, sampleData(t.category, t.id)])), []);
 
   const picker = useImagePicker();
   const heroUrl = data?.profile.customBg?.match(/url\(\s*['"]?(.*?)['"]?\s*\)/)?.[1] ?? "";
@@ -237,7 +234,7 @@ export default function ThemesPage() {
     patchProfile({ accentColor: "", fontFamily: "", customBg: "" }, "Colours, font and image reset to the template");
 
   const thumbData = (t: SiteTemplate): AppData =>
-    contentMode === "mine" ? data : (samples.get(t.category) as AppData);
+    contentMode === "mine" ? data : (samples.get(t.id) as AppData);
 
   const TABS = [
     { id: "designs" as const, label: `Designer (${DESIGNS.length})`, icon: Sparkles },

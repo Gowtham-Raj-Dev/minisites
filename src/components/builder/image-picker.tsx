@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 import {
   COMPRESS_URL,
@@ -20,9 +21,15 @@ import {
   type SiteImage,
 } from "@/lib/site-images";
 
-export const SAMPLE_IMAGES = ["bg-1.webp", "bg-2.jpg", "bg-4.jpg", "bg-5.jpg", "bg-6.jpg", "bg-7.jpg", "bg-8.jpg", "bg-9.webp", "bg-10.jpg"].map(
-  (f) => `/bg-images/${f}`,
-);
+/** Free real photos from the shared library (public/designs/img), one row per kind of business. */
+export const SAMPLE_IMAGES = [
+  "cafe-room", "dosa", "idli", "biryani", "latte-art", "cake-berry", "bread-loaf", "plate-citrus", "chef-plating",
+  "saree-red", "saree-plum", "gold-necklace", "clothes-rail", "pottery-wheel", "sneaker-white", "watch-marble", "veg-market", "candle-jars",
+  "salon-chairs", "blowdry", "makeup", "nails-paint", "yoga-vineyard", "deadlift", "gym-floor", "clinic-room", "lodge",
+  "meeting-white", "desk-plant", "handshake", "cowork-loft", "code-monitor", "books-open", "class-study", "kids-painting", "microscope",
+  "mandap", "wedding-bouquet", "marigold-bloom", "party-crowd", "concert-lights", "camera-hands", "couple-lake", "painter-studio", "studio-mics",
+  "house-white", "house-dusk", "living", "kitchen-white", "electrician-wiring", "mechanic-engine", "dog-grooming", "backwater", "temple",
+].map((n) => photo(n));
 
 type Problem = { message: string; compress: boolean } | null;
 
@@ -243,7 +250,7 @@ export function ImagePickerModal({
 
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sample pictures (free, not counted)</p>
-          <div className="grid grid-cols-5 gap-2 sm:grid-cols-9">
+          <div className="grid max-h-64 grid-cols-5 gap-2 overflow-y-auto pr-1 sm:grid-cols-9">
             {SAMPLE_IMAGES.map((src) => (
               <button
                 key={src}

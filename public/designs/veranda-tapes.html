@@ -5,130 +5,309 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Veranda Tapes</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="The Veranda Tapes: a four-piece band from Puducherry. New tape, live shows and bookings.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kalam:wght@400;700&family=Work+Sans:wght@400;600&display=swap">
 <style>
-/* Colours: change these to re-theme the page */
-:root { --teal: #0c8f8f; --deep: #075b5e; --pink: #ff9fb2; --tomato: #ea3b2e; --lemon: #ffe14d; --ink: #101a1b; --white: #ffffff; }
+/* Colours: change these to re-theme the page.
+   --teal = main background, --deep = player band, --pink = titles and stickers, --tomato = buttons and booking band,
+   --lemon = shows band, --ink = dark text, --white = light text */
+:root { --teal: #0c8f8f; --deep: #075b5e; --pink: #ff9fb2; --tomato: #ea3b2e; --lemon: #ffe14d; --ink: #101a1b; --white: #ffffff; --r: 14px; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 body { margin: 0; background: var(--teal); color: var(--white); font: 400 18px/1.55 "Work Sans", system-ui, sans-serif; overflow-x: clip; }
-svg { display: block; max-width: 100%; }
-h1, h2, p { margin: 0; }
-h1, h2 { font-family: "Dela Gothic One", Impact, sans-serif; font-weight: 400; line-height: 1.06; text-wrap: balance; }
-h2 { font-size: clamp(34px, 5.6vw, 70px); }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: "Dela Gothic One", Impact, sans-serif; font-weight: 400; line-height: 1.06; text-wrap: balance; }
+h2 { font-size: clamp(36px, 5.6vw, 72px); }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 4px solid var(--lemon); outline-offset: 3px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+.sec { padding-block: clamp(64px, 9vw, 116px); }
+.hand { font-family: Kalam, cursive; font-weight: 700; }
+.tag { display: inline-block; padding: 4px 14px 2px; border-radius: 99px; background: var(--pink); color: var(--ink); font-weight: 600; font-size: 15px; }
+.lead { max-width: 34em; margin-top: 16px; font-size: 19px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 6px 26px; border: 0; border-radius: 12px; background: var(--tomato); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 6px 0 #a3241a; transition: transform .08s, box-shadow .08s, background .2s; }
+.btn:hover { background: #ff4b3d; }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #a3241a; }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px #fff; }
+.btn.ghost:hover { background: #fff; color: var(--ink); }
 
-.hero { background: var(--pink); color: var(--ink); position: relative; overflow: clip; }
-.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 34%; background: var(--teal); }
-.hero .wrap { position: relative; z-index: 1; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; font-weight: 600; }
-.top nav { display: flex; gap: 24px; }
-.top nav a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.top nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-.hero h1 { padding-top: 10px; font-size: clamp(50px, 8vw, 101px); line-height: .95; white-space: nowrap; letter-spacing: -.03em; text-align: center; }
-.deck { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(22px, 4vw, 54px); align-items: end; margin-top: 22px; padding-bottom: clamp(34px, 5vw, 64px); }
-.tape { filter: drop-shadow(0 18px 0 rgb(16 26 27 / .22)); }
-.reel { transform-box: fill-box; transform-origin: center; animation: spin 3.4s linear infinite; animation-play-state: paused; }
-.playing .reel { animation-play-state: running; }
-@keyframes spin { to { transform: rotate(-360deg); } }
-.panel { color: #fff; }
-.panel p { margin-bottom: 18px; }
-.play { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 78px; padding: 10px 22px; border: 0; border-radius: 12px; background: var(--tomato); color: #fff; font: 400 23px/1.1 "Dela Gothic One", sans-serif; text-align: left; box-shadow: 0 8px 0 #a3241a; transition: transform .08s, box-shadow .08s; }
-.play:active, .playing .play { transform: translateY(6px); box-shadow: 0 2px 0 #a3241a; }
-.play svg { flex: none; width: 34px; }
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 20; background: var(--ink); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; }
+.logo { font: 400 20px "Dela Gothic One", sans-serif; text-decoration: none; color: var(--pink); }
+.top nav { display: flex; align-items: center; gap: 24px; font-weight: 600; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:not(.btn):hover { color: var(--pink); }
+.top .btn { min-height: 44px; padding-inline: 18px; box-shadow: none; }
 
-/* Track list, hand written on the sleeve */
-.songs { background: var(--deep); padding-block: clamp(54px, 8vw, 100px); }
-.sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 34px; }
-.side { padding: 22px clamp(18px, 3vw, 34px) 26px; border-radius: 8px; color: var(--ink); background: #fff repeating-linear-gradient(#0000 0 51px, #b5dede 51px 53px) 0 70px; font-family: Kalam, cursive; }
-.side b { display: block; height: 48px; font-size: 28px; line-height: 48px; color: var(--tomato); }
-.side button { display: flex; justify-content: space-between; gap: 12px; width: 100%; height: 53px; padding: 0; border: 0; background: none; font-size: 23px; line-height: 60px; text-align: left; white-space: nowrap; }
-.side button span:first-child { overflow: hidden; text-overflow: ellipsis; }
-.side button:hover, .side [aria-pressed=true] { color: var(--tomato); }
-.side [aria-pressed=true] { font-weight: 700; }
+/* Hero */
+.hero { position: relative; min-height: min(90vh, 820px); display: grid; align-items: end; overflow: clip; background: var(--ink); }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(16 26 27 / .92), rgb(16 26 27 / .4) 60%, rgb(16 26 27 / .3)), linear-gradient(90deg, rgb(16 26 27 / .55), transparent 70%); }
+.hero .wrap { position: relative; z-index: 1; width: 100%; padding-block: 120px clamp(44px, 6vw, 76px); }
+.hero h1 { font-size: clamp(54px, 10vw, 138px); line-height: .92; letter-spacing: -.02em; color: var(--pink); }
+.hero p { max-width: 32em; margin-top: 20px; font-size: clamp(18px, 1.8vw, 22px); }
+.hero .acts { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
+.sticker { position: absolute; z-index: 2; right: clamp(18px, 6vw, 80px); top: clamp(90px, 14vw, 150px); width: 170px; aspect-ratio: 1; display: grid; place-items: center; padding: 20px; border-radius: 50%; background: var(--lemon); color: var(--ink); text-align: center; font-size: 22px; line-height: 1.1; transform: rotate(10deg); box-shadow: 0 10px 0 rgb(0 0 0 / .25); }
 
-.gigs { background: var(--lemon); color: var(--ink); padding-block: clamp(54px, 8vw, 100px); }
-.gig { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 6px 28px; align-items: center; padding: 18px 0; border-top: 4px solid var(--ink); }
-.gig:first-of-type { margin-top: 30px; }
-.gig strong { font: 400 clamp(24px, 3vw, 36px)/1.1 "Dela Gothic One", sans-serif; }
-.gig div { font-size: 20px; } .gig div b { font-weight: 600; }
-.gig a, .gig em { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 132px; padding: 4px 20px; border-radius: 8px; font-weight: 600; font-style: normal; text-decoration: none; }
+/* Player */
+.player { background: var(--deep); }
+.deck { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 64px); align-items: start; margin-top: 40px; }
+.art { position: relative; border-radius: var(--r); overflow: hidden; box-shadow: 0 18px 0 rgb(16 26 27 / .25); }
+.art img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 8s linear; }
+.playing .art img { transform: scale(1.12); }
+.art .side { position: absolute; top: 16px; left: 16px; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--tomato); font: 400 28px "Dela Gothic One", sans-serif; }
+.art figcaption { position: absolute; inset: auto 0 0; padding: 60px 22px 20px; background: linear-gradient(transparent, rgb(16 26 27 / .9)); }
+.art figcaption b { display: block; font: 400 clamp(22px, 2.4vw, 30px)/1.1 "Dela Gothic One", sans-serif; }
+.art figcaption span { color: #cfe; font-size: 16px; }
+.controls { display: flex; align-items: center; gap: 12px; }
+.controls button { min-height: 52px; padding: 6px 18px; border: 2px solid #fff; border-radius: 12px; background: none; font-weight: 600; }
+.controls button:hover { background: #fff; color: var(--ink); }
+.controls #play { flex: 1; border: 0; background: var(--tomato); box-shadow: 0 6px 0 #a3241a; font: 400 22px "Dela Gothic One", sans-serif; }
+.controls #play:hover { background: #ff4b3d; color: #fff; }
+.bar { height: 8px; margin: 22px 0 6px; border-radius: 9px; background: rgb(255 255 255 / .2); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--lemon); border-radius: 9px; }
+.time { display: flex; justify-content: space-between; font-size: 14px; color: #bfe0e0; }
+.sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 28px; }
+.sides h3 { font-size: 20px; color: var(--pink); margin-bottom: 8px; }
+.track { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 6px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.track img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+.track span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.track small { color: #bfe0e0; font-size: 15px; }
+.track:hover { background: rgb(255 255 255 / .08); }
+.track[aria-pressed=true] { background: #fff; color: var(--ink); }
+.track[aria-pressed=true] small { color: var(--tomato); }
+.note { margin-top: 18px; font-size: 15px; color: #bfe0e0; }
+
+/* Band */
+.band-intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.band-intro img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); box-shadow: 14px 14px 0 var(--pink); }
+.band-intro h2, .book h2 { font-size: clamp(34px, 4.2vw, 56px); }
+.band-intro .hand { display: block; margin-top: 18px; font-size: 24px; color: var(--lemon); }
+.members { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 56px; }
+.member { background: var(--ink); border-radius: var(--r); overflow: hidden; }
+.member img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .3s; }
+.member:hover img { transform: scale(1.05); }
+.member div { padding: 18px 20px 22px; }
+.member h3 { font-size: 24px; color: var(--pink); }
+.member b { display: block; margin-top: 2px; font-size: 15px; color: var(--lemon); }
+.member p { margin-top: 8px; font-size: 16px; color: #d5e6e6; }
+
+/* Shows */
+.gigs { background: var(--lemon); color: var(--ink); }
+.gig { display: grid; grid-template-columns: 120px 150px minmax(0, 1fr) auto; gap: 8px 26px; align-items: center; padding: 18px 0; border-top: 4px solid var(--ink); }
+.gig:first-of-type { margin-top: 34px; }
+.gig:last-of-type { border-bottom: 4px solid var(--ink); }
+.gig img { width: 120px; height: 84px; object-fit: cover; border-radius: 10px; }
+.gig strong { font: 400 clamp(24px, 2.8vw, 34px)/1.05 "Dela Gothic One", sans-serif; }
+.gig strong small { display: block; font: 600 15px "Work Sans", sans-serif; }
+.gig div { font-size: 18px; } .gig div b { display: block; font-size: 20px; font-weight: 600; }
+.gig a, .gig em { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; min-width: 150px; padding: 4px 20px; border-radius: 10px; font-weight: 600; font-style: normal; text-decoration: none; text-align: center; }
 .gig a { background: var(--ink); color: #fff; } .gig a:hover { background: var(--tomato); }
 .gig em { box-shadow: inset 0 0 0 2px var(--ink); }
 
-.band { background: var(--tomato); padding-block: clamp(54px, 8vw, 104px) 96px; }
-.band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 70px; }
-.band p { font-size: 20px; }
-.band .go { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 26px; font-weight: 600; }
-.band .go a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+/* Gallery */
+.wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 220px; gap: 14px; margin-top: 40px; }
+.wall figure { position: relative; overflow: hidden; border-radius: var(--r); }
+.wall figure:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+.wall figure:nth-child(n+6) { grid-column: span 2; }
+.wall img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.wall figure:hover img { transform: scale(1.05); }
+.wall figcaption { position: absolute; left: 12px; bottom: 12px; padding: 2px 12px; border-radius: 99px; background: var(--ink); font-size: 14px; font-weight: 600; }
 
-@media (max-width: 820px) {
-  .deck, .sides, .band .wrap { grid-template-columns: minmax(0, 1fr); }
-  .deck { margin-top: 16px; }
-  .hero h1 { font-size: clamp(54px, 17.4vw, 120px); line-height: .9; white-space: normal; }
-  .hero::after { height: 46%; }
-  .gig { grid-template-columns: minmax(0, 1fr) auto; } .gig div { grid-column: 1; } .gig a, .gig em { grid-area: 1 / 2 / 3 / 3; min-width: 100px; }
-  .top nav a:not(:last-child) { display: none; }
+/* Kind words */
+.press { background: var(--pink); color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 40px; }
+.stats div { padding: 22px; border-radius: var(--r); background: #fff; }
+.stats b { display: block; font: 400 clamp(30px, 3.6vw, 46px)/1 "Dela Gothic One", sans-serif; color: var(--tomato); }
+.stats span { font-size: 16px; }
+.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.quotes blockquote { padding: 26px; border-radius: var(--r); background: var(--ink); color: #fff; }
+.quotes p { font-family: Kalam, cursive; font-size: 21px; line-height: 1.35; }
+.quotes cite { display: block; margin-top: 14px; font-style: normal; font-weight: 600; color: var(--pink); font-size: 16px; }
+
+/* Book us */
+.book { background: var(--tomato); }
+.book .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px clamp(28px, 5vw, 64px); align-items: center; }
+.book figure { position: relative; }
+.book figure img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 75% 50%; border-radius: var(--r); }
+.book figure .hand { position: absolute; left: -8px; bottom: 26px; padding: 6px 16px; background: var(--lemon); color: var(--ink); font-size: 22px; transform: rotate(-4deg); border-radius: 6px; }
+.sets { margin-top: 26px; }
+.sets li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; padding: 16px 0; border-top: 2px solid rgb(255 255 255 / .5); }
+.sets li b { font-size: 20px; }
+.sets li strong { font: 400 22px "Dela Gothic One", sans-serif; }
+.sets li span { grid-column: 1 / -1; color: #ffe0dc; font-size: 16px; }
+.reach { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.book .btn { background: var(--ink); box-shadow: 0 6px 0 #000; }
+.book .btn:hover { background: #24393b; }
+.book .btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px #fff; }
+.book .btn.ghost:hover { background: #fff; color: var(--ink); }
+.book .small { margin-top: 18px; font-size: 16px; color: #ffe0dc; }
+
+footer { background: var(--ink); color: #bcd; font-size: 15px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 30px; padding-block: 28px 90px; }
+footer b { color: var(--pink); font-weight: 600; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 960px) {
+  .members, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quotes { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .reel { animation: none; } }
+@media (max-width: 820px) {
+  .top nav a:not(.btn) { display: none; }
+  .hero { min-height: 760px; }
+  .sticker { width: 112px; font-size: 16px; top: 84px; right: 16px; padding: 14px; }
+  .deck, .band-intro, .book .wrap { grid-template-columns: minmax(0, 1fr); }
+  .sides { grid-template-columns: minmax(0, 1fr); }
+  .gig { grid-template-columns: 84px minmax(0, 1fr); }
+  .gig img { width: 84px; height: 84px; grid-row: span 2; }
+  .gig div { grid-column: 2; }
+  .gig a, .gig em { grid-column: 1 / -1; width: 100%; }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 160px; }
+  .wall figure:nth-child(n+6) { grid-column: span 1; }
+  .book figure img { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 480px) {
+  .members { gap: 12px; }
+  .member div { padding: 12px 14px 16px; }
+  .member h3 { font-size: 20px; }
+  .member p { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+  .playing .art img { transform: none; }
+}
 </style>
 </head>
 <body>
 
-<div id="page">
-<section class="hero"><div class="wrap">
-  <div class="top"><span>Four people, one veranda, Puducherry</span><nav aria-label="Main"><a href="#songs">Songs</a><a href="#gigs">Shows</a><a href="#band">Book us</a></nav></div>
-  <h1>The Veranda Tapes</h1>
-  <div class="deck">
-    <svg class="tape" viewBox="0 0 760 480" role="img" aria-label="Cassette tape">
-      <rect x="6" y="6" width="748" height="468" rx="30" fill="#101a1b"/><rect x="20" y="20" width="720" height="440" rx="20" fill="#223234"/>
-      <g fill="#0a1112"><circle cx="44" cy="44" r="9"/><circle cx="716" cy="44" r="9"/><circle cx="44" cy="436" r="9"/><circle cx="716" cy="436" r="9"/></g>
-      <path d="M70 48h620q14 0 14 14v282q0 14-14 14H70q-14 0-14-14V62q0-14 14-14z" fill="#fff"/>
-      <path d="M56 168h648v46H56z" fill="#ea3b2e"/><path d="M56 214h648v46H56z" fill="#ffe14d"/><path d="M56 260h648v46H56z" fill="#0c8f8f"/>
-      <path d="M84 100h560M84 140h560" stroke="#b5dede" stroke-width="3"/>
-      <text x="90" y="92" font-family="Kalam, cursive" font-size="33" fill="#101a1b" id="tapeName">Rain on the tin roof</text><text x="90" y="133" font-family="Kalam, cursive" font-size="25" fill="#48666a" id="tapeSide">Side A, recorded in one take</text>
-      <text x="650" y="104" font-family="'Dela Gothic One', sans-serif" font-size="50" fill="#ea3b2e" text-anchor="middle" id="tapeLetter">A</text>
-      <rect x="150" y="176" width="460" height="122" rx="61" fill="#101a1b"/><rect x="290" y="192" width="180" height="90" rx="8" fill="#2d4143"/>
-      <path d="M290 212a78 78 0 0 1 0 50zM470 222a40 40 0 0 0 0 32z" fill="#6b3d22"/>
-      <g class="reel"><circle cx="222" cy="237" r="44" fill="#fff"/><g fill="#101a1b"><circle cx="222" cy="237" r="25"/></g><g stroke="#fff" stroke-width="9"><path d="M222 208v14M222 252v14M197 222l12 8M235 244l12 8M197 252l12-8M235 230l12-8"/></g></g>
-      <g class="reel"><circle cx="538" cy="237" r="44" fill="#fff"/><g fill="#101a1b"><circle cx="538" cy="237" r="25"/></g><g stroke="#fff" stroke-width="9"><path d="M538 208v14M538 252v14M513 222l12 8M551 244l12 8M513 252l12-8M551 230l12-8"/></g></g>
-      <path d="M150 460l26-86h408l26 86z" fill="#101a1b"/><g fill="#48666a"><circle cx="226" cy="428" r="13"/><circle cx="534" cy="428" r="13"/><rect x="290" y="416" width="26" height="22" rx="4"/><rect x="444" y="416" width="26" height="22" rx="4"/></g>
-    </svg>
-    <div class="panel"><p>Six new songs recorded on one microphone, with the rain left in. Press play for a small sketch of each tune.</p>
-      <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="icon" d="M5 3l16 9-16 9z"/></svg><span id="label">Play side A</span></button></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top">The Veranda Tapes</a>
+  <nav aria-label="Main"><a href="#listen">Listen</a><a href="#band">Band</a><a href="#shows">Shows</a><a href="#photos">Photos</a><a class="btn" href="#book">Book us</a></nav>
+</div></header>
+
+<section class="hero" id="top">
+  <img src="/designs/img/street-gig.webp" alt="The band playing to a packed street crowd at dusk">
+  <div class="sticker hand">New tape out now!</div>
+  <div class="wrap">
+    <span class="tag">Four people, one veranda, Puducherry</span>
+    <h1 style="margin-top:18px">The Veranda Tapes</h1>
+    <p>Tamil and English songs about rain, autos and long walks home. Recorded on one microphone, with the rain left in.</p>
+    <div class="acts"><a class="btn" href="#listen">Play the new tape</a><a class="btn ghost" href="#shows">See show dates</a></div>
   </div>
-</div></section>
+</section>
 
-<section class="songs" id="songs"><div class="wrap"><h2>On the tape</h2><div class="sides"><div class="side" id="A"><b>Side A</b></div><div class="side" id="B"><b>Side B</b></div></div></div></section>
+<main id="page">
+  <section class="player sec" id="listen"><div class="wrap">
+    <span class="tag">Side A + Side B</span>
+    <h2 style="margin-top:14px">On the tape</h2>
+    <p class="lead">Six new songs. Press play for a small sketch of each tune, played right here in your browser.</p>
+    <div class="deck">
+      <figure class="art"><img id="art" src="/designs/img/vinyl-colour.webp" alt="Album art for the current song"><span class="side" id="sideLetter">A</span><figcaption><b id="nowName">Rain on the tin roof</b><span id="nowInfo">Side A · 3:42</span></figcaption></figure>
+      <div>
+        <div class="controls"><button type="button" id="back" aria-label="Previous song">Back</button><button type="button" id="play">Play</button><button type="button" id="skip" aria-label="Next song">Next</button></div>
+        <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+        <div class="time"><span id="elapsed">0:00</span><span>sketch</span></div>
+        <div class="sides"><div id="A"><h3>Side A</h3></div><div id="B"><h3>Side B</h3></div></div>
+        <p class="note">Full songs on every music app. Search “The Veranda Tapes”.</p>
+      </div>
+    </div>
+  </div></section>
 
-<section class="gigs" id="gigs"><div class="wrap"><h2>Where we play next</h2>
-  <div class="gig"><strong>16 Jan</strong><div><b>Beach Road, Puducherry</b><br>Pongal weekend, free, from 6 pm</div><em>Free</em></div>
-  <div class="gig"><strong>6 Feb</strong><div><b>The Press Room, Chennai</b><br>With Kaattu Kural, doors at 7 pm</div><a href="https://wa.me/919876543210?text=Two%20tickets%20for%206%20Feb%2C%20please" target="_blank" rel="noopener">₹400</a></div>
-  <div class="gig"><strong>20 Feb</strong><div><b>Hillside Amphitheatre, Yercaud</b><br>Sunset set, bring a shawl</div><a href="https://wa.me/919876543210?text=Two%20tickets%20for%2020%20Feb%2C%20please" target="_blank" rel="noopener">₹600</a></div>
-  <div class="gig"><strong>13 Mar</strong><div><b>Indie Night, Bengaluru</b><br>Late show, 10 pm</div><em>Sold out</em></div>
-</div></section>
+  <section class="sec" id="band"><div class="wrap">
+    <div class="band-intro">
+      <img src="/designs/img/band-practice.webp" loading="lazy" alt="Guitar and bass players rehearsing together">
+      <div>
+        <span class="tag">The band</span>
+        <h2 style="margin-top:14px">We started on Anu’s veranda in 2019.</h2>
+        <p class="lead">The neighbours complained, then came over with chairs. Five years later we still rehearse there on Sunday evenings, and the chairs are still there too.</p>
+        <span class="hand">Puducherry · Tamil and English · mostly acoustic</span>
+      </div>
+    </div>
+    <div class="members">
+      <article class="member"><img src="/designs/img/mic-studio.webp" loading="lazy" alt="Studio microphone"><div><h3>Anu</h3><b>Voice and violin</b><p>Writes most of the words on bus tickets.</p></div></article>
+      <article class="member"><img src="/designs/img/guitar-electric.webp" loading="lazy" alt="Close up of an electric guitar being played"><div><h3>Dev</h3><b>Guitar</b><p>Owns three guitars and fixes all of them himself.</p></div></article>
+      <article class="member"><img src="/designs/img/drum-kit.webp" loading="lazy" alt="Drum kit on a dark stage"><div><h3>Mani</h3><b>Ghatam and drums</b><p>Plays anything that makes a noise, including the table.</p></div></article>
+      <article class="member"><img src="/designs/img/mixing-desk.webp" loading="lazy" alt="Sliders of a sound mixing desk"><div><h3>Sera</h3><b>Recording and keys</b><p>Records every show, even the bad ones.</p></div></article>
+    </div>
+  </div></section>
 
-<footer class="band" id="band"><div class="wrap"><h2>We also play weddings, if the food is good.</h2><div><p>Anu sings and plays violin. Dev is on guitar. Mani plays the ghatam and anything else that makes a noise. Sera records it all.</p><div class="go"><a href="https://wa.me/919876543210" target="_blank" rel="noopener">+91 98765 43210</a><a href="mailto:hello@example.com" target="_self">hello@example.com</a></div></div></div></footer>
-</div>
+  <section class="gigs sec" id="shows"><div class="wrap">
+    <h2>Where we play next</h2>
+    <p class="lead">Tickets on WhatsApp. Tap the price, send the message, pay by UPI, done.</p>
+    <div class="gig"><img src="/designs/img/concert-hands.webp" loading="lazy" alt="Crowd with raised hands"><strong>16 Jan<small>Saturday</small></strong><div><b>Beach Road, Puducherry</b>Pongal weekend, free, from 6 pm</div><em>Free entry</em></div>
+    <div class="gig"><img src="/designs/img/concert-purple.webp" loading="lazy" alt="Hands up under purple stage light"><strong>6 Feb<small>Saturday</small></strong><div><b>The Press Room, Chennai</b>With Kaattu Kural, doors at 7 pm</div><a href="https://wa.me/919876543210?text=Two%20tickets%20for%206%20Feb%20at%20The%20Press%20Room%2C%20please" target="_blank" rel="noopener">Tickets ₹400</a></div>
+    <div class="gig"><img src="/designs/img/stage-spot.webp" loading="lazy" alt="Single spotlight on a dark stage"><strong>20 Feb<small>Saturday</small></strong><div><b>Hillside Amphitheatre, Yercaud</b>Sunset set, bring a shawl</div><a href="https://wa.me/919876543210?text=Two%20tickets%20for%2020%20Feb%20at%20Yercaud%2C%20please" target="_blank" rel="noopener">Tickets ₹600</a></div>
+    <div class="gig"><img src="/designs/img/concert-blue.webp" loading="lazy" alt="Crowd under blue stage lights"><strong>13 Mar<small>Saturday</small></strong><div><b>Indie Night, Bengaluru</b>Late show, 10 pm</div><em>Sold out</em></div>
+  </div></section>
+
+  <section class="sec" id="photos"><div class="wrap">
+    <span class="tag">From the road</span>
+    <h2 style="margin-top:14px">Photos from shows and the studio</h2>
+    <div class="wall">
+      <figure><img src="/designs/img/concert-lights.webp" loading="lazy" alt="Singer lit from behind in front of a crowd"><figcaption>Chennai, 2025</figcaption></figure>
+      <figure><img src="/designs/img/guitar-acoustic.webp" loading="lazy" alt="Hand on the neck of an acoustic guitar"><figcaption>Dev’s first guitar</figcaption></figure>
+      <figure><img src="/designs/img/studio-room.webp" loading="lazy" alt="Recording studio with speakers and desk"><figcaption>Mixing week</figcaption></figure>
+      <figure><img src="/designs/img/record-shop.webp" loading="lazy" alt="Rows of records in a record shop"><figcaption>Our tape, on a shelf</figcaption></figure>
+      <figure><img src="/designs/img/guitar-amp.webp" loading="lazy" alt="Guitarist sitting on an amplifier"><figcaption>Soundcheck</figcaption></figure>
+      <figure><img src="/designs/img/vinyl-crate.webp" loading="lazy" alt="Crate of vinyl records"><figcaption>Digging for samples</figcaption></figure>
+      <figure><img src="/designs/img/guitar-strings.webp" loading="lazy" alt="Close up of guitar strings in warm light"><figcaption>New strings, every tour</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="press sec"><div class="wrap">
+    <h2>People said nice things</h2>
+    <div class="stats">
+      <div><b>3</b><span>tapes since 2019</span></div>
+      <div><b>140+</b><span>shows across the south</span></div>
+      <div><b>38k</b><span>monthly listeners</span></div>
+      <div><b>11</b><span>weddings, all good food</span></div>
+    </div>
+    <div class="quotes">
+      <blockquote><p>“Sounds like a monsoon evening on a Puducherry street. In the best way.”</p><cite>Kavya R., music writer, Chennai</cite></blockquote>
+      <blockquote><p>“They played our wedding and the paatis danced. Nobody has ever made my paati dance.”</p><cite>Arun & Leena, wedding in Auroville</cite></blockquote>
+      <blockquote><p>“Came for my friend’s birthday, left with the tape and a sore throat from singing along.”</p><cite>Siddharth P., Bengaluru</cite></blockquote>
+    </div>
+  </div></section>
+
+  <section class="book sec" id="book"><div class="wrap">
+    <figure><img src="/designs/img/mic-vintage.webp" loading="lazy" alt="Vintage silver microphone in violet light"><span class="hand">we bring our own mic</span></figure>
+    <div>
+      <h2>We also play weddings, if the food is good.</h2>
+      <p class="lead">Weddings, house concerts, college fests and cafés. Inside Tamil Nadu and Kerala, and further if there is a train.</p>
+      <ul class="sets">
+        <li><b>House concert</b><strong>₹20,000</strong><span>Acoustic, up to 60 people, 90 minutes</span></li>
+        <li><b>Veranda set</b><strong>₹35,000</strong><span>Wedding sangeet or reception, 2 hours, our small sound kit</span></li>
+        <li><b>Full band, full sound</b><strong>₹80,000</strong><span>Fests and big halls, 2 sets, sound engineer included</span></li>
+      </ul>
+      <div class="reach"><a class="btn" href="https://wa.me/919876543210?text=Hi%2C%20we%27d%20like%20to%20book%20The%20Veranda%20Tapes%20for%20" target="_blank" rel="noopener">WhatsApp +91 98765 43210</a><a class="btn ghost" href="mailto:hello@example.com" target="_self">hello@example.com</a></div>
+      <p class="small">Rehearsal room: 12 Rue Romain Rolland, White Town, Puducherry. <a href="https://maps.google.com/?q=Rue+Romain+Rolland+Puducherry" target="_blank" rel="noopener">Open in Maps</a></p>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap"><span><b>The Veranda Tapes</b> · Puducherry · since 2019</span><span><a href="https://wa.me/919876543210" target="_blank" rel="noopener">+91 98765 43210</a> · <a href="mailto:hello@example.com" target="_self">hello@example.com</a></span></div></footer>
 
 <script>
 {
-  /* Songs: side, name, length, speed, tune (notes in half steps from A3, "." = rest) */
+  /* Songs: side, name, length, album art photo, speed, tune (notes in half steps from A3, "." = rest) */
   const songs = [
-    ["A", "Rain on the tin roof", "3:42", 250, "0 3 7 10 7 3 5 . 0 3 7 12 10 7 5 3"],
-    ["A", "Auto to nowhere", "2:58", 170, "0 0 7 5 3 5 7 . 10 10 7 5 3 2 0 ."],
-    ["A", "Amma’s radio", "4:10", 300, "0 4 7 11 12 11 7 4 5 9 12 9 7 4 2 ."],
-    ["B", "Low tide", "5:01", 340, "0 . 7 . 10 . 12 10 8 . 7 . 3 . 2 ."],
-    ["B", "Streetlight cricket", "2:35", 160, "0 2 4 7 4 2 4 9 7 4 2 4 7 9 12 ."],
-    ["B", "Last bus home", "3:56", 280, "12 10 7 5 3 5 7 . 10 7 5 3 0 . . ."],
+    ["A", "Rain on the tin roof", "3:42", "vinyl-colour", 250, "0 3 7 10 7 3 5 . 0 3 7 12 10 7 5 3"],
+    ["A", "Auto to nowhere", "2:58", "turntable", 170, "0 0 7 5 3 5 7 . 10 10 7 5 3 2 0 ."],
+    ["A", "Amma’s radio", "4:10", "studio-mics", 300, "0 4 7 11 12 11 7 4 5 9 12 9 7 4 2 ."],
+    ["B", "Low tide", "5:01", "beach-dusk", 340, "0 . 7 . 10 . 12 10 8 . 7 . 3 . 2 ."],
+    ["B", "Streetlight cricket", "2:35", "vinyl-sleeve", 160, "0 2 4 7 4 2 4 9 7 4 2 4 7 9 12 ."],
+    ["B", "Last bus home", "3:56", "bokeh-lights", 280, "12 10 7 5 3 5 7 . 10 7 5 3 0 . . ."],
   ];
   const $ = (id) => document.getElementById(id);
-  let now = 0, timer = 0, ctx = null;
+  const img = (n) => `/designs/img/${n}.webp`;
+  let now = 0, timer = 0, ctx = null, step = 0;
   const note = (half, long) => {
     const t = ctx.currentTime, f = 220 * 2 ** (half / 12);
     for (const [type, mul, vol] of [["triangle", 1, 0.16], ["sine", 2, 0.05]]) {
@@ -138,36 +317,51 @@ button { font: inherit; color: inherit; cursor: pointer; }
       o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + long);
     }
   };
+  const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
   const stop = () => { clearInterval(timer); timer = 0; draw(); };
   const start = () => {
     ctx ??= new AudioContext();
     ctx.resume();
     clearInterval(timer);
-    const [, , , speed, tune] = songs[now], notes = tune.split(" ");
-    let i = 0;
-    const step = () => { const n = notes[i++ % notes.length]; if (n !== ".") note(Number(n), 0.9); if (i % 8 === 1) note(-12, 1.6); if (i > notes.length * 4) stop(); };
-    timer = setInterval(step, speed);
-    step();
+    const speed = songs[now][4], notes = songs[now][5].split(" "), total = notes.length * 4;
+    step = 0;
+    const tick = () => {
+      const n = notes[step++ % notes.length];
+      if (n !== ".") note(Number(n), 0.9);
+      if (step % 8 === 1) note(-12, 1.6);
+      $("fill").style.width = `${(step / total) * 100}%`;
+      $("elapsed").textContent = `${clock(step * speed)} / ${clock(total * speed)}`;
+      if (step >= total) { if (now < songs.length - 1) { now++; start(); } else stop(); }
+    };
+    timer = setInterval(tick, speed);
+    tick();
     draw();
   };
   const draw = () => {
-    const [side, name] = songs[now];
+    const [side, name, len, art] = songs[now];
     $("page").classList.toggle("playing", timer > 0);
-    $("icon").setAttribute("d", timer ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M5 3l16 9-16 9z");
-    $("label").textContent = timer ? "Stop" : `Play ${name}`;
-    $("tapeName").textContent = name;
-    $("tapeSide").textContent = `Side ${side}, recorded in one take`;
-    $("tapeLetter").textContent = side;
-    document.querySelectorAll(".side button").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.i) === now));
+    $("play").textContent = timer ? "Pause" : "Play";
+    $("play").setAttribute("aria-label", timer ? `Pause ${name}` : `Play ${name}`);
+    if (!$("art").src.endsWith(img(art))) $("art").src = img(art);
+    $("art").alt = `Album art for ${name}`;
+    $("nowName").textContent = name;
+    $("nowInfo").textContent = `Side ${side} · ${len}`;
+    $("sideLetter").textContent = side;
+    if (!timer) { $("fill").style.width = "0"; $("elapsed").textContent = "0:00"; }
+    document.querySelectorAll(".track").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.i) === now));
   };
-  songs.forEach(([side, name, len], i) => {
+  songs.forEach(([side, name, len, art], i) => {
     const b = document.createElement("button");
-    b.type = "button"; b.dataset.i = i;
-    b.append(Object.assign(document.createElement("span"), { textContent: name }), Object.assign(document.createElement("span"), { textContent: len }));
-    b.addEventListener("click", () => { now = i; start(); });
+    b.type = "button"; b.className = "track"; b.dataset.i = i;
+    b.append(Object.assign(new Image(), { src: img(art), alt: "", loading: "lazy" }),
+      Object.assign(document.createElement("span"), { textContent: name }),
+      Object.assign(document.createElement("small"), { textContent: len }));
+    b.addEventListener("click", () => { if (now === i && timer) return stop(); now = i; start(); });
     $(side).append(b);
   });
   $("play").addEventListener("click", () => (timer ? stop() : start()));
+  $("back").addEventListener("click", () => { now = (now + songs.length - 1) % songs.length; timer ? start() : draw(); });
+  $("skip").addEventListener("click", () => { now = (now + 1) % songs.length; timer ? start() : draw(); });
   draw();
 }
 </script>

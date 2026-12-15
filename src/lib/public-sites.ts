@@ -20,7 +20,7 @@ import { SITE_URL } from "./seo";
 import { sampleData } from "./site-samples";
 import { siteDescription, siteName } from "./site-seo";
 import { emptyData } from "./storage";
-import { TEMPLATE_CATEGORIES } from "./themes";
+import { TEMPLATE_CATEGORIES, THEMES } from "./themes";
 import type { AppData, MiniSiteSection } from "./types";
 
 /* ------------------------------------------------------------------ rule */
@@ -97,9 +97,9 @@ function defaultTextSet(): Set<string> {
     if (b.items) collectText(b.items.blank(), all);
   }
   for (const p of STARTER_PAGES) collectText(p.build(), all);
-  for (const c of TEMPLATE_CATEGORIES) {
-    const s = sampleData(c.id, "");
-    collectText([s.sections, s.links, s.profile.bio, s.profile.displayName], all);
+  // Every template's sample business, plus the plain per-category samples.
+  for (const sample of [...TEMPLATE_CATEGORIES.map((c) => sampleData(c.id, "")), ...THEMES.map((t) => sampleData(t.category, t.id))]) {
+    collectText([sample.sections, sample.links, sample.profile.bio, sample.profile.displayName], all);
   }
   collectText([DEMO_DATA.sections, DEMO_DATA.links, DEMO_DATA.profile.bio], all);
   defaultText = new Set(all.map(norm));

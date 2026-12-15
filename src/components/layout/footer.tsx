@@ -10,9 +10,9 @@ const FOOTER_GROUPS = [
   {
     title: "Product",
     links: [
-      { label: "Features", href: "/#features" },
-      { label: "Connected Websites", href: "/websites" },
-      { label: "HTML/CSS/JS Showcase", href: "/showcase" },
+      { label: "Features", href: "/features" },
+      { label: "Built with MiniSites", href: "/websites" },
+      { label: "Founder Sites", href: "/showcase" },
       { label: "Who it's for", href: "/#who-its-for" },
       { label: "Website Templates", href: "/templates" },
       { label: "Analytics", href: "/#analytics" },

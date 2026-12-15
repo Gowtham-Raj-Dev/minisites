@@ -2,43 +2,46 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Code2, Copy, Eye, Globe, Layers, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, Code2, Copy, Eye, Globe, Sparkles } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { CodeFrame, type CodeTheme } from "@/components/site/code-frame";
+import { founderShot } from "@/lib/photos";
 
 export interface EcosystemSiteItem {
   name: string;
   url: string;
   category: "3D & Design" | "Games" | "Video & Audio" | "Creator & Web";
   summary: string;
+  /** Screenshot in public/founder (desktop; most also have -phone). */
+  shot: string;
 }
 
 export const CODELOVE_24_ECOSYSTEM: EcosystemSiteItem[] = [
-  { name: "CodeLove Hub", url: "https://codelove.in", category: "Creator & Web", summary: "Central portal, guides, blog & search directory for every tool." },
-  { name: "Gowtham Portfolio", url: "https://gowtham.codelove.in", category: "Creator & Web", summary: "Full-stack developer portfolio & architecture showcase." },
-  { name: "Free 3D Models", url: "https://models.codelove.in", category: "3D & Design", summary: "Instant no-login .GLB & .GLTF 3D assets with Three.js preview." },
-  { name: "VOLTARC Arcade", url: "https://voltarc.codelove.in", category: "Games", summary: "3,100+ instant HTML5 & WebGL games with ratings & replies." },
-  { name: "3D Browser Games", url: "https://games.codelove.in", category: "Games", summary: "Unblocked instant 3D browser games built for desktop & mobile." },
-  { name: "MiniSites Studio", url: "https://minisites.codelove.in", category: "Creator & Web", summary: "Multi-section website builder with custom HTML/CSS/JS sandboxes." },
-  { name: "LinkinBio Maker", url: "https://linkinbio.codelove.in", category: "Creator & Web", summary: "Free bio link pages with QR code, themes & real-time click tracking." },
-  { name: "Insta Downloader", url: "https://downloader.codelove.in", category: "Video & Audio", summary: "Fast Instagram Reels, video & photo saver without logins." },
-  { name: "Apps & Utilities", url: "https://apps.codelove.in", category: "Creator & Web", summary: "Web utilities & Android tools built for speed." },
-  { name: "Video to Images", url: "https://videotoimages.codelove.in", category: "Video & Audio", summary: "Extract lossless video frames & compress MP4 locally in browser." },
-  { name: "AI Video Maker", url: "https://videomaker.codelove.in", category: "Video & Audio", summary: "Turn scripts into talking character or text explainer videos." },
-  { name: "Video Cut", url: "https://videocut.codelove.in", category: "Video & Audio", summary: "Split, trim & batch-export vertical shorts fast." },
-  { name: "Video to GIF", url: "https://videotogif.codelove.in", category: "Video & Audio", summary: "Convert clips to lightweight GIF animations client-side." },
-  { name: "Satisfying Video Maker", url: "https://satisfying-video-maker.codelove.in", category: "Video & Audio", summary: "Real-time physics & ASMR canvas simulation studio." },
-  { name: "uTubeFlow", url: "https://utubeflow.codelove.in", category: "Video & Audio", summary: "YouTube workflow automation, bulk scheduling & metadata tools." },
-  { name: "JavaPlay J2ME", url: "https://javaplay.codelove.in", category: "Games", summary: "Play classic retro J2ME mobile games directly in the browser." },
-  { name: "Toolkit Converters", url: "https://toolkit.codelove.in", category: "Creator & Web", summary: "Browser-side PDF, image & code formatting utilities." },
-  { name: "Webly SEO Tools", url: "https://webly.codelove.in", category: "Creator & Web", summary: "Website audits, rank trackers, sitemaps & technical checkers." },
-  { name: "AI Noise Remover", url: "https://noiseremover.codelove.in", category: "Video & Audio", summary: "Clean voice recordings, cut, join & export studio audio." },
-  { name: "Audio to Text", url: "https://audiototext.codelove.in", category: "Video & Audio", summary: "Timestamped Tamil, Tanglish & English transcription tool." },
-  { name: "Audio Translator", url: "https://audiotranslator.codelove.in", category: "Video & Audio", summary: "Translate audio & subtitles cleanly between regional & English." },
-  { name: "Free SVG Icons", url: "https://icons.codelove.in", category: "3D & Design", summary: "Crisp downloadable SVG icon sets for web & app UI." },
-  { name: "Free HDRI Maps", url: "https://hdri.codelove.in", category: "3D & Design", summary: "360° high-dynamic-range environment maps for 3D lighting." },
-  { name: "PBR Textures", url: "https://pbr-textures.codelove.in", category: "3D & Design", summary: "Seamless Blender/Unity/Unreal PBR material texture packs." },
+  { name: "CodeLove Hub", url: "https://codelove.in", category: "Creator & Web", summary: "Central portal, guides, blog & search directory for every tool.", shot: "codelove" },
+  { name: "Gowtham Portfolio", url: "https://gowtham.codelove.in", category: "Creator & Web", summary: "Full-stack developer portfolio & architecture showcase.", shot: "gowtham" },
+  { name: "Free 3D Models", url: "https://models.codelove.in", category: "3D & Design", summary: "Instant no-login .GLB & .GLTF 3D assets with Three.js preview.", shot: "models" },
+  { name: "VOLTARC Arcade", url: "https://voltarc.codelove.in", category: "Games", summary: "3,100+ instant HTML5 & WebGL games with ratings & replies.", shot: "voltarc" },
+  { name: "3D Browser Games", url: "https://games.codelove.in", category: "Games", summary: "Unblocked instant 3D browser games built for desktop & mobile.", shot: "games" },
+  { name: "MiniSites Studio", url: "https://minisites.codelove.in", category: "Creator & Web", summary: "Multi-section website builder with custom HTML/CSS/JS sandboxes.", shot: "minisites" },
+  { name: "LinkinBio Maker", url: "https://linkinbio.codelove.in", category: "Creator & Web", summary: "Free bio link pages with QR code, themes & real-time click tracking.", shot: "linkinbio" },
+  { name: "Insta Downloader", url: "https://downloader.codelove.in", category: "Video & Audio", summary: "Fast Instagram Reels, video & photo saver without logins.", shot: "downloader" },
+  { name: "Apps & Utilities", url: "https://apps.codelove.in", category: "Creator & Web", summary: "Web utilities & Android tools built for speed.", shot: "apps" },
+  { name: "Video to Images", url: "https://videotoimages.codelove.in", category: "Video & Audio", summary: "Extract lossless video frames & compress MP4 locally in browser.", shot: "videotoimages" },
+  { name: "AI Video Maker", url: "https://videomaker.codelove.in", category: "Video & Audio", summary: "Turn scripts into talking character or text explainer videos.", shot: "videomaker" },
+  { name: "Video Cut", url: "https://videocut.codelove.in", category: "Video & Audio", summary: "Split, trim & batch-export vertical shorts fast.", shot: "videocut" },
+  { name: "Video to GIF", url: "https://videotogif.codelove.in", category: "Video & Audio", summary: "Convert clips to lightweight GIF animations client-side.", shot: "videotogif" },
+  { name: "Satisfying Video Maker", url: "https://satisfying-video-maker.codelove.in", category: "Video & Audio", summary: "Real-time physics & ASMR canvas simulation studio.", shot: "satisfying-video-maker" },
+  { name: "uTubeFlow", url: "https://utubeflow.codelove.in", category: "Video & Audio", summary: "YouTube workflow automation, bulk scheduling & metadata tools.", shot: "utubeflow" },
+  { name: "JavaPlay J2ME", url: "https://javaplay.codelove.in", category: "Games", summary: "Play classic retro J2ME mobile games directly in the browser.", shot: "javaplay" },
+  { name: "Toolkit Converters", url: "https://toolkit.codelove.in", category: "Creator & Web", summary: "Browser-side PDF, image & code formatting utilities.", shot: "iloveconvert" },
+  { name: "Webly SEO Tools", url: "https://webly.codelove.in", category: "Creator & Web", summary: "Website audits, rank trackers, sitemaps & technical checkers.", shot: "webly" },
+  { name: "AI Noise Remover", url: "https://noiseremover.codelove.in", category: "Video & Audio", summary: "Clean voice recordings, cut, join & export studio audio.", shot: "noiseremover" },
+  { name: "Audio to Text", url: "https://audiototext.codelove.in", category: "Video & Audio", summary: "Timestamped Tamil, Tanglish & English transcription tool.", shot: "audiototext" },
+  { name: "Audio Translator", url: "https://audiotranslator.codelove.in", category: "Video & Audio", summary: "Translate audio & subtitles cleanly between regional & English.", shot: "audiotranslator" },
+  { name: "Free SVG Icons", url: "https://icons.codelove.in", category: "3D & Design", summary: "Crisp downloadable SVG icon sets for web & app UI.", shot: "icons" },
+  { name: "Free HDRI Maps", url: "https://hdri.codelove.in", category: "3D & Design", summary: "360° high-dynamic-range environment maps for 3D lighting.", shot: "hdri" },
+  { name: "PBR Textures", url: "https://pbr-textures.codelove.in", category: "3D & Design", summary: "Seamless Blender/Unity/Unreal PBR material texture packs.", shot: "pbr-textures" },
 ];
 
 interface DemoModule {
@@ -196,17 +199,71 @@ document.getElementById("rng").addEventListener("input", (e) => {
   },
 ];
 
+const PHONE_SHOTS = new Set(CODELOVE_24_ECOSYSTEM.map((s) => s.shot).filter((s) => s !== "codelove" && s !== "gowtham"));
+const CATEGORIES = ["All", "Creator & Web", "Video & Audio", "3D & Design", "Games"] as const;
+/** Screenshots that drift by in the first screen, in three columns. */
+const DRIFT = [
+  ["minisites", "voltarc", "videomaker", "models", "webly"],
+  ["linkinbio", "games", "utubeflow", "noiseremover", "javaplay"],
+  ["videocut", "apps", "audiototext", "satisfying-video-maker", "downloader"],
+];
+
+function SiteCard({ site, big = false }: { site: EcosystemSiteItem; big?: boolean }) {
+  const host = site.url.replace("https://", "");
+  return (
+    <a
+      href={site.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 ${big ? "sm:col-span-2 lg:grid lg:grid-cols-[1.45fr_1fr]" : ""}`}
+    >
+      <div className={`relative overflow-hidden bg-zinc-950 p-3 pb-0 sm:p-4 sm:pb-0 ${big ? "lg:flex lg:items-end" : ""}`}>
+        <div className="w-full overflow-hidden rounded-t-xl ring-1 ring-white/10">
+          <div className="flex h-5 items-center gap-1 bg-zinc-800 px-2.5" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+            ))}
+            <span className="ml-2 truncate font-mono text-[9px] text-zinc-400">{host}</span>
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={founderShot(site.shot)}
+              alt={`${site.name} website`}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+            />
+          </div>
+        </div>
+        {big && PHONE_SHOTS.has(site.shot) && (
+          <div className="absolute bottom-0 right-6 hidden w-[18%] translate-y-6 rounded-t-[1.4rem] bg-zinc-900 p-1 pb-0 shadow-2xl ring-1 ring-white/15 transition-transform duration-500 group-hover:translate-y-2 md:block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={founderShot(site.shot, true)} alt="" loading="lazy" className="aspect-[9/14] w-full rounded-t-[1.1rem] object-cover object-top" />
+          </div>
+        )}
+      </div>
+      <div className={`flex flex-1 flex-col p-5 ${big ? "lg:justify-center lg:p-8" : ""}`}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">{site.category}</span>
+          <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
+        </div>
+        <h3 className={`mt-3 font-display font-bold tracking-tight transition-colors group-hover:text-primary ${big ? "text-2xl" : "text-lg"}`}>{site.name}</h3>
+        <p className="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">{site.summary}</p>
+        <p className="mt-4 truncate font-mono text-xs text-muted-foreground">{host}</p>
+      </div>
+    </a>
+  );
+}
+
 export function GowthamShowcase() {
   const [activeMod, setActiveMod] = useState(0);
   const [viewMode, setViewMode] = useState<"preview" | "html" | "css" | "js">("preview");
-  const [category, setCategory] = useState<"All" | EcosystemSiteItem["category"]>("All");
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const [copied, setCopied] = useState(false);
 
   const mod = DEMO_MODULES[activeMod];
-  const visibleSites =
-    category === "All"
-      ? CODELOVE_24_ECOSYSTEM
-      : CODELOVE_24_ECOSYSTEM.filter((s) => s.category === category);
+  const visibleSites = category === "All" ? CODELOVE_24_ECOSYSTEM : CODELOVE_24_ECOSYSTEM.filter((s) => s.category === category);
+  const countOf = (c: (typeof CATEGORIES)[number]) => (c === "All" ? CODELOVE_24_ECOSYSTEM.length : CODELOVE_24_ECOSYSTEM.filter((s) => s.category === c).length);
 
   const handleCopy = () => {
     const code =
@@ -223,68 +280,136 @@ export function GowthamShowcase() {
   };
 
   return (
-    <section className="py-10 sm:py-14">
-      <Container className="space-y-12">
-        {/* Founder Summary Header */}
-        <div className="grid gap-6 rounded-3xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-          <div className="space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
-              Gowtham Raj · CodeLove Ecosystem Architecture
+    <>
+      {/* First screen */}
+      <section className="relative isolate overflow-hidden bg-zinc-950 text-white">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_15%_20%,rgba(79,70,229,0.35),transparent_70%),radial-gradient(50%_60%_at_90%_80%,rgba(236,72,153,0.22),transparent_70%)]" />
+        <Container className="grid items-center gap-12 py-16 sm:py-20 lg:max-w-7xl lg:grid-cols-[1fr_1.05fr]">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white/85">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" /> Founder Sites · Gowtham
             </span>
-            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              What we built with HTML, CSS &amp; JavaScript across 24 web apps
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              From client-side WebGL 3D viewers and browser video compressors to multi-section websites and bio link platforms — every interactive tool in the CodeLove network runs fast, free and without login walls.
+            <h1 className="font-display mt-6 text-balance text-4xl font-bold leading-[1.04] tracking-tight sm:text-6xl">
+              24 live websites, built by one founder
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
+              The CodeLove network: video tools, 3D libraries, games, creator pages and this website builder. All free, fast and without
+              login walls, and all made with HTML, CSS and JavaScript.
             </p>
-            <div className="flex flex-wrap gap-2.5 pt-2">
-              <a href="https://gowtham.codelove.in" target="_blank" rel="noopener noreferrer">
-                <Button size="sm" className="gap-1.5">
-                  Visit gowtham.codelove.in <ArrowUpRight className="h-3.5 w-3.5" />
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#founder-sites">
+                <Button size="lg" className="gap-2">
+                  <Globe className="h-4 w-4" /> See all 24 sites
                 </Button>
               </a>
-              <Link href="/dashboard/sections">
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <Code2 className="h-3.5 w-3.5" /> Build your own HTML/CSS/JS block
+              <a href="https://gowtham.codelove.in" target="_blank" rel="noopener noreferrer">
+                <Button size="lg" variant="outline" className="gap-2 border-white/25 bg-white/5 text-white hover:bg-white/15 hover:text-white">
+                  Meet Gowtham <ArrowUpRight className="h-4 w-4" />
                 </Button>
+              </a>
+            </div>
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6">
+              {[
+                ["24", "Live websites"],
+                ["3,100+", "Browser games"],
+                ["₹0", "For every user"],
+              ].map(([v, l]) => (
+                <div key={l}>
+                  <dt className="font-display text-2xl font-bold sm:text-3xl">{v}</dt>
+                  <dd className="mt-1 text-xs text-white/60 sm:text-sm">{l}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="relative h-[420px] overflow-hidden [mask-image:linear-gradient(180deg,transparent,#000_14%,#000_86%,transparent)] sm:h-[520px]" aria-hidden>
+            <div className="grid h-full rotate-[-6deg] scale-110 grid-cols-3 gap-3">
+              {DRIFT.map((col, ci) => (
+                <div key={ci} className="overflow-hidden">
+                  <div className={`flex flex-col gap-3 motion-safe:animate-[founder-drift_38s_linear_infinite] ${ci === 1 ? "[animation-direction:reverse]" : ""}`}>
+                    {[...col, ...col].map((id, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={`${id}-${i}`} src={founderShot(id)} alt="" className="aspect-[16/10] w-full rounded-xl object-cover object-top ring-1 ring-white/10" />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Founder sites */}
+      <section id="founder-sites" className="scroll-mt-20 py-16 sm:py-24">
+        <Container className="lg:max-w-7xl">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/[0.07] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                Founder Sites
+              </span>
+              <h2 className="font-display mt-4 text-balance text-3xl font-bold tracking-tight sm:text-[2.6rem] sm:leading-[1.1]">Every website in the CodeLove network</h2>
+              <p className="mt-3 text-muted-foreground sm:text-lg">Open any of them. They are all live, free and used every day.</p>
+            </div>
+            <div role="group" aria-label="Filter sites" className="flex flex-wrap gap-2">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={category === cat}
+                  onClick={() => setCategory(cat)}
+                  className={`h-10 cursor-pointer rounded-full border px-4 text-sm font-medium transition-colors ${
+                    category === cat ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {cat} <span className="opacity-60">{countOf(cat)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-flow-row-dense grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleSites.map((site, i) => (
+              <SiteCard key={site.url} site={site} big={category === "All" ? site.shot === "minisites" : i === 0} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Founder note */}
+      <section className="border-y border-border bg-card/45 py-16 sm:py-20">
+        <Container className="grid items-center gap-10 lg:max-w-7xl lg:grid-cols-[1.1fr_1fr]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={founderShot("gowtham")} alt="Gowtham, founder of CodeLove" loading="lazy" className="w-full rounded-3xl border border-border shadow-xl" />
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              <Sparkles className="h-3.5 w-3.5" /> From the founder
+            </span>
+            <h2 className="font-display mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Small, fast tools that anyone can use</h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground sm:text-lg">
+              I build every CodeLove site to open fast on a cheap phone, work without an account and stay free. MiniSites is the same idea
+              for your own website: pick a template, add your photos and publish.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/login?tab=signup">
+                <Button className="gap-1.5">Build your website</Button>
               </Link>
               <Link href="/websites">
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <Globe className="h-3.5 w-3.5" /> Connected Websites
+                <Button variant="outline" className="gap-1.5">
+                  <Globe className="h-4 w-4" /> Built with MiniSites
                 </Button>
               </Link>
             </div>
           </div>
+        </Container>
+      </section>
 
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { label: "Live Websites", value: "24", icon: Globe },
-              { label: "Website Templates", value: "48", icon: Layers },
-              { label: "HTML5 & 3D Games", value: "3,100+", icon: Sparkles },
-              { label: "Interactive Code", value: "HTML/CSS/JS", icon: Code2 },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-border/80 bg-background/70 p-4"
-              >
-                <item.icon className="h-4 w-4 text-primary" />
-                <p className="mt-2 text-lg font-bold text-foreground">{item.value}</p>
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Interactive HTML / CSS / JS Sandbox */}
-        <div className="space-y-4">
+      {/* Live HTML / CSS / JS */}
+      <section className="py-16 sm:py-24">
+        <Container className="space-y-4 lg:max-w-7xl">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight">
-                Live Interactive HTML / CSS / JS Modules
-              </h2>
+              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Live HTML, CSS and JavaScript</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Running live inside MiniSites&apos; isolated Custom Code sandbox (`CodeFrame`). Switch modules or inspect the source code.
+                These run inside the MiniSites code sandbox, the same one your own code uses. Switch modules or read the source.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -297,9 +422,7 @@ export function GowthamShowcase() {
                     setViewMode("preview");
                   }}
                   className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                    activeMod === idx
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground"
+                    activeMod === idx ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {m.title}
@@ -324,9 +447,7 @@ export function GowthamShowcase() {
                     type="button"
                     onClick={() => setViewMode(tab.id)}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      viewMode === tab.id
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
+                      viewMode === tab.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <tab.icon className="h-3.5 w-3.5" />
@@ -346,13 +467,7 @@ export function GowthamShowcase() {
 
             {viewMode === "preview" ? (
               <div className="bg-[#090d16] p-4 sm:p-6">
-                <CodeFrame
-                  title={mod.title}
-                  html={mod.html}
-                  css={mod.css}
-                  js={mod.js}
-                  theme={SANDBOX_THEME}
-                />
+                <CodeFrame title={mod.title} html={mod.html} css={mod.css} js={mod.js} theme={SANDBOX_THEME} />
               </div>
             ) : (
               <pre className="max-h-[420px] overflow-auto bg-zinc-950 p-5 font-mono text-xs leading-relaxed text-zinc-200">
@@ -360,70 +475,8 @@ export function GowthamShowcase() {
               </pre>
             )}
           </div>
-        </div>
-
-        {/* Full 24 Websites Grid */}
-        <div className="space-y-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight">
-                All 24 Connected CodeLove Websites
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Every website engineered across the codelove.in domain ecosystem.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {(["All", "3D & Design", "Games", "Video & Audio", "Creator & Web"] as const).map(
-                (cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategory(cat)}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                      category === cat
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                )
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {visibleSites.map((site) => (
-              <a
-                key={site.url}
-                href={site.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
-                      {site.category}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
-                  </div>
-                  <h3 className="mt-3 text-base font-bold text-foreground transition-colors group-hover:text-primary">
-                    {site.name}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {site.summary}
-                  </p>
-                </div>
-                <p className="mt-4 truncate font-mono text-[11px] text-muted-foreground">
-                  {site.url.replace("https://", "")}
-                </p>
-              </a>
-            ))}
-          </div>
-        </div>
-      </Container>
-    </section>
+        </Container>
+      </section>
+    </>
   );
 }

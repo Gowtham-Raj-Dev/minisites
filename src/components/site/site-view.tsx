@@ -542,8 +542,11 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
       art(cls, style)
     );
 
+  /** Background pattern of the hero. Next to a real photo, only the quiet textures (grain, grid, dots) stay. */
   const decoLayer = (ink: string) =>
-    t.deco !== "none" ? <div className="pointer-events-none absolute inset-0" style={decoStyle(t.deco, ink)} aria-hidden /> : null;
+    t.deco !== "none" && !(heroImage && ["blobs", "rings", "sun", "stripes"].includes(t.deco)) ? (
+      <div className="pointer-events-none absolute inset-0" style={decoStyle(t.deco, ink)} aria-hidden />
+    ) : null;
 
   const hazard =
     t.deco === "stripes" ? (

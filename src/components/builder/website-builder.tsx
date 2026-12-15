@@ -335,7 +335,7 @@ function ProductsEditor({ sec, patch, upload }: { sec: MiniSiteSection; patch: (
         onClick={() => {
           const id = uid("p");
           setAdded(id);
-          set([...list, { id, name: "New product", price: "₹299", image: "/bg-images/bg-7.jpg", description: "", url: "#contact", ctaLabel: "Order now" }]);
+          set([...list, { id, name: "New product", price: "₹299", image: "/designs/img/pottery-vase.webp", description: "", url: "#contact", ctaLabel: "Order now" }]);
         }}
       >
         <Plus className="h-3.5 w-3.5" /> Add product

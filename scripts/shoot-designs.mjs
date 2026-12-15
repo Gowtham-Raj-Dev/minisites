@@ -1,6 +1,6 @@
 // Takes the desktop + phone pictures of the HTML designs in public/designs.
 //   node scripts/shoot-designs.mjs            every design
-//   node scripts/shoot-designs.mjs marigold   only these
+//   node scripts/shoot-designs.mjs pattu-silks   only these
 // Run it after editing a design. Not part of the build: it uses the Chrome on this
 // computer and puppeteer-core from a neighbour project (set PUPPETEER_FROM to change it).
 
@@ -32,12 +32,10 @@ const server = createServer((req, res) => {
 const base = `http://localhost:${server.address().port}/designs`;
 
 const asked = process.argv.slice(2);
-// marigold shows the pictures of the other designs, so it goes last.
 const ids = readdirSync(path.join(ROOT, "designs"))
   .filter((f) => f.endsWith(".html"))
   .map((f) => f.slice(0, -5))
-  .filter((id) => !asked.length || asked.includes(id))
-  .sort((a, b) => Number(a === "marigold") - Number(b === "marigold"));
+  .filter((id) => !asked.length || asked.includes(id));
 
 mkdirSync(SHOTS, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--hide-scrollbars", "--mute-audio"] });
@@ -48,6 +46,8 @@ for (const id of ids) {
     let failed = [];
     page.on("requestfailed", (r) => failed.push(r.url()));
     await page.setViewport({ width: v.width, height: v.height, deviceScaleFactor: v.scale, isMobile: v.name === "phone", hasTouch: v.name === "phone" });
+    // Steady pictures: no slideshows or fades caught half way.
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     // A dropped font request would give a picture in the wrong typeface: try again.
     for (let tries = 0; tries < 5; tries++) {
       failed = [];

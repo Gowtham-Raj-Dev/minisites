@@ -4,7 +4,7 @@ import { PublicWebsitesDirectory } from "@/components/websites/public-websites-d
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Connected Websites Directory",
+  title: "Built with MiniSites: Live Websites Directory",
   description:
     "Browse live small websites created with MiniSites by CodeLove, featuring product catalogs, portfolios, galleries, and real-time visitor counts.",
   path: "/websites",
@@ -16,12 +16,12 @@ export default function WebsitesDirectoryPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd("Connected Websites", "/websites")),
+          __html: JSON.stringify(breadcrumbJsonLd("Built with MiniSites", "/websites")),
         }}
       />
       <PageHero
-        eyebrow="Connected Websites"
-        title="Websites built with MiniSites"
+        eyebrow="Built with MiniSites"
+        title="Real websites built with MiniSites"
         subtitle="Explore public websites launched by creators, shops, studios, and developers — with real-time visitor counts and instant previews."
       />
       <PublicWebsitesDirectory />

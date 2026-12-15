@@ -9,7 +9,7 @@ export const BRAND = {
   url: "https://minisites.codelove.in",
   seoTitle: "Free Small Website Builder & Micro-Site Studio | MiniSites by CodeLove",
   description:
-    "Create your own custom small website at minisites.codelove.in/yourname for free. Build product catalogs, story & about sections, photo galleries, reviews, FAQs & socials using 62 ready-made website templates.",
+    "Create your own custom small website at minisites.codelove.in/yourname for free. Build product catalogs, story & about sections, photo galleries, reviews, FAQs & socials using 61 ready-made website templates.",
 };
 
 export const CONTACT_EMAIL = "support@codelove.in";
@@ -49,7 +49,7 @@ export const PRIVACY_NOTICE =
   "Your small website belongs to you. MiniSites stores your sections, product cards, photo galleries, layouts and analytics securely in your Firebase project, synced cleanly across your devices.";
 
 export const COMING_SOON = [
-  "62 Website Templates (Phone & Desktop)",
+  "61 Website Templates (Phone & Desktop)",
   "Product Catalog with Prices",
   "Photo Gallery Grids",
   "Rich Story & Words Blocks",
@@ -122,7 +122,7 @@ export const HOW_IT_WORKS = [
     step: 2,
     title: "Build with Sections & Themes",
     description:
-      "Add Words, Products, Galleries, Banners, Stats, Reviews & FAQs — then pick one of 62 website templates.",
+      "Add Words, Products, Galleries, Banners, Stats, Reviews & FAQs — then pick one of 61 website templates.",
     icon: "ListPlus",
   },
   {
@@ -143,7 +143,7 @@ export const ROADMAP = [
   },
   {
     phase: "Phase 2",
-    title: "62 Website Templates",
+    title: "61 Website Templates",
     description: "Complete designs for cafés, shops, salons, studios, resumes, weddings and more — each fits phones and desktops.",
     status: "live" as const,
   },
@@ -175,12 +175,12 @@ export const FAQS = [
   {
     question: "Is MiniSites free?",
     answer:
-      "Yes — 100% free with unlimited sections, unlimited links, 62 website templates, custom brand colour and font, QR codes, and real-time analytics.",
+      "Yes — 100% free with unlimited sections, unlimited links, 61 website templates, custom brand colour and font, QR codes, and real-time analytics.",
   },
   {
     question: "Will my website look good on phones and desktops?",
     answer:
-      "Yes. Every one of the 62 templates is built to fit both: menus fold into a phone menu, grids stack into one column, and you can check both views in the live preview before sharing.",
+      "Yes. Every one of the 61 templates is built to fit both: menus fold into a phone menu, grids stack into one column, and you can check both views in the live preview before sharing.",
   },
   {
     question: "Do I need coding or hosting setup?",
@@ -224,12 +224,11 @@ export const LINK_ICONS = [
   ...BRAND_ICON_NAMES,
 ];
 
-export const NAV_LINKS = [
-  { label: "Features", href: "/#features" },
-  { label: "Websites", href: "/websites" },
-  { label: "Showcase", href: "/showcase" },
+export const NAV_LINKS: { label: string; href: string; highlight?: boolean }[] = [
+  { label: "Features", href: "/features" },
   { label: "Templates", href: "/templates" },
+  { label: "Built with MiniSites", href: "/websites", highlight: true },
+  { label: "Founder Sites", href: "/showcase" },
   { label: "How it works", href: "/#how-it-works" },
-  { label: "FAQ", href: "/#faq" },
   { label: "Blog", href: "/blog" },
 ];

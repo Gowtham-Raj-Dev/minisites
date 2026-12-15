@@ -401,3 +401,9 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .site-marquee { animation: none; }
 }
+
+/* Founder Sites first screen: screenshot columns drift upwards. */
+@keyframes founder-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-50% - 6px)); }
+}

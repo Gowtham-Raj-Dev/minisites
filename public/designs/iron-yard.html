@@ -8,139 +8,353 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;700&display=swap">
 <style>
-/* Colours: change these to re-theme the page */
-:root { --hot: #ff4a12; --dark: #e03a08; --ink: #141210; --chalk: #f4f2ee; --steel: #cfcac2; --soft: #5f5a53; }
+/* Colours: change these to re-theme the page (hot = the orange, ink = the black) */
+:root { --hot: #ff4a12; --dark: #e03a08; --ink: #121110; --coal: #1d1b19; --chalk: #f4f2ee; --steel: #c9c3ba; --soft: #5f5a53; --line: #34302c; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--chalk); color: var(--ink); font: 400 18px/1.5 Barlow, system-ui, sans-serif; overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { margin: 0; background: var(--chalk); color: var(--ink); font: 400 18px/1.5 Barlow, system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 h1, h2, h3, p { margin: 0; }
-h1, h2, .big { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1; text-transform: uppercase; }
-h2 { font-size: clamp(42px, 7vw, 92px); }
+h1, h2, h3, .big { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: .95; text-transform: uppercase; letter-spacing: .005em; }
+h2 { font-size: clamp(52px, 8vw, 120px); }
+h2 em { font-style: normal; color: var(--hot); }
 a { color: inherit; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
 .wrap { max-width: 1280px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 44px); }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 4px 28px; background: var(--ink); color: #fff; font-weight: 700; font-size: 19px; text-decoration: none; border: 0; }
-.btn:hover { background: #39332d; }
+.kick { display: block; margin-bottom: 14px; font-weight: 700; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--hot); }
+.sec { padding-block: clamp(64px, 9vw, 120px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 4px 28px; border: 2px solid var(--ink); background: var(--ink); color: #fff; font-weight: 700; font-size: 18px; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; transition: background .15s, color .15s, border-color .15s; }
+.btn:hover { background: #3a332d; border-color: #3a332d; }
+.btn.hot { background: var(--hot); border-color: var(--hot); color: var(--ink); }
+.btn.hot:hover { background: #fff; border-color: #fff; }
+.btn.ghost { background: transparent; border-color: #fff; color: #fff; }
+.btn.ghost:hover { background: #fff; color: var(--ink); }
+.ph { overflow: hidden; background: var(--coal); }
+.ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 
-/* First screen */
-.hero { position: relative; background: var(--hot); overflow: clip; }
-.top { display: flex; align-items: center; justify-content: space-between; padding-block: 14px; position: relative; z-index: 2; }
-.top .big { font-size: 28px; }
-.top nav { display: flex; gap: 24px; }
-.top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: none; }
-.top nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-.hero h1 { position: relative; z-index: 2; font-size: clamp(84px, 20.5vw, 320px); line-height: .9; letter-spacing: -.01em; margin-top: 6px; white-space: nowrap; color: #fff; }
-.shot { position: relative; margin-top: clamp(-190px, -9.6vw, -34px); background: var(--ink); }
-.shot img { width: 100%; height: clamp(360px, 46vw, 640px); object-fit: cover; object-position: 50% 62%; filter: grayscale(1) contrast(1.15); mix-blend-mode: normal; opacity: .9; }
-.tag { position: absolute; z-index: 2; right: clamp(18px, 4vw, 44px); bottom: clamp(18px, 4vw, 44px); width: min(440px, calc(100% - 36px)); background: #fff; padding: 24px 26px 26px; }
-.tag p { margin-bottom: 18px; font-size: 20px; font-weight: 500; line-height: 1.35; }
+/* Top bar */
+.head { position: sticky; top: 0; z-index: 20; background: var(--ink); color: #fff; border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 66px; }
+.top .big { font-size: 30px; text-decoration: none; }
+.top .big span { color: var(--hot); }
+.top nav { display: flex; align-items: center; gap: 4px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: .04em; text-decoration: none; }
+.top nav a:hover { color: var(--hot); }
+.top nav .btn { min-height: 46px; margin-left: 10px; padding: 0 18px; font-size: 15px; }
+
+/* Hero */
+.hero { position: relative; min-height: min(calc(100vh - 66px), 860px); display: grid; align-items: end; color: #fff; background: var(--ink) url("/designs/img/deadlift.webp") 68% 50% / cover; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #121110f5 0%, #121110c8 42%, #12111040 75%), linear-gradient(#12111000 55%, #121110e0); }
+.hero .wrap { position: relative; width: 100%; padding-block: 70px clamp(44px, 6vw, 80px); }
+.hero h1 { font-size: clamp(104px, 18.5vw, 272px); line-height: .82; }
+.hero h1 span { display: block; color: var(--hot); }
+.hero p { max-width: 27em; margin-top: 26px; font-size: 21px; font-weight: 500; color: #e7e2db; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.strip { overflow: hidden; background: var(--hot); color: var(--ink); white-space: nowrap; border-block: 2px solid var(--ink); }
+.strip div { display: inline-flex; gap: 38px; padding: 16px 0; font-family: Anton, Impact, sans-serif; font-size: clamp(24px, 2.6vw, 34px); text-transform: uppercase; animation: run 28s linear infinite; }
+.strip b { font-weight: 400; }
+.strip i { font-style: normal; opacity: .45; }
+@keyframes run { to { transform: translateX(-50%); } }
+
+/* The yard */
+.yard .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(30px, 5vw, 70px); align-items: center; }
+.yard .ph { aspect-ratio: 5 / 4; }
+.yard p.lead { margin-top: 22px; font-size: 20px; color: var(--soft); }
+.nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 30px; }
+.nums div { padding: 16px 0; border-top: 3px solid var(--ink); }
+.nums b { display: block; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(40px, 4.4vw, 58px); line-height: 1; }
+.nums span { font-weight: 500; color: var(--soft); }
+
+/* Programmes */
+.progs { background: var(--ink); color: #fff; }
+.progs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 50px; }
+.progs-head p { max-width: 26em; color: var(--steel); font-size: 19px; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 46px; }
+.card { position: relative; display: flex; flex-direction: column; justify-content: end; min-height: 460px; padding: 22px; overflow: hidden; background: var(--coal); }
+.card img { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) contrast(1.05); transition: transform .5s, filter .3s; }
+.card::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(#12111000 12%, #121110a8 46%, #121110f4 74%); }
+.card > * { position: relative; z-index: 2; }
+.card small { align-self: start; margin-bottom: 12px; padding: 4px 10px; background: var(--hot); color: var(--ink); font-weight: 700; font-size: 13.5px; letter-spacing: .1em; text-transform: uppercase; }
+.card h3 { font-size: 40px; }
+.card p { margin-top: 8px; color: #ddd7cf; font-size: 16.5px; }
+.card:hover img { transform: scale(1.06); filter: none; }
 
 /* Plate calculator */
-.calc { padding-block: clamp(54px, 8vw, 110px); }
-.calc > .wrap > p { margin-top: 12px; max-width: 34em; font-size: 20px; color: var(--soft); }
-.bar { display: flex; align-items: center; height: 250px; margin: 26px 0 8px; }
-.sleeve { flex: 1; height: 16px; background: linear-gradient(#f0ede7, #a49d92); }
-.grip { flex: 0 0 34%; height: 12px; background: linear-gradient(#f0ede7, #a49d92); }
-.collar { flex: none; width: 13px; height: 38px; border-radius: 3px; background: #8f877b; }
-.plates { display: flex; align-items: center; gap: 3px; }
+.calc { position: relative; color: #fff; background: var(--ink) url("/designs/img/gym-dumbbells.webp") 50% 50% / cover; }
+.calc::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#121110e8, #121110d0 50%, #121110f2); }
+.calc .wrap { position: relative; }
+.calc .lead { max-width: 32em; margin-top: 16px; font-size: 20px; color: var(--steel); }
+.rack { position: relative; margin-top: 34px; padding: 10px 0; }
+.bar { display: flex; align-items: center; justify-content: center; height: 260px; }
+.sleeve { flex: 1 1 0; max-width: 150px; height: 18px; border-radius: 3px; background: linear-gradient(#f4f2ee, #8d877e 70%, #4c4842); }
+.grip { flex: 0 1 38%; height: 13px; background: repeating-linear-gradient(90deg, #d9d5ce 0 3px, #a6a097 3px 5px); box-shadow: inset 0 -4px 0 #0000002e; }
+.collar { flex: none; width: 14px; height: 42px; border-radius: 3px; background: linear-gradient(#e9e6e1, #7c766d); }
+.plates { display: flex; align-items: center; gap: 2px; }
 .plates.l { flex-direction: row-reverse; }
-.plate { display: grid; place-items: center; width: clamp(18px, 3vw, 36px); border-radius: 6px; color: #fff; font-weight: 700; font-size: clamp(12px, 1.3vw, 16px); box-shadow: inset -5px 0 0 rgb(0 0 0 / .18); animation: on .25s ease-out; }
-@keyframes on { from { transform: translateY(-26px); opacity: 0; } }
-.ctl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 34px; align-items: center; }
-.ctl output { font-family: Anton, sans-serif; font-size: clamp(54px, 7vw, 92px); line-height: 1; min-width: 3.2em; }
+.plate { display: grid; place-items: center; width: clamp(18px, 2.6vw, 34px); border-radius: 5px; color: #fff; font-weight: 700; font-size: clamp(11px, 1.2vw, 15px); writing-mode: vertical-rl; text-orientation: mixed; box-shadow: inset 4px 0 0 #ffffff30, inset -6px 0 0 #00000040, 0 6px 14px #0007; animation: on .25s ease-out; }
+@keyframes on { from { transform: translateY(-30px); opacity: 0; } }
+.ctl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 40px; align-items: center; padding-top: 26px; border-top: 2px solid var(--line); }
+.ctl output { font-family: Anton, Impact, sans-serif; font-size: clamp(64px, 8vw, 110px); line-height: 1; min-width: 3.3em; color: var(--hot); }
 .ctl input { width: 100%; height: 44px; accent-color: var(--hot); }
 .ctl p { grid-column: 1 / -1; font-weight: 500; font-size: 20px; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.quick button { min-height: 44px; padding: 0 16px; border: 2px solid #5a534c; background: none; font-weight: 700; }
+.quick button:hover { border-color: var(--hot); color: var(--hot); }
 
 /* Timetable */
-.time { background: var(--ink); color: #fff; padding-block: clamp(54px, 8vw, 110px); }
-.days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 30px; }
-.days button { min-height: 54px; border: 0; border-bottom: 5px solid #453e37; background: none; font-weight: 700; font-size: 19px; }
-.days [aria-pressed=true] { border-color: var(--hot); background: var(--hot); color: var(--ink); }
-.slots { margin: 10px 0 0; padding: 0; list-style: none; }
-.slots li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 4px 26px; align-items: baseline; padding: 19px 0; border-bottom: 1px solid #453e37; }
-.slots b { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; }
-.slots time { font-size: 20px; color: var(--hot); font-weight: 700; }
-.slots span { color: var(--steel); }
+.time .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(30px, 5vw, 70px); align-items: start; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 30px; border: 2px solid var(--ink); }
+.days button { min-height: 54px; border: 0; border-right: 2px solid var(--ink); background: #fff; font-weight: 700; font-size: 17px; text-transform: uppercase; }
+.days button:last-child { border-right: 0; }
+.days button:hover { background: #ffe1d6; }
+.days [aria-pressed=true] { background: var(--ink); color: var(--hot); }
+.slots { margin: 0; padding: 0; list-style: none; }
+.slots li { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 2px 20px; align-items: center; padding: 18px 0; border-bottom: 2px solid #dcd7cf; }
+.slots time { font-family: Anton, Impact, sans-serif; font-size: 26px; color: var(--dark); }
+.slots b { display: block; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.05; text-transform: uppercase; }
+.slots span { color: var(--soft); font-weight: 500; font-size: 16px; }
+.slots a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); font-weight: 700; font-size: 15px; text-transform: uppercase; text-decoration: none; }
+.slots a:hover { background: var(--ink); color: #fff; }
+.time .ph { position: sticky; top: 90px; aspect-ratio: 4 / 5; }
+.time .ph figcaption { position: absolute; left: 0; bottom: 0; padding: 12px 16px; background: var(--hot); font-weight: 700; }
+
+/* Gallery */
+.gal { display: grid; grid-template-columns: 1.1fr 1fr 1fr; grid-template-rows: repeat(2, clamp(200px, 22vw, 300px)); gap: 10px; }
+.gal .ph:first-child { grid-row: span 2; }
+.gal .ph:hover img { transform: scale(1.05); }
+
+/* Reviews */
+.proof { background: var(--hot); }
+.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
+.quotes figure { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; margin: 0; padding: 28px; background: var(--ink); color: #fff; }
+.quotes blockquote { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.45; }
+.quotes figcaption { font-weight: 700; }
+.quotes figcaption span { display: block; color: var(--steel); font-weight: 400; font-size: 15.5px; }
+.rating { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-top: 28px; font-weight: 700; font-size: 19px; }
+.rating b { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 64px; line-height: 1; }
 
 /* Prices */
-.pay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--hot); }
-.pay img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; filter: grayscale(1) contrast(1.1); }
-.pay > div { padding: clamp(40px, 6vw, 90px) clamp(18px, 4vw, 64px); }
-.pay dl { margin: 26px 0 30px; }
-.pay dl div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; padding: 14px 0; border-top: 3px solid var(--ink); }
-.pay dt { font-size: 21px; font-weight: 700; }
-.pay dd { margin: 0; font-family: Anton, sans-serif; font-size: 36px; line-height: 1.2; }
-footer { background: var(--ink); color: var(--steel); padding: 28px 0 88px; }
+.pay .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(30px, 5vw, 60px); align-items: stretch; }
+.pay .ph { min-height: 380px; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 34px; }
+.plan { display: flex; flex-direction: column; gap: 6px; padding: 26px 22px; border: 3px solid var(--ink); background: #fff; }
+.plan.best { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: 8px 8px 0 var(--hot); }
+.plan h3 { font-family: Barlow, sans-serif; font-weight: 700; font-size: 17px; letter-spacing: .08em; }
+.plan strong { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(46px, 4.2vw, 58px); line-height: 1.05; }
+.plan strong small { display: block; margin-bottom: 4px; font-family: Barlow, sans-serif; font-size: 16px; line-height: 1.2; font-weight: 500; color: var(--soft); }
+.plan.best strong small, .plan.best p { color: var(--steel); }
+.plan p { color: var(--soft); font-size: 16.5px; }
+.plan ul { margin: 10px 0 0; padding: 0; list-style: none; font-size: 16px; font-weight: 500; }
+.plan li { padding: 7px 0; border-top: 1px solid #d9d4cc; }
+.plan.best li { border-color: var(--line); }
+.note { margin-top: 18px; font-weight: 500; color: var(--soft); }
+
+/* Visit */
+.visit { background: var(--ink); color: #fff; }
+.visit .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(30px, 5vw, 70px); align-items: center; }
+.visit .ph { aspect-ratio: 4 / 3; }
+.info { margin: 30px 0 0; }
+.info div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+.info dt { font-weight: 700; color: var(--hot); text-transform: uppercase; letter-spacing: .08em; font-size: 15px; padding-top: 3px; }
+.info dd { margin: 0; color: #e3ded7; }
+.info a { text-underline-offset: 4px; }
+footer { padding: 26px 0 90px; background: #0a0908; color: #8f8980; font-size: 15.5px; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; }
 
-@media (max-width: 760px) {
-  .top nav a:not(:last-child) { display: none; }
-  .shot img { height: 560px; object-position: 40% 50%; }
-  .pay { grid-template-columns: minmax(0, 1fr); }
-  .bar { height: 232px; }
-  .grip { flex-basis: 18%; }
-  .ctl { grid-template-columns: minmax(0, 1fr); }
-  .slots li { grid-template-columns: minmax(0, 1fr) auto; }
-  .slots b { grid-row: 2; }
-  .slots span { grid-area: 1 / 2; }
-  .days button { font-size: 16px; }
+@media (max-width: 1000px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { min-height: 380px; }
+  .quotes { grid-template-columns: minmax(0, 1fr); }
+  .pay .wrap { grid-template-columns: minmax(0, 1fr); }
+  .pay .ph { min-height: 0; aspect-ratio: 16 / 9; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+@media (max-width: 800px) {
+  .top nav a:not(.btn) { display: none; }
+  .yard .wrap, .time .wrap, .visit .wrap { grid-template-columns: minmax(0, 1fr); }
+  .time .ph { position: relative; top: 0; aspect-ratio: 16 / 10; order: -1; }
+  .plans { grid-template-columns: minmax(0, 1fr); }
+  .plan.best { box-shadow: 6px 6px 0 var(--hot); margin-right: 6px; }
+  .gal { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 180px); }
+  .gal .ph:first-child { grid-row: span 2; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .top .big { font-size: 26px; }
+  .top nav .btn { margin-left: 0; padding: 0 14px; }
+  .hero { min-height: 720px; background-position: 70% 50%; }
+  .hero::before { background: linear-gradient(#12111090, #121110b0 40%, #121110f2 78%); }
+  .hero p { font-size: 18px; }
+  .acts .btn { flex: 1 1 100%; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .card { min-height: 300px; }
+  .bar { height: 200px; }
+  .sleeve { max-width: 40px; }
+  .grip { flex-basis: 16%; }
+  .plate { width: 15px; font-size: 0; border-radius: 3px; }
+  .ctl { grid-template-columns: minmax(0, 1fr); }
+  .days button { font-size: 14px; }
+  .slots li { grid-template-columns: minmax(0, 1fr) auto; }
+  .slots time { font-size: 22px; }
+  .slots li > div { grid-row: 2; grid-column: 1 / -1; }
+  .slots a { grid-area: 1 / 2; }
+  .info div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 
+<header class="head">
+  <div class="wrap top">
+    <a class="big" href="#">Iron <span>Yard</span></a>
+    <nav aria-label="Main"><a href="#programmes">Train</a><a href="#plates">Plate maths</a><a href="#time">Timetable</a><a href="#pay">Prices</a><a class="btn hot" href="https://wa.me/919876543210?text=Hi%20Iron%20Yard%2C%20I%20want%20to%20try%20a%20free%20week" target="_blank" rel="noopener">Free week</a></nav>
+  </div>
+</header>
+
 <section class="hero">
   <div class="wrap">
-    <div class="top"><span class="big">Iron Yard</span><nav aria-label="Main"><a href="#plates">Plate maths</a><a href="#time">Timetable</a><a href="#pay">Join</a></nav></div>
-    <h1>Lift heavy</h1>
-  </div>
-  <div class="shot"><img src="/designs/img/deadlift.webp" alt="Lifter setting up a deadlift">
-    <div class="tag"><p>A barbell gym in Coimbatore. Six racks, four platforms, one coach who learns your name. First week free.</p><a class="btn" href="https://wa.me/919876543210?text=Hi%2C%20I%20want%20to%20try%20a%20free%20week" target="_blank" rel="noopener">Start the free week</a></div></div>
-</section>
-
-<section class="calc" id="plates">
-  <div class="wrap">
-    <h2>Plate maths</h2>
-    <p>Slide to the weight on your programme. We load the bar for you.</p>
-    <div class="bar" aria-hidden="true"><div class="sleeve"></div><div class="plates l" id="l"></div><div class="collar"></div><div class="grip"></div><div class="collar"></div><div class="plates" id="r"></div><div class="sleeve"></div></div>
-    <div class="ctl"><output id="kg" for="w"></output><input id="w" type="range" min="20" max="260" step="2.5" value="142.5" aria-label="Total weight in kilograms"><p id="say"></p></div>
+    <span class="kick">Barbell gym, Coimbatore</span>
+    <h1>Lift <span>heavy.</span></h1>
+    <p>Six racks, four platforms and one coach who learns your name. Real barbells, chalk allowed, and no mirrors to pose in.</p>
+    <div class="acts"><a class="btn hot" href="https://wa.me/919876543210?text=Hi%20Iron%20Yard%2C%20I%20want%20to%20try%20a%20free%20week" target="_blank" rel="noopener">Start the free week</a><a class="btn ghost" href="#time">See the timetable</a></div>
   </div>
 </section>
 
-<section class="time" id="time">
-  <div class="wrap"><h2>This week</h2><div class="days" id="days" role="group" aria-label="Choose a day"></div><ul class="slots" id="slots"></ul></div>
-</section>
+<div class="strip" aria-hidden="true"><div><b>6 racks</b><i>/</i><b>4 platforms</b><i>/</i><b>Open 5 am</b><i>/</i><b>First week free</b><i>/</i><b>No joining fee</b><i>/</i><b>6 racks</b><i>/</i><b>4 platforms</b><i>/</i><b>Open 5 am</b><i>/</i><b>First week free</b><i>/</i><b>No joining fee</b><i>/</i></div></div>
 
-<section class="pay" id="pay">
-  <img src="/designs/img/dumbbells.webp" loading="lazy" alt="Hands picking up dumbbells">
-  <div>
-    <h2>No joining fee</h2>
-    <dl><div><dt>Open gym, per month</dt><dd>₹1,800</dd></div><div><dt>Open gym and classes</dt><dd>₹2,600</dd></div><div><dt>One to one, 8 sessions</dt><dd>₹7,200</dd></div></dl>
-    <a class="btn" href="https://wa.me/919876543210" target="_blank" rel="noopener">Message +91 98765 43210</a>
-  </div>
-</section>
-<footer><div class="wrap"><span>Iron Yard, 41 Avinashi Road, Coimbatore</span><span>5 am to 10 pm, closed on Sunday afternoon</span><a href="mailto:hello@example.com" target="_self">hello@example.com</a></div></footer>
+<main>
+  <section class="sec yard" id="yard">
+    <div class="wrap">
+      <div class="ph"><img src="/designs/img/gym-floor.webp" loading="lazy" alt="Barbells and plates on the gym floor"></div>
+      <div>
+        <span class="kick">The yard</span>
+        <h2>No fluff. <em>Just iron.</em></h2>
+        <p class="lead">Iron Yard is 4,000 sq ft of rubber floor on Avinashi Road. No loud music videos, no supplement shelf. You come in, a coach checks your plan, and you lift.</p>
+        <div class="nums">
+          <div><b>640</b><span>members training now</span></div>
+          <div><b>3</b><span>full-time coaches</span></div>
+          <div><b>11 yrs</b><span>on Avinashi Road</span></div>
+          <div><b>4.8</b><span>on Google, 520 reviews</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec progs" id="programmes">
+    <div class="wrap">
+      <div class="progs-head"><div><span class="kick">Train with us</span><h2>Pick your <em>fight</em></h2></div><p>Every plan starts with a 30-minute check: how you move, what hurts, and what you want in six months.</p></div>
+      <div class="cards">
+        <article class="card"><img src="/designs/img/weights.webp" loading="lazy" alt="Rows of dumbbells and racks"><small>Most popular</small><h3>Strength</h3><p>Squat, bench and deadlift, three days a week, written for you each month.</p></article>
+        <article class="card"><img src="/designs/img/gym-class.webp" loading="lazy" alt="Members swinging kettlebells in a group class"><small>Group</small><h3>Conditioning</h3><p>40 minutes of kettlebells, sled and carries. Hard, short, done before breakfast.</p></article>
+        <article class="card"><img src="/designs/img/boxing-bag.webp" loading="lazy" alt="Man hitting a heavy boxing bag"><small>Evenings</small><h3>Boxing</h3><p>Pad work and bag rounds with Coach Imran. Gloves and wraps provided.</p></article>
+        <article class="card"><img src="/designs/img/run-track.webp" loading="lazy" alt="Running track lane numbers"><small>Saturdays</small><h3>Run club</h3><p>5 km and 10 km groups at the Nehru Stadium track, 6 am sharp.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec calc" id="plates">
+    <div class="wrap">
+      <span class="kick">Plate maths</span>
+      <h2>Load the bar</h2>
+      <p class="lead">Slide to the weight on your programme. We show you which plates go on each side, so you never do sums between sets.</p>
+      <div class="rack" aria-hidden="true"><div class="bar"><div class="sleeve"></div><div class="plates l" id="l"></div><div class="collar"></div><div class="grip"></div><div class="collar"></div><div class="plates" id="r"></div><div class="sleeve"></div></div></div>
+      <div class="ctl"><output id="kg" for="w"></output><div><input id="w" type="range" min="20" max="260" step="2.5" value="142.5" aria-label="Total weight in kilograms"><div class="quick" id="quick"></div></div><p id="say" aria-live="polite"></p></div>
+    </div>
+  </section>
+
+  <section class="sec time" id="time">
+    <div class="wrap">
+      <div>
+        <span class="kick">Class timetable</span>
+        <h2>This <em>week</em></h2>
+        <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+        <ul class="slots" id="slots"></ul>
+      </div>
+      <figure class="ph" style="margin:0"><img src="/designs/img/pullups.webp" loading="lazy" alt="Member doing pull-ups on an outdoor bar"><figcaption>Open gym 5 am to 10 pm</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec" id="gallery" style="padding-top:0">
+    <div class="wrap">
+      <div class="gal">
+        <div class="ph"><img src="/designs/img/gym-machines.webp" loading="lazy" alt="Cable machines and racks inside the gym"></div>
+        <div class="ph"><img src="/designs/img/gym-bikes.webp" loading="lazy" alt="Air bikes and a squat rack in a bright room"></div>
+        <div class="ph"><img src="/designs/img/kettlebells.webp" loading="lazy" alt="Close-up of iron kettlebells"></div>
+        <div class="ph"><img src="/designs/img/marathon.webp" loading="lazy" alt="Club runners at a city marathon"></div>
+        <div class="ph"><img src="/designs/img/sneaker-steps.webp" loading="lazy" alt="Running shoes on concrete steps"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec proof" id="reviews">
+    <div class="wrap">
+      <span class="kick" style="color:var(--ink)">Members</span>
+      <h2>They came for a week</h2>
+      <div class="rating"><b>4.8</b><span>average from 520 Google reviews</span></div>
+      <div class="quotes">
+        <figure><blockquote>&ldquo;I walked in unable to do one push-up. Fourteen months later I pulled 120 kg. Divya never let me skip the warm-up.&rdquo;</blockquote><figcaption>Nivetha S.<span>Peelamedu, member since 2025</span></figcaption></figure>
+        <figure><blockquote>&ldquo;Clean racks, plates go back where they belong, and the 6 am crowd actually lifts. Best gym on Avinashi Road.&rdquo;</blockquote><figcaption>Pradeep R.<span>Gandhipuram, member since 2022</span></figcaption></figure>
+        <figure><blockquote>&ldquo;My back pain from the desk job is gone. The coaches fixed my deadlift form in the first free week.&rdquo;</blockquote><figcaption>Arif M.<span>Saibaba Colony, member since 2024</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec pay" id="pay">
+    <div class="wrap">
+      <div class="ph"><img src="/designs/img/dumbbells.webp" loading="lazy" alt="Hands gripping heavy dumbbells"></div>
+      <div>
+        <span class="kick">Membership</span>
+        <h2>No joining <em>fee</em></h2>
+        <div class="plans">
+          <article class="plan"><h3>Open gym</h3><strong>&#8377;1,800<small> /month</small></strong><p>All equipment, 5 am to 10 pm.</p><ul><li>Starting plan from a coach</li><li>Locker and shower</li></ul></article>
+          <article class="plan best"><h3>Gym + classes</h3><strong>&#8377;2,600<small> /month</small></strong><p>Everything, every class.</p><ul><li>All group classes</li><li>Monthly programme update</li><li>Run club on Saturday</li></ul></article>
+          <article class="plan"><h3>One to one</h3><strong>&#8377;7,200<small> /8 sessions</small></strong><p>A coach, just for you.</p><ul><li>Form video review</li><li>Diet check every 2 weeks</li></ul></article>
+        </div>
+        <p class="note">Pay for three months and get the fourth free. Students get 15% off with college ID.</p>
+        <div class="acts"><a class="btn hot" href="https://wa.me/919876543210?text=Hi%20Iron%20Yard%2C%20I%20want%20to%20try%20a%20free%20week" target="_blank" rel="noopener">Book my free week</a><a class="btn" href="tel:+919876543210">Call +91 98765 43210</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec visit" id="visit">
+    <div class="wrap">
+      <div>
+        <span class="kick">Find the yard</span>
+        <h2>Come <em>lift</em> with us</h2>
+        <dl class="info">
+          <div><dt>Address</dt><dd>41 Avinashi Road, Peelamedu, Coimbatore 641004<br><a href="https://maps.google.com/?q=Avinashi+Road+Peelamedu+Coimbatore" target="_blank" rel="noopener">Open in Google Maps</a></dd></div>
+          <div><dt>Hours</dt><dd>Monday to Saturday, 5 am to 10 pm<br>Sunday, 6 am to 12 noon</dd></div>
+          <div><dt>Contact</dt><dd><a href="tel:+919876543210">+91 98765 43210</a><br><a href="mailto:hello@example.com" target="_self">hello@example.com</a></dd></div>
+        </dl>
+        <div class="acts"><a class="btn hot" href="https://wa.me/919876543210" target="_blank" rel="noopener">WhatsApp us</a><a class="btn ghost" href="mailto:hello@example.com" target="_self">Email</a></div>
+      </div>
+      <div class="ph"><img src="/designs/img/gym-wall.webp" loading="lazy" alt="Loaded barbell in front of a Strength wall sign"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>&copy; 2026 Iron Yard, Coimbatore</span><span>Parking for bikes and cars at the back gate</span></div></footer>
 
 <script>
 {
   /* Timetable: [time, class, coach] for each day */
   const week = {
-    Mon: [["6:00 am", "Squat and press", "Coach Vel"], ["7:30 am", "Beginners’ barbell", "Coach Divya"], ["6:30 pm", "Conditioning, 40 minutes", "Coach Vel"]],
-    Tue: [["6:00 am", "Open platform", "No coach"], ["5:30 pm", "Women’s strength", "Coach Divya"], ["7:00 pm", "Olympic lifting", "Coach Imran"]],
-    Wed: [["6:00 am", "Bench and row", "Coach Vel"], ["7:30 am", "Beginners’ barbell", "Coach Divya"], ["6:30 pm", "Sled and carry", "Coach Imran"]],
-    Thu: [["6:00 am", "Mobility, 30 minutes", "Coach Divya"], ["5:30 pm", "Women’s strength", "Coach Divya"], ["7:00 pm", "Olympic lifting", "Coach Imran"]],
-    Fri: [["6:00 am", "Deadlift day", "Coach Vel"], ["7:30 am", "Beginners’ barbell", "Coach Divya"], ["6:30 pm", "Conditioning, 40 minutes", "Coach Vel"]],
-    Sat: [["7:00 am", "Team workout", "Everyone"], ["9:00 am", "Teens, 13 to 17", "Coach Imran"], ["5:00 pm", "Max out, with spotters", "Coach Vel"]],
+    Mon: [["6:00 am", "Squat and press", "Coach Vel"], ["7:30 am", "Beginners' barbell", "Coach Divya"], ["6:30 pm", "Conditioning, 40 min", "Coach Vel"], ["7:30 pm", "Boxing", "Coach Imran"]],
+    Tue: [["6:00 am", "Open platform", "No coach"], ["5:30 pm", "Women's strength", "Coach Divya"], ["7:00 pm", "Olympic lifting", "Coach Imran"]],
+    Wed: [["6:00 am", "Bench and row", "Coach Vel"], ["7:30 am", "Beginners' barbell", "Coach Divya"], ["6:30 pm", "Sled and carry", "Coach Imran"], ["7:30 pm", "Boxing", "Coach Imran"]],
+    Thu: [["6:00 am", "Mobility, 30 min", "Coach Divya"], ["5:30 pm", "Women's strength", "Coach Divya"], ["7:00 pm", "Olympic lifting", "Coach Imran"]],
+    Fri: [["6:00 am", "Deadlift day", "Coach Vel"], ["7:30 am", "Beginners' barbell", "Coach Divya"], ["6:30 pm", "Conditioning, 40 min", "Coach Vel"], ["7:30 pm", "Boxing", "Coach Imran"]],
+    Sat: [["6:00 am", "Run club, Nehru Stadium", "Coach Vel"], ["8:00 am", "Team workout", "Everyone"], ["10:00 am", "Teens, 13 to 17", "Coach Imran"], ["5:00 pm", "Max out, with spotters", "Coach Vel"]],
+    Sun: [["7:00 am", "Open gym only", "Closes 12 noon"]],
   };
-  /* Plates: kg, height in %, colour */
-  const kinds = [[25, 96, "#d3222a"], [20, 96, "#1c59c9"], [15, 84, "#d79a00"], [10, 70, "#1b8a43"], [5, 50, "#4a4641"], [2.5, 40, "#8c857b"], [1.25, 32, "#b0a89d"]];
+  /* Plates: kg, height in px, colour */
+  const kinds = [[25, 220, "#d3222a"], [20, 220, "#1c59c9"], [15, 190, "#e0a300"], [10, 160, "#1b8a43"], [5, 112, "#3f3b37"], [2.5, 88, "#8c857b"], [1.25, 72, "#b5ada2"]];
   const $ = (id) => document.getElementById(id);
   const add = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const small = matchMedia("(max-width: 560px)").matches;
 
   const load = () => {
     const total = Number($("w").value);
@@ -149,22 +363,40 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     for (const k of kinds) while (side >= k[0] - 0.001) { on.push(k); side -= k[0]; }
     for (const id of ["l", "r"]) $(id).replaceChildren(...on.map(([kg, h, c]) => {
       const p = add("div", kg >= 5 ? kg : "");
-      p.className = "plate"; p.style.height = `${h * 2.2}px`; p.style.background = c;
-      if (kg < 5) p.style.width = "12px";
+      p.className = "plate";
+      p.style.height = `${small ? h * .78 : h}px`;
+      p.style.background = c;
+      if (kg < 5) p.style.width = "11px";
       return p;
     }));
     $("kg").textContent = `${total} kg`;
-    $("say").textContent = on.length ? `Each side: ${on.map((k) => k[0]).join(" + ")}. The bar is 20.` : "Just the bar. Everyone starts here.";
+    $("say").textContent = on.length ? `Each side: ${on.map((k) => k[0]).join(" + ")} kg. The bar is 20 kg.` : "Just the bar, 20 kg. Everyone starts here.";
   };
   $("w").addEventListener("input", load);
+  [60, 100, 142.5, 180, 220].forEach((kg) => {
+    const b = add("button", `${kg} kg`);
+    b.type = "button";
+    b.addEventListener("click", () => { $("w").value = kg; load(); });
+    $("quick").append(b);
+  });
   load();
 
   const show = (day) => {
-    $("slots").replaceChildren(...week[day].map(([t, name, coach]) => { const li = document.createElement("li"); li.append(add("time", t), add("b", name), add("span", coach)); return li; }));
+    $("slots").replaceChildren(...week[day].map(([t, name, coach]) => {
+      const li = document.createElement("li");
+      const d = document.createElement("div");
+      d.append(add("b", name), add("span", coach));
+      const a = add("a", "Book");
+      a.href = `https://wa.me/919876543210?text=${encodeURIComponent(`Hi Iron Yard, please book me for ${name} on ${day} at ${t}`)}`;
+      a.target = "_blank"; a.rel = "noopener";
+      a.setAttribute("aria-label", `Book ${name} at ${t}`);
+      li.append(add("time", t), d, a);
+      return li;
+    }));
     [...$("days").children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === day));
   };
   Object.keys(week).forEach((d) => { const b = add("button", d); b.type = "button"; b.addEventListener("click", () => show(d)); $("days").append(b); });
-  show(Object.keys(week)[Math.max(0, new Date().getDay() - 1)]);
+  show(Object.keys(week)[(new Date().getDay() + 6) % 7]);
 }
 </script>
 </body>

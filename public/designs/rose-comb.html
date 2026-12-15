@@ -8,130 +8,253 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Gilda+Display&display=swap">
 <style>
-/* Colours: change these to re-theme the page */
-:root { --pink: #e3a9b6; --blush: #fbe9ec; --wine: #4d0f2a; --wine-2: #6f1b40; --rose: #c22f5d; --ink: #2d0a1a; --white: #ffffff; }
+/* Colours: change these to re-theme the page (pink = hero wall, wine = dark panels, rose = chosen things) */
+:root { --pink: #e3a9b6; --blush: #fbe9ec; --wine: #4d0f2a; --wine-2: #6f1b40; --rose: #c22f5d; --ink: #2d0a1a; --soft: #7c5262; --white: #ffffff; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body { margin: 0; background: var(--white); color: var(--ink); font: 400 17.5px/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
 img { display: block; max-width: 100%; }
 h1, h2, h3, p { margin: 0; }
-h1, h2 { font-family: "Gilda Display", Georgia, serif; font-weight: 400; line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
-h2 { font-size: clamp(38px, 5.4vw, 70px); }
+h1, h2, h3 { font-family: "Gilda Display", Georgia, serif; font-weight: 400; line-height: 1.02; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font-size: clamp(38px, 5.2vw, 66px); }
 a { color: inherit; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; border-radius: 6px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
-.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 54px; padding: 4px 30px; border: 0; border-radius: 99px; background: var(--wine); color: #fff; font-weight: 700; text-decoration: none; }
-.btn:hover { background: var(--wine-2); }
+.sec { padding-block: clamp(60px, 8vw, 110px); }
+.kick { display: block; margin-bottom: 12px; color: var(--rose); font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
+.lead { margin-top: 16px; max-width: 32em; color: var(--soft); font-size: 19px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 54px; padding: 4px 30px; border: 0; border-radius: 99px; background: var(--wine); color: #fff; font-weight: 700; text-decoration: none; transition: background .2s, transform .2s; }
+.btn:hover { background: var(--wine-2); transform: translateY(-1px); }
+.btn.line { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn.line:hover { background: rgba(255,255,255,.3); }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 9; background: rgba(251,233,236,.92); backdrop-filter: blur(10px); border-bottom: 1px solid #efd0d7; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 66px; }
+.top b { font: 400 27px/1 "Gilda Display", serif; }
+.top nav { display: flex; align-items: center; gap: 26px; font-weight: 500; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { color: var(--rose); }
+.top nav .btn { min-height: 44px; padding-inline: 20px; color: #fff; }
+.top nav .btn:hover { color: #fff; }
 
 /* First screen: the photo's own pink wall runs to the edge */
-.hero { position: relative; background: #dca0ae url("/designs/img/hair.webp") 62% 30% / cover; min-height: max(620px, 94vh); display: grid; grid-template-rows: auto 1fr; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; width: 100%; }
-.top b { font: 400 27px/1 "Gilda Display", serif; }
-.top nav { display: flex; gap: 26px; font-weight: 500; }
-.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
-.hero .say { align-self: center; width: 100%; }
-.hero h1 { font-size: clamp(60px, 7.9vw, 124px); line-height: .88; max-width: 5em; }
-.hero p { margin: 22px 0 28px; max-width: 22em; font-size: 20px; font-weight: 500; }
+.hero { position: relative; background: #dca0ae; overflow: clip; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 30%; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(227,169,182,.92) 0%, rgba(227,169,182,.55) 42%, rgba(227,169,182,0) 62%); }
+.hero .wrap { position: relative; z-index: 2; min-height: min(780px, 92vh); display: flex; flex-direction: column; justify-content: center; align-items: start; padding-block: 70px; }
+.hero h1 { font-size: clamp(60px, 7.9vw, 120px); line-height: .9; max-width: 5em; }
+.hero p { margin: 22px 0 30px; max-width: 22em; font-size: 20px; font-weight: 500; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+.chips span { padding: 8px 16px; border-radius: 99px; background: rgba(255,255,255,.7); font-weight: 500; font-size: 15.5px; }
+
+/* About */
+.about { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.about img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px; }
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.nums b { display: block; font: 400 46px/1 "Gilda Display", serif; color: var(--rose); }
+.nums span { color: var(--soft); font-size: 15.5px; }
 
 /* Booking */
-.book { background: var(--blush); padding-block: clamp(54px, 8vw, 104px); }
-.cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); margin-top: 34px; align-items: start; }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.tabs button { min-height: 46px; padding: 2px 20px; border: 1.5px solid #dfb4bf; border-radius: 99px; background: none; font-weight: 500; }
-.tabs [aria-pressed=true] { background: var(--rose); border-color: var(--rose); color: #fff; }
-.item { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 0 18px; align-items: center; padding: 15px 18px; margin-top: 8px; border-radius: 14px; background: #fff; cursor: pointer; }
-.item b { font-size: 19px; font-weight: 700; }
-.item small { grid-column: 1; font-size: 16px; color: #7c5262; }
+.book { background: var(--blush); }
+.cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 34px; }
+.cats button { position: relative; display: block; padding: 0; border: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--wine); text-align: left; color: #fff; }
+.cats img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.cats button:hover img { transform: scale(1.06); }
+.cats span { position: absolute; inset: auto 0 0; padding: 40px 14px 12px; background: linear-gradient(transparent, rgba(45,10,26,.85)); font: 400 23px/1.1 "Gilda Display", serif; }
+.cats small { display: block; font: 500 13.5px/1.3 Figtree, sans-serif; color: #f6d9e0; }
+.cats [aria-pressed=true] { box-shadow: 0 0 0 3px var(--blush), 0 0 0 6px var(--rose); }
+.cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); margin-top: 30px; align-items: start; }
+.list h3 { font-size: 30px; margin-bottom: 6px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 0 18px; align-items: center; padding: 15px 18px; margin-top: 8px; border-radius: 14px; background: #fff; cursor: pointer; transition: box-shadow .2s; }
+.item:hover { box-shadow: inset 0 0 0 1.5px #dfb4bf; }
+.item b { font-size: 18.5px; font-weight: 700; }
+.item small { grid-column: 1; font-size: 15.5px; color: var(--soft); }
 .item strong { grid-area: 1 / 2 / 3; font-size: 19px; font-weight: 500; }
 .item input { grid-area: 1 / 3 / 3; width: 26px; height: 26px; accent-color: var(--rose); cursor: pointer; }
 .item:has(:checked) { box-shadow: inset 0 0 0 2px var(--rose); }
-.bill { position: sticky; top: 20px; padding: clamp(24px, 3vw, 38px); border-radius: 22px; background: var(--wine); color: #fff; }
-.bill h3 { font: 400 32px/1.1 "Gilda Display", serif; }
-.bill ul { margin: 18px 0; padding: 0; list-style: none; min-height: 84px; }
+.bill { position: sticky; top: 86px; padding: clamp(22px, 3vw, 34px); border-radius: 22px; background: var(--wine); color: #fff; }
+.bill h3 { font-size: 32px; }
+.bill ul { margin: 14px 0; padding: 0; list-style: none; min-height: 60px; }
 .bill li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #7b3355; }
-.total { display: flex; align-items: baseline; justify-content: space-between; font-size: 18px; }
-.total strong { font: 400 46px/1.1 "Gilda Display", serif; }
-.days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 18px 0; }
-.days button { min-height: 62px; padding: 4px; border: 1.5px solid #8f4c6b; border-radius: 12px; background: none; line-height: 1.2; }
-.days small { display: block; font-size: 14px; }
-.days [aria-pressed=true] { background: #fff; border-color: #fff; color: var(--wine); font-weight: 700; }
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 17px; }
+.total strong { font: 400 44px/1.1 "Gilda Display", serif; }
+.bill p { margin-top: 16px; font-weight: 700; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: #f0cdd6; }
+.days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.days button, .slots button { min-height: 58px; padding: 4px; border: 1.5px solid #8f4c6b; border-radius: 12px; background: none; line-height: 1.2; transition: border-color .2s; }
+.days button:hover, .slots button:hover { border-color: #fff; }
+.days small { display: block; font-size: 13.5px; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 20px; }
+.slots button { min-height: 48px; font-size: 15px; }
+.days [aria-pressed=true], .slots [aria-pressed=true] { background: #fff; border-color: #fff; color: var(--wine); font-weight: 700; }
 .bill .btn { width: 100%; background: var(--pink); color: var(--ink); }
 .bill .btn:hover { background: #f1c3cd; }
 
+/* Work */
+.work { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 280px; grid-auto-flow: dense; gap: 12px; margin-top: 36px; }
+.work figure { position: relative; margin: 0; overflow: hidden; border-radius: 16px; }
+.work img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.work figure:hover img { transform: scale(1.05); }
+.work figcaption { position: absolute; left: 10px; bottom: 10px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.9); font-size: 14px; font-weight: 500; }
+.work .tall { grid-row: span 2; }
+.work .wide { grid-column: span 2; }
+
 /* People */
-.team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--wine); color: #fff; }
-.team > img { width: 100%; height: 100%; min-height: 380px; object-fit: cover; }
-.team > div { padding: clamp(38px, 7vw, 100px) clamp(18px, 6vw, 90px); align-self: center; }
-.team dl { margin: 28px 0 0; }
-.team dl div { padding: 16px 0; border-top: 1px solid #7b3355; }
-.team dt { font: 400 28px/1.2 "Gilda Display", serif; }
-.team dd { margin: 2px 0 0; color: #f0cdd6; }
-.care { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); padding-block: clamp(54px, 8vw, 104px); }
-.care h3 { font: 400 29px/1.15 "Gilda Display", serif; margin-bottom: 8px; }
-.care > h2 { grid-column: 1 / -1; }
-footer { background: var(--pink); padding: 34px 0 92px; font-weight: 500; }
+.team { background: var(--wine); color: #fff; }
+.team .kick { color: var(--pink); }
+.people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 36px; }
+.people img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; }
+.people h3 { margin-top: 14px; font-size: 28px; }
+.people b { display: block; color: var(--pink); font-weight: 500; font-size: 15.5px; }
+.people p { margin-top: 6px; color: #f0cdd6; font-size: 16px; }
+
+/* Reviews + tips */
+.revs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+.revs blockquote { margin: 0; padding: 28px; border-radius: 20px; background: var(--blush); }
+.revs p { font: 400 21px/1.4 "Gilda Display", serif; }
+.revs cite { display: block; margin-top: 16px; font-style: normal; font-weight: 700; }
+.revs cite span { font-weight: 400; color: var(--soft); }
+.tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); margin-top: 60px; padding-top: 40px; border-top: 1px solid #efd0d7; }
+.tips h3 { font-size: 27px; margin-bottom: 8px; }
+.tips p { color: var(--soft); }
+
+/* Visit */
+.visit { background: var(--pink); }
+.visit .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 60px; align-items: center; }
+.visit dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 30px; }
+.visit dt { font-weight: 700; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--wine-2); }
+.visit dd { margin: 4px 0 0; font-size: 18.5px; }
+.visit .acts { margin-top: 28px; }
+footer { background: var(--ink); color: #e9c6d0; padding-block: 24px; font-size: 15px; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 30px; }
 
-@media (max-width: 820px) {
-  .top nav a:not(:last-child) { display: none; }
-  .hero { background-position: 70% 50%; min-height: 660px; }
-  .hero .say { align-self: end; padding-bottom: 30px; }
-  .hero { background-image: linear-gradient(#e3a9b600 24%, #e3a9b6 53%), url("/designs/img/hair.webp"); background-size: cover, auto 72%; background-position: 0 0, 68% 8%; background-repeat: no-repeat; background-color: #d8a0ad; }
-  .cols, .team, .care { grid-template-columns: minmax(0, 1fr); }
-  .bill { position: static; }
+@media (max-width: 980px) {
+  .cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .revs { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 820px) {
+  .top nav a:not(.btn) { display: none; }
+  .hero { background: var(--pink); }
+  .hero > img { position: relative; height: auto; aspect-ratio: 1; object-position: 64% 20%; }
+  .hero::before { display: none; }
+  .hero .wrap { min-height: 0; padding-block: 30px 46px; }
+  .nums b { font-size: 34px; }
+  .about, .cols, .visit .wrap, .tips { grid-template-columns: minmax(0, 1fr); }
+  .cats { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px; margin-inline: -6px; }
+  .cats button { flex: 0 0 132px; scroll-snap-align: start; }
+  .cats span { font-size: 20px; }
+  .bill { position: static; }
+  .days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; }
+  .people { gap: 18px 12px; } .people h3 { font-size: 24px; } .people p { font-size: 15px; }
+  .visit dl { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 
+<header class="top"><div class="wrap"><b>Rose and Comb</b><nav aria-label="Main"><a href="#book">Services</a><a href="#work">Our work</a><a href="#team">Our people</a><a href="#visit">Visit</a><a class="btn" href="#book">Book</a></nav></div></header>
+
 <section class="hero">
-  <div class="wrap top"><b>Rose and Comb</b><nav aria-label="Main"><a href="#book">Services</a><a href="#team">Our people</a><a href="#book">Book</a></nav></div>
-  <div class="wrap say"><h1>Good hair, unhurried</h1><p>A small salon in Salem with four chairs and no double bookings. Your hour is yours.</p><a class="btn" href="#book">Plan my visit</a></div>
+  <img src="/designs/img/hair.webp" alt="Woman with long glossy waves against a pink wall">
+  <div class="wrap"><h1>Good hair, unhurried</h1><p>A small salon in Salem with four chairs and no double bookings. Your hour is yours.</p><div class="acts"><a class="btn" href="#book">Plan my visit</a><a class="btn line" href="#work">See our work</a></div><div class="chips"><span>4.9 on Google, 640 reviews</span><span>Closed Mondays</span></div></div>
 </section>
 
-<section class="book" id="book"><div class="wrap">
-  <h2>Choose what you need</h2>
+<section class="wrap sec about">
+  <img src="/designs/img/salon-chairs.webp" loading="lazy" alt="Bright salon with mirrors and four styling chairs">
+  <div><span class="kick">Since 2012, Fairlands</span><h2>Four chairs, one cup of filter coffee each</h2><p class="lead">Revathi opened Rose and Comb so women in Salem could get a good cut without waiting an hour on a plastic stool. We still book one guest per stylist at a time, and we still tell you honestly what will suit you.</p>
+  <div class="nums"><div><b>14</b><span>years in Salem</span></div><div><b>9,000+</b><span>happy regulars</span></div><div><b>0</b><span>double bookings</span></div></div></div>
+</section>
+
+<section class="book sec" id="book"><div class="wrap">
+  <span class="kick">Build your visit</span><h2>Choose what you need</h2><p class="lead">Tap a category, tick the services, pick a day next week. We send the plan to WhatsApp and confirm a chair within the hour.</p>
+  <div class="cats" id="cats" role="group" aria-label="Type of service"></div>
   <div class="cols">
-    <div><div class="tabs" id="tabs" role="group" aria-label="Type of service"></div><div id="list"></div></div>
-    <aside class="bill" aria-live="polite"><h3>Your visit</h3><ul id="bag"></ul><div class="total"><span id="mins"></span><strong id="sum"></strong></div><div class="days" id="days" role="group" aria-label="Choose a day"></div><a class="btn" id="send" data-phone="919876543210" href="https://wa.me/919876543210" target="_blank" rel="noopener">Ask for this time on WhatsApp</a></aside>
+    <div class="list"><h3 id="catName"></h3><div id="list"></div></div>
+    <aside class="bill" aria-live="polite"><h3>Your visit</h3><ul id="bag"></ul><div class="total"><span id="mins"></span><strong id="sum"></strong></div><p>Day next week</p><div class="days" id="days" role="group" aria-label="Choose a day"></div><p>Time</p><div class="slots" id="slots" role="group" aria-label="Choose a time"></div><a class="btn" id="send" data-phone="919876543210" href="https://wa.me/919876543210" target="_blank" rel="noopener">Ask for this time on WhatsApp</a></aside>
   </div>
 </div></section>
 
-<section class="team" id="team"><img src="/designs/img/blowdry.webp" loading="lazy" alt="Stylist drying a client’s hair"><div><h2>Three pairs of hands</h2><dl><div><dt>Revathi</dt><dd>Cuts and curls. Fourteen years at the chair.</dd></div><div><dt>Farida</dt><dd>Colour. She will talk you out of bleach if she should.</dd></div><div><dt>Selvi</dt><dd>Bridal make-up, sarees and very steady eyeliner.</dd></div></dl></div></section>
+<section class="wrap sec" id="work">
+  <span class="kick">From our chairs</span><h2>Recent work</h2>
+  <div class="work">
+    <figure class="tall"><img src="/designs/img/portrait-violet.webp" loading="lazy" alt="Woman with sleek straightened hair"><figcaption>Keratin, 3 months on</figcaption></figure>
+    <figure class="wide"><img src="/designs/img/blowdry.webp" loading="lazy" alt="Stylist blow-drying a client’s hair"><figcaption>Cut and blow-dry</figcaption></figure>
+    <figure><img src="/designs/img/nails-lilac.webp" loading="lazy" alt="Lilac shimmer nail polish"><figcaption>Lilac chrome</figcaption></figure>
+    <figure><img src="/designs/img/salon-cut.webp" loading="lazy" alt="Stylist cutting long dark hair"><figcaption>Long layers</figcaption></figure>
+    <figure><img src="/designs/img/nails-pastel.webp" loading="lazy" alt="Pastel grey and mint nails"><figcaption>Pastel gel</figcaption></figure>
+    
+    <figure><img src="/designs/img/nails-blue.webp" loading="lazy" alt="Cobalt blue nail polish being painted"><figcaption>Cobalt gel</figcaption></figure>
+  </div>
+</section>
 
-<section class="wrap care"><h2>Before you come</h2><div><h3>Come with dry hair</h3><p>We like to see how it falls on a normal day, oil and all.</p></div><div><h3>Bring a photo</h3><p>Two is better: one you love and one you would hate.</p></div><div><h3>Running late?</h3><p>Message us. We hold the chair for 15 minutes, no charge.</p></div></section>
+<section class="team sec" id="team"><div class="wrap">
+  <span class="kick">Our people</span><h2>Four pairs of steady hands</h2>
+  <div class="people">
+    <article><img src="/designs/img/portrait-night.webp" loading="lazy" alt="Revathi, senior stylist"><h3>Revathi</h3><b>Founder, cuts and curls</b><p>Fourteen years at the chair. Ask her about face-framing layers.</p></article>
+    <article><img src="/designs/img/portrait-scarf.webp" loading="lazy" alt="Farida, colour specialist"><h3>Farida</h3><b>Colour</b><p>She will talk you out of bleach if she should.</p></article>
+    <article><img src="/designs/img/portrait-smile.webp" loading="lazy" alt="Selvi, bridal make-up artist"><h3>Selvi</h3><b>Bridal and make-up</b><p>Sarees, jasmine and very steady eyeliner.</p></article>
+    <article><img src="/designs/img/man.webp" loading="lazy" alt="Arun, men’s stylist"><h3>Arun</h3><b>Men’s cuts and beards</b><p>Sharp fades, hot towel shaves, no small talk unless you want it.</p></article>
+  </div>
+</div></section>
 
-<footer><div class="wrap"><span>Rose and Comb, 17 Fairlands Main Road, Salem</span><span>Tuesday to Sunday, 10 am to 8 pm</span><span>+91 98765 43210</span><span>hello@example.com</span></div></footer>
+<section class="wrap sec">
+  <span class="kick">Kind words</span><h2>Our regulars say</h2>
+  <div class="revs">
+    <blockquote><p>“Farida fixed a home dye disaster two days before my sister’s wedding. Nobody guessed.”</p><cite>Nandhini K. <span>Hasthampatti</span></cite></blockquote>
+    <blockquote><p>“My bridal trial was calm, unhurried and photographed in daylight. I knew exactly what I would look like.”</p><cite>Swetha R. <span>Salem, bride 2026</span></cite></blockquote>
+    <blockquote><p>“The only salon where my appointment time is the time I actually sit in the chair.”</p><cite>Kavitha P. <span>Fairlands</span></cite></blockquote>
+  </div>
+  <div class="tips">
+    <div><h3>Come with dry hair</h3><p>We like to see how it falls on a normal day, oil and all.</p></div>
+    <div><h3>Bring a photo</h3><p>Two is better: one you love and one you would hate.</p></div>
+    <div><h3>Running late?</h3><p>Message us. We hold the chair for 15 minutes, no charge.</p></div>
+  </div>
+</section>
+
+<section class="visit sec" id="visit"><div class="wrap">
+  <div><span class="kick" style="color:var(--wine-2)">Visit us</span><h2>Rose and Comb, Fairlands</h2><div class="acts"><a class="btn" href="https://wa.me/919876543210" target="_blank" rel="noopener">WhatsApp us</a><a class="btn line" href="https://maps.google.com/?q=Fairlands+Main+Road+Salem" target="_blank" rel="noopener">Open in Google Maps</a></div></div>
+  <dl><div><dt>Address</dt><dd>17 Fairlands Main Road, Salem 636016</dd></div><div><dt>Hours</dt><dd>Tuesday to Sunday, 10 am to 8 pm</dd></div><div><dt>Phone</dt><dd><a href="tel:+919876543210">+91 98765 43210</a></dd></div><div><dt>Email</dt><dd><a href="mailto:hello@example.com">hello@example.com</a></dd></div></dl>
+</div></section>
+<footer><div class="wrap"><span>© Rose and Comb, Salem</span><span>Ammonia free colour · Sterilised tools · Free parking</span></div></footer>
 
 <script>
 {
-  /* Services: [name, note, minutes, price] */
+  /* Services: category: { photo, note, items: [name, note, minutes, price] } */
   const menu = {
-    Hair: [["Cut and blow-dry", "Wash and head massage included", 60, 650], ["Root touch-up", "Ammonia free colour", 75, 1400], ["Keratin smoothing", "Lasts about four months", 180, 4500], ["Hot oil ritual", "Coconut, hibiscus, 20 minute steam", 45, 800]],
-    Skin: [["Clean-up", "For the week before a function", 40, 700], ["Gold facial", "With neck and shoulder massage", 75, 1600], ["Threading", "Brows and upper lip", 15, 120]],
-    Bridal: [["Trial look", "Make-up and hair, photographed in daylight", 120, 2500], ["Muhurtham look", "At your home or the hall", 180, 12000], ["Saree draping", "Any style, pins included", 30, 900]],
+    Hair: { photo: "salon-dryer", note: "Cuts, colour, care", items: [["Cut and blow-dry", "Wash and head massage included", 60, 650], ["Root touch-up", "Ammonia free colour", 75, 1400], ["Keratin smoothing", "Lasts about four months", 180, 4500], ["Hot oil ritual", "Coconut, hibiscus, 20 minute steam", 45, 800]] },
+    Nails: { photo: "nails-paint", note: "Hands and feet", items: [["Classic manicure", "Shape, cuticle care, polish", 40, 450], ["Gel polish", "Lasts three weeks", 50, 900], ["Spa pedicure", "Scrub, mask and massage", 60, 800]] },
+    Skin: { photo: "makeup", note: "Facials, make-up", items: [["Clean-up", "For the week before a function", 40, 700], ["Gold facial", "With neck and shoulder massage", 75, 1600], ["Threading", "Brows and upper lip", 15, 120]] },
+    Bridal: { photo: "bride-mehendi", note: "Trial to muhurtham", items: [["Trial look", "Make-up and hair, photographed in daylight", 120, 2500], ["Muhurtham look", "At your home or the hall", 180, 12000], ["Saree draping", "Any style, pins included", 30, 900]] },
+    Men: { photo: "barber-clip", note: "Cuts, beards", items: [["Haircut", "Wash and style", 30, 350], ["Beard trim and shape", "Hot towel finish", 20, 200], ["Hair colour", "Covers grey, natural look", 45, 700]] },
   };
-  const all = Object.values(menu).flat(), $ = (id) => document.getElementById(id);
+  const alts = { Hair: "Stylist using a hair dryer", Nails: "Nails being painted", Skin: "Make-up artist applying lipstick", Bridal: "Bride’s hands with mehendi", Men: "Barber trimming a man’s hair" };
+  const all = Object.values(menu).flatMap((c) => c.items), $ = (id) => document.getElementById(id);
   const add = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
   const picked = new Set([all[0], all[3]]);
-  let day = "";
+  const slots = ["Morning", "Afternoon", "Evening"];
+  let day = "", slot = "Morning";
   const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
   const total = () => {
     const items = [...picked], mins = items.reduce((a, x) => a + x[2], 0), sum = items.reduce((a, x) => a + x[3], 0);
     $("bag").replaceChildren(...(items.length ? items.map((x) => { const li = add("li", x[0]); li.append(add("span", rupees(x[3]))); return li; }) : [add("li", "Nothing chosen yet")]));
     $("mins").textContent = mins >= 60 ? `About ${Math.floor(mins / 60)} h ${mins % 60 ? `${mins % 60} min` : ""}` : `About ${mins} min`;
     $("sum").textContent = rupees(sum);
-    const text = `Hello! I would like to book ${items.map((x) => x[0]).join(", ") || "a visit"} on ${day}. Is there a chair free?`;
+    const text = `Hello! I would like to book ${items.map((x) => x[0]).join(", ") || "a visit"} (about ${mins} min, ${rupees(sum)}) on ${day}, ${slot.toLowerCase()}. Is there a chair free?`;
     $("send").href = `https://wa.me/${$("send").dataset.phone}?text=${encodeURIComponent(text)}`;
     [...$("days").children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.day === day));
+    [...$("slots").children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === slot));
   };
   const show = (key) => {
-    [...$("tabs").children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === key));
-    $("list").replaceChildren(...menu[key].map((x) => {
+    [...$("cats").children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.key === key));
+    $("catName").textContent = key;
+    $("list").replaceChildren(...menu[key].items.map((x) => {
       const l = add("label", ""), c = document.createElement("input");
       l.className = "item"; c.type = "checkbox"; c.checked = picked.has(x);
       c.addEventListener("change", () => { if (c.checked) picked.add(x); else picked.delete(x); total(); });
@@ -139,9 +262,16 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       return l;
     }));
   };
-  Object.keys(menu).forEach((k) => { const b = add("button", k); b.type = "button"; b.addEventListener("click", () => show(k)); $("tabs").append(b); });
-  /* The next five open days (closed on Monday) */
-  for (let i = 1, n = 0; n < 5; i++) {
+  Object.entries(menu).forEach(([k, c]) => {
+    const b = document.createElement("button"), img = document.createElement("img"), s = add("span", k);
+    b.type = "button"; b.dataset.key = k;
+    img.src = `/designs/img/${c.photo}.webp`; img.alt = alts[k]; img.loading = "lazy";
+    s.append(add("small", c.note)); b.append(img, s);
+    b.addEventListener("click", () => show(k));
+    $("cats").append(b);
+  });
+  /* The next six open days (closed on Monday) */
+  for (let i = 1, n = 0; n < 6; i++) {
     const d = new Date(); d.setDate(d.getDate() + i);
     if (d.getDay() === 1) continue;
     const b = add("button", ""), name = d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
@@ -151,6 +281,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     $("days").append(b);
     day ||= name; n++;
   }
+  slots.forEach((s) => { const b = add("button", s); b.type = "button"; b.addEventListener("click", () => { slot = s; total(); }); $("slots").append(b); });
   show("Hair");
   total();
 }

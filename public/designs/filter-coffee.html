@@ -8,183 +8,302 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Rozha+One&display=swap">
 <style>
-/* Colours: change these to re-theme the page */
-:root { --green: #0f4a37; --deep: #09342a; --brass: #e2ad3b; --coffee: #7a4322; --milk: #ffffff; --leaf: #e6f1e4; --ink: #12261f; }
+/* Colours: change these to re-theme the page (green = main, brass = buttons and prices) */
+:root { --green: #0f4a37; --deep: #09342a; --brass: #e2ad3b; --coffee: #7a4322; --milk: #fffdf8; --leaf: #e6f1e4; --ink: #12261f; --soft: #47604f; --r: 10px; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--milk); color: var(--ink); font: 400 18px/1.55 Mukta, system-ui, sans-serif; overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--milk); color: var(--ink); font: 400 18px/1.6 Mukta, system-ui, sans-serif; overflow-x: clip; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
-h1, h2, h3, p { margin: 0; }
+h1, h2, h3, p, figure, blockquote { margin: 0; }
 h1, h2 { font-family: "Rozha One", Georgia, serif; font-weight: 400; line-height: 1.02; text-wrap: balance; }
-h2 { font-size: clamp(34px, 5vw, 58px); }
+h2 { font-size: clamp(36px, 5vw, 60px); }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
-.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 4px 24px; border-radius: 6px; background: var(--brass); color: #241803; font-weight: 700; text-decoration: none; }
-.btn:hover { background: #f3c45a; }
-.btn.line { background: none; color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); }
-.btn.line:hover { background: rgb(255 255 255 / .12); }
+.kick { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--coffee); }
+.sec { padding-block: clamp(64px, 9vw, 120px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 4px 26px; border-radius: 6px; background: var(--brass); color: #241803; font-weight: 700; text-decoration: none; transition: background .2s, transform .2s; }
+.btn:hover { background: #f3c45a; transform: translateY(-2px); }
+.btn.line { background: none; color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .6); }
+.btn.line:hover { background: rgb(255 255 255 / .14); }
+.ph { overflow: hidden; border-radius: var(--r); background: #d9e4d6; }
+.ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.ph:hover img { transform: scale(1.04); }
 
-/* First screen */
-.hero { position: relative; background: var(--green); color: #fff; overflow: clip; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; }
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 10; background: rgb(9 52 42 / .94); backdrop-filter: blur(8px); color: #fff; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 66px; }
 .top b { font-family: "Rozha One", serif; font-weight: 400; font-size: 24px; }
-.top nav { display: flex; gap: 26px; }
+.top nav { display: flex; align-items: center; gap: 24px; }
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 500; }
 .top nav a:hover { color: var(--brass); }
-.grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 20px; align-items: center; min-height: min(680px, 84vh); }
-.hero h1 { font-size: clamp(50px, 8vw, 106px); line-height: .94; }
-.hero .lead { max-width: 30em; margin: 24px 0 30px; font-size: 20px; color: #d3e6db; }
+.top nav .btn { min-height: 44px; padding-inline: 18px; color: #241803; }
+
+/* First screen */
+.hero { position: relative; display: grid; align-items: end; min-height: min(88vh, 760px); color: #fff; background: var(--deep); overflow: hidden; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(6 32 25 / .9) 0%, rgb(6 32 25 / .62) 42%, rgb(6 32 25 / 0) 75%), linear-gradient(0deg, rgb(6 32 25 / .65), transparent 35%); }
+.hero .wrap { position: relative; z-index: 1; width: 100%; padding-block: 80px 56px; }
+.hero h1 { max-width: 10ch; font-size: clamp(52px, 8.4vw, 112px); line-height: .94; }
+.hero .lead { max-width: 31em; margin: 24px 0 30px; font-size: 20px; color: #dcebe2; }
 .acts { display: flex; flex-wrap: wrap; gap: 12px; }
-.pour { align-self: stretch; min-height: 520px; }
-.pour svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.stream { stroke-dasharray: 26 8; animation: pour .7s linear infinite; }
-@keyframes pour { to { stroke-dashoffset: -34; } }
-.steam path { animation: steam 4s ease-in-out infinite alternate; }
-@keyframes steam { to { transform: translateY(-14px); opacity: .25; } }
+.facts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 48px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .25); }
+.facts div { font-size: 15px; color: #c6dacf; }
+.facts strong { display: block; font-family: "Rozha One", serif; font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--brass); }
+
+/* Story */
+.story .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+.pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: end; }
+.pair .ph:first-child { aspect-ratio: 4 / 5; }
+.pair .ph:last-child { aspect-ratio: 3 / 4; margin-bottom: 40px; }
+.story p { margin-top: 18px; color: var(--soft); }
+.sign { margin-top: 26px; font-family: "Rozha One", serif; font-size: 22px; color: var(--green); }
 
 /* Menu board */
-.board { background: var(--deep); color: #fff; padding-block: clamp(52px, 7vw, 92px); }
+.board { background: var(--deep); color: #fff; }
+.board .kick { color: var(--brass); }
 .row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.tabs button { min-height: 46px; padding: 2px 18px; border: 2px solid #3d6a5b; border-radius: 6px; background: none; font-weight: 500; }
+.tabs button { min-height: 48px; padding: 2px 20px; border: 2px solid #3d6a5b; border-radius: 6px; background: none; font-weight: 500; transition: background .2s, border-color .2s; }
+.tabs button:hover { border-color: #fff; }
 .tabs button[aria-pressed=true] { background: #fff; border-color: #fff; color: var(--deep); }
-.menu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 60px); margin-top: 34px; align-items: stretch; }
-.menu figure { margin: 0; position: relative; border-radius: 10px; overflow: hidden; min-height: 320px; }
+.menu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 60px); margin-top: 38px; align-items: stretch; }
+.menu figure { position: relative; min-height: 380px; border-radius: var(--r); overflow: hidden; }
 .menu figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.menu figcaption { position: absolute; left: 16px; bottom: 16px; padding: 6px 14px; border-radius: 99px; background: var(--brass); color: #241803; font-weight: 700; font-size: 15px; }
 .list { margin: 0; padding: 0; list-style: none; }
-.list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 18px; padding: 15px 0; border-bottom: 1px solid #2b5648; }
+.list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 18px; padding: 16px 0; border-bottom: 1px solid #2b5648; }
 .list b { font-size: 22px; line-height: 1.25; }
 .list span { grid-column: 1; color: #a9c6b9; font-size: 16.5px; }
 .list em { grid-area: 1 / 2; font-style: normal; font-family: "Rozha One", serif; font-size: 25px; color: var(--brass); }
 
 /* How it is made */
-.make { padding-block: clamp(52px, 7vw, 96px); background: var(--leaf); }
-.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
-.steps div { border-top: 5px solid var(--green); padding-top: 16px; }
-.steps strong { display: block; font-family: "Rozha One", serif; font-weight: 400; font-size: 42px; line-height: 1; }
-.steps h3 { margin: 10px 0 4px; font-size: 20px; }
-.steps p { color: #47604f; font-size: 17px; }
+.make { background: var(--leaf); }
+.make .head { max-width: 640px; }
+.make .head p { margin-top: 14px; color: var(--soft); }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 44px 0 0; padding: 0; list-style: none; }
+.steps .ph { aspect-ratio: 4 / 5; }
+.steps strong { display: block; margin-top: 18px; font-family: "Rozha One", serif; font-weight: 400; font-size: 36px; line-height: 1; color: var(--green); }
+.steps h3 { margin: 8px 0 4px; font-size: 20px; }
+.steps p { color: var(--soft); font-size: 17px; }
 
+/* Gallery */
+.gal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 220px; gap: 14px; margin-top: 40px; }
+.gal .ph { position: relative; }
+.gal .wide { grid-column: span 2; }
+.gal .tall { grid-row: span 2; }
+.gal figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 12px; background: linear-gradient(transparent, rgb(0 0 0 / .65)); color: #fff; font-size: 15px; font-weight: 500; }
+
+/* Reviews */
+.proof { background: var(--green); color: #fff; }
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-bottom: 44px; margin-bottom: 44px; border-bottom: 1px solid rgb(255 255 255 / .2); }
+.nums strong { display: block; font-family: "Rozha One", serif; font-weight: 400; font-size: clamp(40px, 6vw, 68px); line-height: 1; color: var(--brass); }
+.nums span { color: #c6dacf; }
+.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.quotes figure { padding: 28px; border-radius: var(--r); background: rgb(255 255 255 / .07); }
+.quotes blockquote { font-size: 19px; line-height: 1.55; }
+.quotes figcaption { margin-top: 18px; color: var(--brass); font-weight: 700; }
+.quotes figcaption small { display: block; color: #a9c6b9; font-weight: 400; font-size: 15px; }
+
+/* Coffee powder to take home */
+.home .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.home .ph { aspect-ratio: 4 / 5; }
+.home > .wrap > div > p { margin-top: 14px; color: var(--soft); }
+.packs { display: grid; gap: 12px; margin-top: 28px; }
+.pack { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: center; padding: 18px 22px; border: 1px solid #d6e2d4; border-radius: var(--r); background: #fff; transition: border-color .2s, box-shadow .2s; }
+.pack:hover { border-color: var(--green); box-shadow: 0 10px 30px rgb(15 74 55 / .1); }
+.pack b { font-size: 20px; }
+.pack span { grid-column: 1; color: var(--soft); font-size: 16px; }
+.pack em { grid-area: 1 / 2 / 3; font-style: normal; font-family: "Rozha One", serif; font-size: 28px; color: var(--coffee); text-align: right; }
+.pack em small { display: block; font-family: Mukta, sans-serif; font-size: 14px; color: var(--soft); }
+.home .btn { margin-top: 24px; }
+
+/* Visit */
 .visit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.visit img { width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
-.visit > div { background: var(--brass); color: #241803; padding: clamp(32px, 6vw, 88px); }
+.visit img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; }
+.visit > div { background: var(--brass); color: #241803; padding: clamp(36px, 6vw, 88px); }
 .visit dl { margin: 26px 0 30px; }
-.visit dl div { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid rgb(36 24 3 / .3); }
+.visit dl div { display: flex; justify-content: space-between; gap: 20px; padding: 11px 0; border-bottom: 1px solid rgb(36 24 3 / .3); }
 .visit dd { margin: 0; font-weight: 700; text-align: right; }
-.visit .btn { background: #241803; color: #fff; }
-footer { background: var(--deep); color: #a9c6b9; padding: 26px 0 84px; }
+.visit .acts .btn { background: #241803; color: #fff; }
+.visit .acts .btn:hover { background: var(--deep); }
+.visit .acts .btn.line { background: none; color: #241803; box-shadow: inset 0 0 0 2px #241803; }
+footer { background: var(--deep); color: #a9c6b9; padding: 30px 0 84px; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
 
-@media (max-width: 860px) {
-  .grid, .menu, .visit { grid-template-columns: minmax(0, 1fr); }
-  .grid { min-height: 0; padding-top: 14px; }
-  .pour { min-height: 0; height: 400px; margin-top: 6px; }
+@media (max-width: 900px) {
+  .story .wrap, .menu, .visit, .home .wrap { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .menu figure { min-height: 240px; }
+  .quotes { grid-template-columns: minmax(0, 1fr); }
+  .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; }
+  .menu figure { min-height: 260px; }
+  .home .ph { aspect-ratio: 16 / 10; }
 }
-@media (max-width: 560px) { .top nav a:not(:last-child) { display: none; } .tabs { width: 100%; } .tabs button { flex: 1; padding-inline: 8px; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+@media (max-width: 640px) {
+  .top nav a:not(.btn) { display: none; }
+  .top b { font-size: 20px; white-space: nowrap; }
+  .hero { display: block; min-height: 0; }
+  .hero > img { position: relative; height: 330px; object-position: 50% 55%; }
+  .hero::after { bottom: auto; height: 330px; background: linear-gradient(0deg, var(--deep) 0%, rgb(9 52 42 / 0) 45%); }
+  .hero .wrap { margin-top: -40px; padding-top: 0; padding-bottom: 44px; }
+  .hero .lead { font-size: 18px; }
+  .facts { gap: 14px 28px; margin-top: 34px; }
+  .facts strong { font-size: 26px; }
+  .tabs { width: 100%; } .tabs button { flex: 1; padding-inline: 8px; }
+  .nums { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .steps { gap: 18px 14px; } .steps strong { font-size: 28px; } .steps p { font-size: 16px; }
+  .gal { grid-auto-rows: 150px; gap: 10px; }
+  .gal .wide { grid-column: span 2; }
+  .gal .tall { grid-row: span 1; }
+  .pack { padding: 16px; } .pack em { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 
+<header class="top">
+  <div class="wrap"><b>Degree Coffee House</b>
+    <nav aria-label="Main"><a href="#story">Our story</a><a href="#menu">Menu</a><a href="#make">Decoction</a><a href="#visit">Visit</a><a class="btn" href="https://wa.me/919876543210" target="_blank" rel="noopener">WhatsApp</a></nav>
+  </div>
+</header>
+
 <section class="hero">
+  <img src="/designs/img/copper-pour.webp" alt="Filter coffee being poured high from a copper tumbler">
   <div class="wrap">
-    <div class="top"><b>Degree Coffee House</b><nav aria-label="Main"><a href="#menu">Menu</a><a href="#make">Our decoction</a><a href="#visit">Visit us</a></nav></div>
-    <div class="grid">
-      <div>
-        <h1>Coffee, poured a metre high.</h1>
-        <p class="lead">First decoction, boiled cow’s milk and a long pour for the froth. Serving Kumbakonam style filter coffee and tiffin from 6 in the morning.</p>
-        <div class="acts"><a class="btn" href="#menu">See today’s menu</a><a class="btn line" href="https://wa.me/919876543210" target="_blank" rel="noopener">Order on WhatsApp</a></div>
-      </div>
-      <div class="pour">
-        <svg viewBox="0 0 460 620" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Filter coffee poured from a brass tumbler into a davara">
-          <defs>
-            <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#f6d680"/><stop offset=".35" stop-color="#e2ad3b"/><stop offset="1" stop-color="#a06d14"/></linearGradient>
-            <linearGradient id="cf" x1="0" x2="1"><stop offset="0" stop-color="#b9733f"/><stop offset="1" stop-color="#7a4322"/></linearGradient>
-          </defs>
-          <circle cx="240" cy="330" r="226" fill="#17604a"/>
-          <!-- pouring tumbler -->
-          <g transform="rotate(118 300 92)">
-            <path d="M250 30h104l-12 122q-40 12-80 0z" fill="url(#br)"/>
-            <path d="M318 30h36l-12 122q-12 4-24 5z" fill="#8a5c0f" opacity=".45"/>
-            <rect x="242" y="20" width="120" height="14" rx="7" fill="#f8dd92"/>
-            <path d="M253 62h98" stroke="#a06d14" stroke-width="3"/>
-          </g>
-          <!-- stream -->
-          <path d="M214 118q-20 40-20 130v180" fill="none" stroke="#8f512a" stroke-width="20" stroke-linecap="round"/>
-          <path class="stream" d="M210 124q-16 40-16 124v180" fill="none" stroke="#d09a66" stroke-width="6" stroke-linecap="round"/>
-          <!-- steam -->
-          <g class="steam" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5">
-            <path d="M286 392q18-22 0-46t0-46"/><path d="M328 402q16-20 0-40t0-40"/>
-          </g>
-          <!-- davara and tumbler -->
-          <ellipse cx="226" cy="596" rx="214" ry="20" fill="#09342a"/>
-          <path d="M40 486h372q-14 100-92 108H132q-78-8-92-108z" fill="url(#br)"/>
-          <path d="M300 486h112q-14 100-92 108h-56q34-30 36-108z" fill="#8a5c0f" opacity=".38"/>
-          <ellipse cx="226" cy="486" rx="196" ry="25" fill="#f8dd92"/>
-          <ellipse cx="226" cy="487" rx="180" ry="18" fill="#a06d14"/>
-          <path d="M124 410h204l-20 88q-82 22-164 0z" fill="url(#br)"/>
-          <path d="M270 410h58l-20 88q-22 6-44 9z" fill="#8a5c0f" opacity=".4"/>
-          <ellipse cx="226" cy="410" rx="110" ry="24" fill="#f8dd92"/>
-          <ellipse cx="226" cy="411" rx="96" ry="17" fill="url(#cf)"/>
-          <g fill="#f3dcc0"><ellipse cx="196" cy="411" rx="52" ry="11"/><circle cx="256" cy="406" r="7"/><circle cx="276" cy="412" r="5"/><circle cx="246" cy="418" r="5"/><circle cx="158" cy="402" r="5"/></g>
-        </svg>
-      </div>
+    <span class="kick" style="color:var(--brass)">Kumbakonam filter coffee &amp; tiffin</span>
+    <h1>Coffee, poured a metre high.</h1>
+    <p class="lead">First decoction, boiled cow’s milk and a long pour for the froth. Serving Kumbakonam style filter coffee and hot tiffin from 6 in the morning.</p>
+    <div class="acts"><a class="btn" href="#menu">See today’s menu</a><a class="btn line" href="https://wa.me/919876543210" target="_blank" rel="noopener">Order on WhatsApp</a></div>
+    <div class="facts">
+      <div><strong>Since 1968</strong>Three generations</div>
+      <div><strong>₹35</strong>A tumbler of degree coffee</div>
+      <div><strong>6 am</strong>Doors open, every day</div>
     </div>
   </div>
 </section>
 
-<section class="board" id="menu">
+<section class="sec story" id="story">
   <div class="wrap">
-    <div class="row"><div><h2 id="menuTitle">Morning tiffin</h2><p id="menuTime" style="margin-top:10px;color:#a9c6b9"></p></div>
-      <div class="tabs" id="tabs" role="group" aria-label="Choose a time of day"></div></div>
-    <div class="menu"><figure><img id="menuImg" src="/designs/img/idli.webp" alt=""></figure><ul class="list" id="list"></ul></div>
+    <div class="pair">
+      <div class="ph"><img src="/designs/img/coffee-cherries.webp" loading="lazy" alt="Ripe red coffee cherries on the plant"></div>
+      <div class="ph"><img src="/designs/img/beans-bowl.webp" loading="lazy" alt="Freshly roasted coffee beans in a bowl"></div>
+    </div>
+    <div>
+      <span class="kick">Our story</span>
+      <h2>A brass filter, a busy street and fifty years of mornings</h2>
+      <p>Our grandfather Raghavan opened a six-table coffee club on Big Street in 1968. The brass filters, the marble counter and the recipe are still the same.</p>
+      <p>We buy beans straight from two estates near Chikmagalur, roast them in small lots every week and grind them each morning. Milk comes from a dairy in Swamimalai before sunrise. Nothing sits around.</p>
+      <p class="sign">Ramesh &amp; Lakshmi, third generation</p>
+    </div>
   </div>
 </section>
 
-<section class="make" id="make">
+<section class="sec board" id="menu">
   <div class="wrap">
-    <h2>How a tumbler gets made</h2>
-    <div class="steps">
-      <div><strong>80:20</strong><h3>Coffee to chicory</h3><p>Peaberry and Plantation A from Coorg, ground every morning.</p></div>
-      <div><strong>20 min</strong><h3>Slow decoction</h3><p>Hot water through a brass filter. No pressing, no hurry.</p></div>
-      <div><strong>1 boil</strong><h3>Fresh milk</h3><p>Boiled once and never again, so it stays sweet.</p></div>
-      <div><strong>3 pours</strong><h3>For the froth</h3><p>Tumbler to davara and back, as high as the arm goes.</p></div>
+    <div class="row">
+      <div><span class="kick">The menu changes with the clock</span><h2 id="menuTitle">Morning tiffin</h2><p id="menuTime" style="margin-top:10px;color:#a9c6b9"></p></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Choose a time of day"></div>
+    </div>
+    <div class="menu">
+      <figure><img id="menuImg" src="/designs/img/idli.webp" alt="Idli on a banana leaf"><figcaption id="menuTag">Most ordered: idli</figcaption></figure>
+      <ul class="list" id="list"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec make" id="make">
+  <div class="wrap">
+    <div class="head"><span class="kick">Our decoction</span><h2>How a tumbler gets made</h2><p>Four slow steps between the estate and your table. This is why we never run out of patience, only coffee.</p></div>
+    <ol class="steps">
+      <li><div class="ph"><img src="/designs/img/coffee-basket.webp" loading="lazy" alt="A basket of hand-picked coffee cherries"></div><strong>80 : 20</strong><h3>Coffee to chicory</h3><p>Peaberry and Plantation A, with just enough chicory for the body.</p></li>
+      <li><div class="ph"><img src="/designs/img/beans-cup.webp" loading="lazy" alt="A cup of black coffee on roasted beans"></div><strong>Daily</strong><h3>Fresh grind</h3><p>Roasted every week, ground every morning before we open.</p></li>
+      <li><div class="ph"><img src="/designs/img/kettle-pour.webp" loading="lazy" alt="Hot water poured slowly into a coffee filter"></div><strong>20 min</strong><h3>Slow decoction</h3><p>Hot water through a brass filter. No pressing, no hurry.</p></li>
+      <li><div class="ph"><img src="/designs/img/milk-pour.webp" loading="lazy" alt="Hot milk being poured into coffee"></div><strong>1 boil</strong><h3>Fresh milk</h3><p>Boiled once and never again, then poured high for the froth.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="gallery">
+  <div class="wrap">
+    <span class="kick">Inside the house</span>
+    <h2>Marble tables, steel tumblers, loud mornings</h2>
+    <div class="gal">
+      <figure class="ph wide tall"><img src="/designs/img/cafe-room.webp" loading="lazy" alt="The main hall of the coffee house"><figcaption>The main hall, 40 seats</figcaption></figure>
+      <figure class="ph"><img src="/designs/img/dal-brass.webp" loading="lazy" alt="Sambar in a brass vessel"><figcaption>Sambar, in brass</figcaption></figure>
+      <figure class="ph"><img src="/designs/img/spice-bowls.webp" loading="lazy" alt="Bowls of ground spices"><figcaption>Podis ground in-house</figcaption></figure>
+      <figure class="ph"><img src="/designs/img/kitchen-pass.webp" loading="lazy" alt="The kitchen pass during the morning rush"><figcaption>The 7 am rush</figcaption></figure>
+      <figure class="ph"><img src="/designs/img/cafe-cups.webp" loading="lazy" alt="Friends raising cups of coffee"><figcaption>Regulars since college</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec proof" id="reviews">
+  <div class="wrap">
+    <div class="nums">
+      <div><strong>1,400+</strong><span>tumblers poured every day</span></div>
+      <div><strong>4.8</strong><span>on Google, from 3,200 reviews</span></div>
+      <div><strong>57 years</strong><span>on the same street</span></div>
+    </div>
+    <div class="quotes">
+      <figure><blockquote>“The froth stays till the last sip. I drive from Thanjavur on Sundays just for this coffee and the ghee pongal.”</blockquote><figcaption>Karthik S.<small>Thanjavur</small></figcaption></figure>
+      <figure><blockquote>“Tastes exactly like my paati’s coffee. The asoka halwa in the evening is dangerous. Staff remember how we like it.”</blockquote><figcaption>Meenakshi R.<small>Kumbakonam</small></figcaption></figure>
+      <figure><blockquote>“We stop here on every temple trip. Clean place, quick service and the 1 kg powder pack lasts us a month in Chennai.”</blockquote><figcaption>Arvind &amp; Divya<small>Chennai</small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec home" id="powder">
+  <div class="wrap">
+    <div class="ph"><img src="/designs/img/latte-art.webp" loading="lazy" alt="A cup of milky coffee on a wooden table"></div>
+    <div>
+      <span class="kick">Take a packet home</span>
+      <h2>Our coffee powder, ground the day you order</h2>
+      <p>The same blend we use at the counter, packed fresh. Order on WhatsApp and collect it, or we courier anywhere in Tamil Nadu in two days.</p>
+      <div class="packs">
+        <div class="pack"><b>Degree blend 80 : 20</b><span>Our house blend, strong and smooth</span><em>₹180<small>250 g</small></em></div>
+        <div class="pack"><b>Pure peaberry</b><span>No chicory, for black coffee lovers</span><em>₹240<small>250 g</small></em></div>
+        <div class="pack"><b>Family pack 70 : 30</b><span>Thick decoction, goes a long way</span><em>₹620<small>1 kg</small></em></div>
+      </div>
+      <a class="btn" href="https://wa.me/919876543210?text=Hi%2C%20I%20would%20like%20to%20order%20coffee%20powder" target="_blank" rel="noopener">Order powder on WhatsApp</a>
     </div>
   </div>
 </section>
 
 <section class="visit" id="visit">
-  <img src="/designs/img/cafe-room.webp" loading="lazy" alt="Inside the coffee house">
+  <img src="/designs/img/cafe-white.webp" loading="lazy" alt="Bright seating area of the coffee house">
   <div>
+    <span class="kick" style="color:#241803">Visit us</span>
     <h2>Come and sit down</h2>
     <dl>
       <div><dt>Monday to Friday</dt><dd>6 am to 9 pm</dd></div>
       <div><dt>Saturday, Sunday</dt><dd>6 am to 10 pm</dd></div>
       <div><dt>Address</dt><dd>24 Big Street, Kumbakonam</dd></div>
-      <div><dt>Phone</dt><dd>+91 98765 43210</dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+919876543210">+91 98765 43210</a></dd></div>
     </dl>
-    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Big+Street+Kumbakonam" target="_blank" rel="noopener">Open in Google Maps</a>
+    <div class="acts">
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Big+Street+Kumbakonam" target="_blank" rel="noopener">Open in Google Maps</a>
+      <a class="btn line" href="https://wa.me/919876543210" target="_blank" rel="noopener">WhatsApp us</a>
+    </div>
   </div>
 </section>
 
-<footer><div class="wrap"><span>Degree Coffee House, Kumbakonam</span><a href="mailto:hello@example.com" target="_self">hello@example.com</a></div></footer>
+<footer><div class="wrap"><span>Degree Coffee House, 24 Big Street, Kumbakonam</span><a href="mailto:hello@example.com">hello@example.com</a></div></footer>
 
 <script>
 {
-  /* Your menu: each time of day has a photo and a list of [name, note, price] */
+  /* Your menu: each time of day has a photo, a "most ordered" line and a list of [name, note, price] */
   const menus = {
-    Morning: { title: "Morning tiffin", time: "6 am to 11 am", from: 0, img: "idli", items: [
+    Morning: { title: "Morning tiffin", time: "6 am to 11 am", from: 0, img: "idli", tag: "Most ordered: idli", items: [
       ["Degree coffee", "Brass tumbler and davara", 35], ["Idli, two pieces", "Coconut chutney, tomato chutney, sambar", 45],
       ["Ghee pongal", "Pepper, cashew and a ladle of gothsu", 70], ["Medu vadai", "Fried to order", 25], ["Rava kichadi", "Vegetables and lemon", 60]] },
-    Noon: { title: "Noon meals", time: "11 am to 3:30 pm", from: 11, img: "tiffin", items: [
-      ["Plantain leaf meals", "Rice, sambar, rasam, two vegetables, payasam", 140], ["Curd rice", "Pomegranate and mustard", 70],
-      ["Lemon rice", "Peanuts, curry leaves", 70], ["Buttermilk", "Ginger and green chilli", 25]] },
-    Evening: { title: "Evening tiffin", time: "3:30 pm to closing", from: 15.5, img: "dosa", items: [
+    Noon: { title: "Noon meals", time: "11 am to 3:30 pm", from: 11, img: "tiffin", tag: "Most ordered: mini meals", items: [
+      ["Plantain leaf meals", "Rice, sambar, rasam, two vegetables, payasam", 140], ["Mini tiffin", "Idli, vadai, kesari, small coffee", 110],
+      ["Curd rice", "Pomegranate and mustard", 70], ["Lemon rice", "Peanuts, curry leaves", 70], ["Buttermilk", "Ginger and green chilli", 25]] },
+    Evening: { title: "Evening tiffin", time: "3:30 pm to closing", from: 15.5, img: "dosa", tag: "Most ordered: ghee roast", items: [
       ["Degree coffee", "Brass tumbler and davara", 35], ["Ghee roast dosa", "Paper thin, with three chutneys", 95],
       ["Onion bajji", "Four pieces, coconut chutney", 50], ["Kadappa", "Potato and moong, the Kumbakonam way", 60], ["Asoka halwa", "Moong dal, ghee and patience", 55]] },
   };
@@ -196,6 +315,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     $("menuTime").textContent = `Served ${m.time}`;
     $("menuImg").src = `/designs/img/${m.img}.webp`;
     $("menuImg").alt = m.title;
+    $("menuTag").textContent = m.tag;
     $("list").replaceChildren(...m.items.map(([name, note, price]) => {
       const li = document.createElement("li");
       li.append(make("b", name), make("em", `₹${price}`), make("span", note));

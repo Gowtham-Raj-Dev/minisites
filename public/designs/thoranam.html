@@ -8,130 +8,239 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Tamil:ital@0;1&display=swap">
 <style>
-/* Colours: change these to re-theme the page */
-:root { --red: #a80f2d; --deep: #7d0820; --turmeric: #f6b51e; --leaf: #1f7a3d; --leaf-dark: #125229; --jasmine: #fffdf7; --ink: #3a0a14; }
+/* Colours: change these to re-theme the page (red = kumkum, turmeric = buttons and numbers, leaf = reply section) */
+:root { --red: #a80f2d; --deep: #7d0820; --turmeric: #f6b51e; --leaf: #1f7a3d; --leaf-dark: #125229; --jasmine: #fffdf7; --cream: #fbf1dc; --ink: #3a0a14; --soft: #6e4a50; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 body { margin: 0; background: var(--jasmine); color: var(--ink); font: 400 19px/1.6 "Tiro Tamil", Georgia, serif; overflow-x: clip; }
-img, svg { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; }
 h1, h2, h3, p { margin: 0; font-weight: 400; }
-h2 { font-size: clamp(36px, 5.4vw, 62px); line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(36px, 5.2vw, 62px); line-height: 1.08; text-wrap: balance; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--turmeric); outline-offset: 3px; }
-.wrap { max-width: 1120px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 2px 30px; border: 0; border-radius: 4px; background: var(--turmeric); color: var(--ink); text-decoration: none; cursor: pointer; }
-.btn:hover { background: #ffc93f; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+.sec { padding-block: clamp(60px, 8vw, 110px); }
+.kick { display: block; margin-bottom: 10px; color: var(--red); font-size: 15px; letter-spacing: .18em; text-transform: uppercase; }
+.lead { margin-top: 16px; max-width: 32em; color: var(--soft); }
+.center { text-align: center; } .center .lead { margin-inline: auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 4px 30px 0; border: 0; border-radius: 4px; background: var(--turmeric); color: var(--ink); text-decoration: none; cursor: pointer; transition: background .2s, transform .2s; }
+.btn:hover { background: #ffc93f; transform: translateY(-1px); }
+.btn.line { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn.line:hover { background: rgba(255,255,255,.12); }
 
-/* First screen: mango leaf garland over kumkum red */
-.hero { position: relative; background: var(--red); color: var(--jasmine); text-align: center; overflow: clip; }
-.garland { position: absolute; top: 0; left: 0; width: 100%; height: 190px; }
-.kolam { position: absolute; left: 50%; top: 54%; width: min(900px, 190vw); transform: translate(-50%, -50%); opacity: .17; max-width: none; }
-.hero .wrap { position: relative; display: grid; align-content: center; justify-items: center; min-height: max(660px, 100vh); padding-block: 210px 60px; }
-.hero .ta { font-size: clamp(20px, 2.4vw, 27px); }
-.hero h1 { margin: 20px 0; font-size: clamp(60px, 12vw, 158px); line-height: .9; letter-spacing: -.02em; }
-.hero h1 i { display: block; margin: .06em 0 .1em; font-size: .34em; color: var(--turmeric); letter-spacing: 0; }
+/* Top bar */
+.top { position: fixed; inset: 0 0 auto; z-index: 9; color: var(--jasmine); transition: background .3s, box-shadow .3s; }
+.top.solid { background: var(--deep); box-shadow: 0 6px 20px rgba(58,10,20,.25); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.top b { font-weight: 400; font-size: 22px; }
+.top nav { display: flex; gap: 26px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { color: var(--turmeric); }
+
+/* First screen: the mandap photo under kumkum red */
+.hero { position: relative; color: var(--jasmine); text-align: center; overflow: clip; background: var(--deep); }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(90,6,24,.72), rgba(125,8,32,.62) 45%, rgba(58,10,20,.9)); }
+.hero .wrap { position: relative; z-index: 2; display: grid; align-content: center; justify-items: center; min-height: max(700px, 100vh); padding-block: 110px 70px; }
+.hero .ta { font-size: clamp(20px, 2.4vw, 27px); color: var(--turmeric); }
+.hero h1 { margin: 18px 0; font-size: clamp(64px, 12vw, 158px); line-height: .9; letter-spacing: -.02em; text-shadow: 0 4px 30px rgba(0,0,0,.35); }
+.hero h1 i { display: block; margin: .08em 0 .12em; font-size: .3em; color: var(--turmeric); letter-spacing: 0; }
 .hero .when { font-size: clamp(21px, 2.4vw, 28px); }
-.count { display: flex; gap: clamp(18px, 4vw, 46px); margin-top: 34px; }
-.count b { display: block; font-weight: 400; font-size: clamp(36px, 5vw, 56px); line-height: 1; font-variant-numeric: tabular-nums; }
-.count span { font-size: 16px; }
+.count { display: flex; gap: clamp(10px, 3vw, 22px); margin-top: 34px; }
+.count div { min-width: clamp(72px, 10vw, 112px); padding: 14px 8px 8px; border: 1px solid rgba(255,253,247,.4); border-radius: 6px; background: rgba(58,10,20,.35); backdrop-filter: blur(4px); }
+.count b { display: block; font-weight: 400; font-size: clamp(34px, 5vw, 54px); line-height: 1; font-variant-numeric: tabular-nums; }
+.count span { font-size: 15px; }
+.hero .btn { margin-top: 34px; }
+.band { height: clamp(70px, 9vw, 110px); }
+.band img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 
 /* Families */
-.fam { padding-block: clamp(56px, 8vw, 110px); }
-.fam .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-.fam img { width: 100%; border-radius: 50% 50% 6px 6px / 38% 38% 2% 2%; aspect-ratio: 5 / 6; object-fit: cover; }
-.fam p { margin-top: 18px; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.arch { width: 100%; border-radius: 50% 50% 6px 6px / 34% 34% 2% 2%; aspect-ratio: 5 / 6; object-fit: cover; }
 .names { display: grid; gap: 18px; margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--turmeric); }
-.names b { display: block; font-weight: 400; font-size: 26px; line-height: 1.2; color: var(--red); }
+.names b { display: block; font-weight: 400; font-size: 28px; line-height: 1.2; color: var(--red); }
+.names span { color: var(--soft); }
+
+/* Story */
+.story { background: var(--cream); }
+.tl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin-top: 44px; }
+.tl figure { margin: 0; }
+.tl img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.tl figcaption { padding-top: 18px; }
+.tl b { display: block; color: var(--red); font-weight: 400; font-size: 34px; line-height: 1; }
+.tl h3 { margin: 8px 0 6px; font-size: 25px; }
+.tl p { color: var(--soft); font-size: 17.5px; }
 
 /* Programme */
-.prog { background: var(--turmeric); padding-block: clamp(56px, 8vw, 104px); }
-.list { margin: 36px 0 0; padding: 0; list-style: none; }
-.list li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 5fr); gap: 4px 30px; padding: 22px 0; border-top: 2px solid var(--ink); align-items: baseline; }
-.list time { font-size: 23px; }
+.prog { background: var(--turmeric); }
+.list { margin: 40px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.list li { display: grid; grid-template-columns: 200px minmax(0, 3fr) minmax(0, 5fr); gap: 6px 30px; align-items: center; padding: 14px; border-radius: 6px; background: rgba(255,253,247,.55); transition: background .2s; }
+.list li:hover { background: rgba(255,253,247,.85); }
+.list img { width: 200px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; }
+.list time { display: block; font-size: 19px; color: var(--deep); }
 .list h3 { font-size: 30px; line-height: 1.15; }
-.list .main { color: var(--deep); }
-.list .main h3 { font-size: clamp(34px, 4.6vw, 52px); }
+.list .main { background: var(--deep); color: var(--jasmine); }
+.list .main:hover { background: var(--red); }
+.list .main time { color: var(--turmeric); }
+.list .main h3 { font-size: clamp(34px, 4.4vw, 48px); }
+
+/* Gallery */
+.gal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 230px; grid-auto-flow: dense; gap: 12px; margin-top: 40px; }
+.gal img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; transition: transform .5s, filter .3s; }
+.gal img:hover { transform: scale(1.02); filter: saturate(1.15); }
+.gal .tall { grid-row: span 2; }
+.gal .wide { grid-column: span 2; }
+
+/* Venue */
+.venue { background: var(--deep); color: var(--jasmine); }
+.venue .split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.venue .kick { color: var(--turmeric); }
+.venue .lead { color: #f1d6da; }
+.venue figure { position: relative; margin: 0; }
+.venue figure img { width: 100%; aspect-ratio: 4 / 5; max-height: 640px; object-fit: cover; border-radius: 6px; }
+.venue figcaption { position: absolute; left: 16px; bottom: 16px; padding: 8px 14px 4px; border-radius: 4px; background: rgba(58,10,20,.8); font-size: 16px; }
+.how { display: grid; gap: 0; margin: 28px 0 30px; }
+.how div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255,253,247,.25); }
+.how dt { color: var(--turmeric); }
+.how dd { margin: 0; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* Reply */
-.reply { background: var(--leaf-dark); color: var(--jasmine); }
-.reply .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 90px); padding-block: clamp(56px, 8vw, 104px); }
-.reply p { margin: 16px 0 26px; color: #cfe6d4; }
-.card { padding: clamp(22px, 3vw, 36px); border-radius: 8px; background: var(--jasmine); color: var(--ink); }
+.reply { position: relative; color: var(--jasmine); overflow: clip; background: var(--leaf-dark); }
+.reply > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reply::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(18,82,41,.96) 30%, rgba(18,82,41,.78)); }
+.reply .wrap { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 90px); align-items: center; }
+.reply .kick { color: var(--turmeric); }
+.reply .lead { color: #d6ecdb; }
+.reply ul { margin: 24px 0 0; padding: 0; list-style: none; color: #d6ecdb; }
+.reply li { padding: 8px 0; border-top: 1px solid rgba(255,253,247,.2); }
+.card { padding: clamp(22px, 3vw, 36px); border-radius: 8px; background: var(--jasmine); color: var(--ink); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.card h3 { font-size: 28px; margin-bottom: 18px; }
 .card label { display: block; margin-bottom: 18px; }
 .card input, .card select { display: block; width: 100%; min-height: 52px; margin-top: 4px; padding: 4px 14px; border: 2px solid #d9c7b1; border-radius: 4px; background: #fff; }
+.card input:focus, .card select:focus { border-color: var(--red); outline: none; }
 .card .btn { width: 100%; background: var(--red); color: #fff; }
 .card .btn:hover { background: var(--deep); }
-footer { background: var(--leaf-dark); color: #cfe6d4; text-align: center; padding: 0 18px 90px; font-size: 17px; }
+footer { background: var(--ink); color: #e9cfd4; text-align: center; padding: 34px 18px; font-size: 17px; }
+footer b { display: block; font-weight: 400; font-size: 28px; color: var(--turmeric); }
 
-@media (max-width: 800px) {
-  .fam .wrap, .reply .wrap { grid-template-columns: minmax(0, 1fr); }
-  .list li { grid-template-columns: minmax(0, 1fr); }
-  .hero .wrap { padding-top: 170px; min-height: max(620px, 100vh); }
-  .garland { height: 140px; }
-  .hero h1 { font-size: clamp(72px, 22vw, 130px); }
+@media (max-width: 860px) {
+  .top nav a:not(:last-child) { display: none; }
+  .split, .venue .split, .reply .wrap { grid-template-columns: minmax(0, 1fr); }
+  .tl { grid-template-columns: minmax(0, 1fr); gap: 22px; }  .tl figure { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: start; }  .tl img { aspect-ratio: 1; }  .tl figcaption { padding-top: 0; }  .tl b { font-size: 26px; } .tl h3 { font-size: 21px; margin: 4px 0; } .tl p { font-size: 16px; line-height: 1.45; }
+  .list li { grid-template-columns: 110px minmax(0, 1fr); gap: 4px 16px; padding: 10px; align-items: start; }
+  .list img { width: 110px; aspect-ratio: 1; grid-row: span 2; }
+  .list p { grid-column: 2; font-size: 16.5px; line-height: 1.45; }
+  .list h3 { font-size: 25px; } .list .main h3 { font-size: 32px; }
+  .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 170px; }
+  .hero h1 { font-size: clamp(68px, 21vw, 130px); }
+  .count div { min-width: 0; flex: 1; padding-inline: 4px; }
+  .how div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .venue figure img { aspect-ratio: 4 / 3; }
 }
-@media (prefers-reduced-motion: no-preference) { .leaf { transform-box: fill-box; transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite alternate; } @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 
+<header class="top" id="top"><div class="wrap"><b>Meera &amp; Karthik</b><nav aria-label="Main"><a href="#story">Our story</a><a href="#programme">Programme</a><a href="#venue">Venue</a><a href="#reply">Reply</a></nav></div></header>
+
 <section class="hero">
-  <svg class="kolam" id="kolam" viewBox="-300 -300 600 600" aria-hidden="true" fill="none" stroke="#fffdf7" stroke-width="3.4" stroke-linecap="round"></svg>
-  <svg class="garland" id="garland" aria-hidden="true"></svg>
+  <img src="/designs/img/mandap.webp" alt="Wedding mandap with a canopy of pink and white flowers">
   <div class="wrap">
     <p class="ta">திருமண அழைப்பிதழ்</p>
     <h1>Meera<i>weds</i>Karthik</h1>
     <p class="when">Sunday, 7 February 2027, Madurai</p>
-    <div class="count" aria-label="Time left until the wedding"><div><b id="d">0</b><span>days</span></div><div><b id="h">0</b><span>hours</span></div><div><b id="m">0</b><span>minutes</span></div></div>
+    <div class="count" aria-label="Time left until the wedding"><div><b id="d">0</b><span>days</span></div><div><b id="h">0</b><span>hours</span></div><div><b id="m">0</b><span>minutes</span></div><div><b id="s">0</b><span>seconds</span></div></div>
+    <a class="btn" href="#reply">Reply to the invitation</a>
   </div>
 </section>
+<div class="band"><img src="/designs/img/marigold-field.webp" alt="" loading="lazy"></div>
 
-<section class="fam">
-  <div class="wrap">
-    <img src="/designs/img/mandap.webp" alt="Wedding mandap with a flower canopy">
-    <div>
-      <h2>Come and bless us</h2>
-      <p>Our families ask for your presence as we tie the knot. Come early for coffee, stay late for the music, and please don’t leave before the second payasam.</p>
-      <div class="names">
-        <div><b>Meera</b>Daughter of Lakshmi and Raghavan, Madurai</div>
-        <div><b>Karthik</b>Son of Vasantha and Senthil, Thanjavur</div>
-      </div>
+<section class="wrap sec split">
+  <img class="arch" src="/designs/img/bride-mehendi.webp" loading="lazy" alt="Bride’s hands with mehendi and red bangles">
+  <div>
+    <span class="kick">With the blessings of our elders</span>
+    <h2>Come and bless us</h2>
+    <p class="lead">Our families ask for your presence as we tie the knot. Come early for filter coffee, stay late for the music, and please don’t leave before the second payasam.</p>
+    <div class="names">
+      <div><b>Meera</b><span>Daughter of Lakshmi and Raghavan, Madurai</span></div>
+      <div><b>Karthik</b><span>Son of Vasantha and Senthil, Thanjavur</span></div>
     </div>
   </div>
 </section>
 
-<section class="prog" id="programme">
-  <div class="wrap">
-    <h2>The programme</h2>
-    <ul class="list">
-      <li><time>Saturday, 6 pm</time><h3>Mappillai azhaippu</h3><p>The groom’s procession starts from the Pillaiyar temple.</p></li>
-      <li><time>Saturday, 7:30 pm</time><h3>Nichayathartham</h3><p>Engagement, then dinner on the terrace.</p></li>
-      <li class="main"><time>Sunday, 9 to 10:30 am</time><h3>Muhurtham</h3><p>Please be seated by 8:45. Breakfast is served from 7.</p></li>
-      <li><time>Sunday, 12 noon</time><h3>Kalyana saapadu</h3><p>Lunch on plantain leaves, in four sittings.</p></li>
-      <li><time>Sunday, 6:30 pm</time><h3>Reception</h3><p>Nadaswaram, then a light music troupe.</p></li>
-    </ul>
+<section class="story" id="story"><div class="wrap sec">
+  <div class="center"><span class="kick">Our story</span><h2>From a train seat to the mandap</h2><p class="lead">Seven years, two cities and a lot of long phone calls.</p></div>
+  <div class="tl">
+    <figure><img src="/designs/img/couple-hands.webp" loading="lazy" alt="Two people holding hands in a garden"><figcaption><b>2019</b><h3>The Vaigai Express</h3><p>Same coach, same window seat booked twice. We shared it, and the murukku.</p></figcaption></figure>
+    <figure><img src="/designs/img/wedding-ring.webp" loading="lazy" alt="Ring being placed on a hand"><figcaption><b>2025</b><h3>The question</h3><p>Asked on the Thanjavur temple steps, with both appas pretending not to watch.</p></figcaption></figure>
+    <figure><img src="/designs/img/rings-gold.webp" loading="lazy" alt="Two gold wedding rings"><figcaption><b>2027</b><h3>Forever, officially</h3><p>The muhurtham is fixed, the hall is booked, and the jasmine is ordered.</p></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="prog" id="programme"><div class="wrap sec">
+  <span class="kick" style="color:var(--deep)">Ceremony timings</span><h2>The programme</h2>
+  <ul class="list">
+    <li><img src="/designs/img/gopuram.webp" loading="lazy" alt="Colourful temple gopuram"><div><time>Saturday, 6 pm</time><h3>Mappillai azhaippu</h3></div><p>The groom’s procession starts from the Pillaiyar temple, with nadaswaram.</p></li>
+    <li><img src="/designs/img/dinner-candles.webp" loading="lazy" alt="Candle-lit dinner table"><div><time>Saturday, 7:30 pm</time><h3>Nichayathartham</h3></div><p>Engagement on the stage, then dinner on the terrace.</p></li>
+    <li class="main"><img src="/designs/img/wedding-ritual.webp" loading="lazy" alt="Hands with mehendi in a brass plate of turmeric water and petals"><div><time>Sunday, 9 to 10:30 am</time><h3>Muhurtham</h3></div><p>Please be seated by 8:45. Breakfast is served from 7.</p></li>
+    <li><img src="/designs/img/buffet.webp" loading="lazy" alt="Lunch dishes being served"><div><time>Sunday, 12 noon</time><h3>Kalyana saapadu</h3></div><p>Full meals on plantain leaves, in four sittings.</p></li>
+    <li><img src="/designs/img/wedding-aisle.webp" loading="lazy" alt="Flower decorated aisle for the reception"><div><time>Sunday, 6:30 pm</time><h3>Reception</h3></div><p>Nadaswaram, then a light music troupe. Dance if you dare.</p></li>
+  </ul>
+</div></section>
+
+<section class="wrap sec">
+  <div class="center"><span class="kick">Little things</span><h2>Jasmine, marigold and mehendi</h2></div>
+  <div class="gal">
+    <img class="tall" src="/designs/img/bride-feet.webp" loading="lazy" alt="Bride’s feet with mehendi and silver anklets on silk">
+    <img class="wide" src="/designs/img/bride-hands.webp" loading="lazy" alt="Bride’s hands with mehendi and bangles">
+    <img src="/designs/img/marigold-bloom.webp" loading="lazy" alt="Orange marigold flowers">
+    <img src="/designs/img/bouquet-roses.webp" loading="lazy" alt="Bouquet of pink roses">
+    <img class="wide" src="/designs/img/couple-lake.webp" loading="lazy" alt="Couple holding hands by a lake at dusk">
+    <img src="/designs/img/wedding-flowers.webp" loading="lazy" alt="Bride holding a bouquet">
+    <img class="wide" src="/designs/img/marigold-group.webp" loading="lazy" alt="Marigolds in bloom">
+    <img src="/designs/img/rings-hands.webp" loading="lazy" alt="Hands with wedding rings">
   </div>
 </section>
+
+<section class="venue" id="venue"><div class="wrap sec split">
+  <figure><img src="/designs/img/temple.webp" loading="lazy" alt="Temple tower in Madurai at dusk"><figcaption>Ten minutes from the Meenakshi Amman temple</figcaption></figure>
+  <div>
+    <span class="kick">Venue and directions</span>
+    <h2>Sri Meenakshi Mahal</h2>
+    <p class="lead">12 Kamarajar Salai, Madurai 625009. The hall is on the first floor, with a lift.</p>
+    <dl class="how">
+      <div><dt>By train</dt><dd>Madurai Junction, five minutes by auto.</dd></div>
+      <div><dt>By air</dt><dd>Madurai airport, 25 minutes by taxi. Cousins will pick you up, just message us.</dd></div>
+      <div><dt>Parking</dt><dd>Free parking for 80 cars behind the hall.</dd></div>
+      <div><dt>Staying over</dt><dd>Rooms are held at Hotel Temple View for guests from outside Madurai.</dd></div>
+    </dl>
+    <div class="acts"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Kamarajar+Salai+Madurai" target="_blank" rel="noopener">Directions to the hall</a><a class="btn line" href="tel:+919876543210">Call +91 98765 43210</a></div>
+  </div>
+</div></section>
 
 <section class="reply" id="reply">
-  <div class="wrap">
+  <img src="/designs/img/marigold-red.webp" loading="lazy" alt="">
+  <div class="wrap sec">
     <div>
+      <span class="kick">RSVP by 25 January</span>
       <h2>Will you be there?</h2>
-      <p>A quick reply helps the kitchen plan. It opens WhatsApp with your message ready to send.</p>
-      <p><b style="font-weight:400;color:#fff;font-size:24px">Sri Meenakshi Mahal</b><br>12 Kamarajar Salai, Madurai 625009<br>Five minutes by auto from Madurai Junction</p>
-      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Kamarajar+Salai+Madurai" target="_blank" rel="noopener">Directions to the hall</a>
+      <p class="lead">A quick reply helps the kitchen plan. It opens WhatsApp with your message ready to send.</p>
+      <ul><li>Dress code: silk and colour, no black please</li><li>Children are very welcome</li><li>Gifts: your blessings are enough</li></ul>
     </div>
     <form class="card" id="form">
+      <h3>Your reply</h3>
       <label>Your name<input id="who" autocomplete="name" required></label>
       <label>How many of you<select id="many"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5 or more</option></select></label>
-      <label>Coming for<select id="part"><option>Muhurtham and lunch</option><option>Reception only</option><option>Both days</option></select></label>
+      <label>Coming for<select id="part"><option>Muhurtham and lunch</option><option>Reception only</option><option>Both days</option><option>Sorry, can’t make it</option></select></label>
       <a class="btn" id="send" data-phone="919876543210" href="https://wa.me/919876543210" target="_blank" rel="noopener">Reply on WhatsApp</a>
     </form>
   </div>
 </section>
-<footer>With love from both families. Questions? Call +91 98765 43210</footer>
+<footer><b>Meera &amp; Karthik</b>With love from both families. Questions? Call +91 98765 43210 or write to hello@example.com</footer>
 
 <script>
 {
@@ -139,33 +248,19 @@ footer { background: var(--leaf-dark); color: #cfe6d4; text-align: center; paddi
 
   const $ = (id) => document.getElementById(id);
   const tick = () => {
-    const left = Math.max(0, wedding - Date.now()) / 60000;
-    $("d").textContent = Math.floor(left / 1440);
-    $("h").textContent = Math.floor(left / 60) % 24;
-    $("m").textContent = Math.floor(left) % 60;
+    const left = Math.max(0, wedding - Date.now()) / 1000;
+    $("d").textContent = Math.floor(left / 86400);
+    $("h").textContent = Math.floor(left / 3600) % 24;
+    $("m").textContent = Math.floor(left / 60) % 60;
+    $("s").textContent = Math.floor(left) % 60;
   };
   tick();
-  setInterval(tick, 20000);
+  setInterval(tick, 1000);
 
-  /* Mango leaf garland: as many leaves as the screen is wide */
-  const garland = () => {
-    const w = innerWidth, phone = w < 800, step = phone ? 34 : 46, len = phone ? 84 : 118, n = Math.ceil(w / step) + 1;
-    let out = "";
-    for (let i = 0; i < n; i++) {
-      const x = i * step + (w - (n - 1) * step) / 2, l = len * (i % 2 ? 0.82 : 1), s = step * 0.46;
-      const y = 20 + Math.sin((i / (n - 1)) * Math.PI * (phone ? 2 : 4)) ** 2 * (phone ? 16 : 26);
-      out += `<g class="leaf" style="animation-delay:${-(i % 7) * 0.5}s"><path d="M${x} ${y}c${s * 1.3} ${l * 0.3} ${s} ${l * 0.75} 0 ${l}c${-s} ${-l * 0.25} ${-s * 1.3} ${-l * 0.7} 0 ${-l}z" fill="${i % 2 ? "#125229" : "#1f7a3d"}"/><path d="M${x} ${y}v${l * 0.9}" stroke="#58ac6c" stroke-width="2"/></g>`;
-      out += `<circle cx="${x}" cy="${y}" r="${phone ? 12 : 16}" fill="${i % 2 ? "#f6b51e" : "#ff8a1f"}"/><circle cx="${x}" cy="${y}" r="${phone ? 6 : 8}" fill="${i % 2 ? "#ff8a1f" : "#f6b51e"}"/>`;
-    }
-    $("garland").innerHTML = out;
-  };
-  garland();
-  addEventListener("resize", garland);
-
-  /* Kolam: one loop turned round the centre */
-  let k = "";
-  for (let i = 0; i < 16; i++) k += `<g transform="rotate(${i * 22.5})"><path d="M0 60C70 110 70 190 0 240C-70 190-70 110 0 60z"/><path d="M0 200C40 220 40 270 0 290C-40 270-40 220 0 200z"/><circle cx="0" cy="150" r="6" fill="#fffdf7"/><circle cx="46" cy="236" r="4" fill="#fffdf7"/></g>`;
-  $("kolam").innerHTML = k + '<circle r="44"/><circle r="22"/>';
+  /* The top bar turns solid after the first screen */
+  const bar = () => $("top").classList.toggle("solid", scrollY > innerHeight * 0.6);
+  bar();
+  addEventListener("scroll", bar, { passive: true });
 
   /* The reply becomes a WhatsApp message */
   const write = () => {

@@ -121,7 +121,13 @@ export default function RootLayout({
       className={`${jakartaSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} h-full antialiased overflow-x-clip`}
     >
       <head>
-        <link rel="sitemap" type="application/xml" href="https://minisites.codelove.in/sitemap.xml" />
+        {/* First thing in <head>: apply the saved/system colour mode before anything can paint,
+            so a refresh in dark mode never flashes white. */}
+        <script suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k='minisites:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;e.classList.toggle('dark',m==='dark');e.style.colorScheme=m;var r=${JSON.stringify(RESERVED_BOOT_SLUGS)};var p=location.pathname.replace(/^\\/+|\\/+$/g,'').split('/')[0];if(location.pathname.indexOf('/u/')===0||(p&&r.indexOf(p)===-1&&p.indexOf('.')===-1&&location.pathname.indexOf('/_next')!==0)){e.classList.add('route-profile');}}catch(e){}})();`,
+          }}
+        />        <link rel="sitemap" type="application/xml" href="https://minisites.codelove.in/sitemap.xml" />
         {/* A ternary, not `&&`: an empty ID would otherwise render "" into
             <head>, which breaks hydration and drops the stylesheet. */}
         {ADSENSE_CLIENT ? (
@@ -141,12 +147,7 @@ export default function RootLayout({
         {ADMAVEN_SCRIPT ? <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADMAVEN_SCRIPT }} /> : null}
       </head>
       <body className="min-h-full overflow-x-clip" suppressHydrationWarning>
-        {/* Apply the saved/system color mode before paint to avoid a flash. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k='minisites:color-mode';var m=localStorage.getItem(k);if(m!=='light'&&m!=='dark'){m=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var e=document.documentElement;e.classList.toggle('dark',m==='dark');e.style.colorScheme=m;var r=${JSON.stringify(RESERVED_BOOT_SLUGS)};var p=location.pathname.replace(/^\\/+|\\/+$/g,'').split('/')[0];if(location.pathname.indexOf('/u/')===0||(p&&r.indexOf(p)===-1&&p.indexOf('.')===-1&&location.pathname.indexOf('/_next')!==0)){e.classList.add('route-profile');}}catch(e){}})();`,
-          }}
-        />
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}

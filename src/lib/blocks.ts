@@ -1,4 +1,5 @@
 import { CODE_SNIPPETS } from "./code-snippets";
+import { photo } from "./photos";
 import type { TemplateCategory } from "./themes";
 import type { BlockItem, MiniSiteSection, SectionType } from "./types";
 
@@ -110,7 +111,7 @@ export const ICON_CHOICES = [
   "MessageCircle", "Calendar", "Globe", "Lock", "Recycle", "Sun", "PawPrint", "Baby", "HeartHandshake", "RotateCcw",
 ];
 
-const img = (n: number) => `/bg-images/bg-${n}.${n === 1 || n === 9 ? "webp" : n === 3 ? "avif" : "jpg"}`;
+/** Sample photos come from the shared library in public/designs/img. */
 
 export const BLOCKS: BlockDef[] = [
   /* ---------------- banners */
@@ -130,7 +131,7 @@ export const BLOCKS: BlockDef[] = [
       badge: "New",
       heading: "A short, clear promise for your visitors",
       body: "One or two lines on what you offer and who it is for.",
-      bannerImage: img(5),
+      bannerImage: photo("cafe-room"),
       ctaLabel: "Get started",
       ctaUrl: "#contact",
     }),
@@ -177,7 +178,7 @@ export const BLOCKS: BlockDef[] = [
       badge: "Our story",
       heading: "Built with care, one customer at a time",
       body: "Tell visitors how you started, what you believe in and what makes your work different.",
-      bannerImage: img(2),
+      bannerImage: photo("desk-plant"),
       ctaLabel: "Talk to us",
       ctaUrl: "#contact",
     }),
@@ -379,9 +380,9 @@ export const BLOCKS: BlockDef[] = [
       subtitle: "Fresh picks, ready to order.",
       productCols: 3,
       products: [
-        { id: uid("p"), name: "Signature pack", price: "₹499", badge: "Best seller", image: img(4), description: "Our most loved product, made in small batches.", url: "#contact", ctaLabel: "Order now" },
-        { id: uid("p"), name: "Gift box", price: "₹899", image: img(7), description: "A neat box of favourites, ready to gift.", url: "#contact", ctaLabel: "Order now" },
-        { id: uid("p"), name: "Starter kit", price: "₹299", image: img(8), description: "A simple way to try us for the first time.", url: "#contact", ctaLabel: "Order now" },
+        { id: uid("p"), name: "Signature pack", price: "₹499", badge: "Best seller", image: photo("pottery-vase"), description: "Our most loved product, made in small batches.", url: "#contact", ctaLabel: "Order now" },
+        { id: uid("p"), name: "Gift box", price: "₹899", image: photo("candle-jars"), description: "A neat box of favourites, ready to gift.", url: "#contact", ctaLabel: "Order now" },
+        { id: uid("p"), name: "Starter kit", price: "₹299", image: photo("clay-pots"), description: "A simple way to try us for the first time.", url: "#contact", ctaLabel: "Order now" },
       ],
     }),
   },
@@ -400,7 +401,7 @@ export const BLOCKS: BlockDef[] = [
       title: "Gallery",
       subtitle: "A look at our recent work.",
       galleryAspect: "landscape",
-      images: [1, 7, 2, 9].map((n) => ({ id: uid("g"), url: img(n), caption: "" })),
+      images: ["cafe-room", "house-dusk", "saree-red", "peaks"].map((n) => ({ id: uid("g"), url: photo(n), caption: "" })),
     }),
   },
   {
@@ -654,8 +655,9 @@ export interface StarterPage {
 
 const S = newSection;
 const items = (rows: [string, string?, Partial<BlockItem>?][]) => rows.map(([a, b, c]) => it(a, b, c));
-const prods = (rows: [string, string, string, number?, string?][], cta = "Order now") =>
-  rows.map(([name, price, description, n, badge]) => ({ id: uid("p"), name, price, description, image: n ? img(n) : undefined, badge, url: "#contact", ctaLabel: cta }));
+const prods = (rows: [string, string, string, string?, string?][], cta = "Order now") =>
+  rows.map(([name, price, description, pic, badge]) => ({ id: uid("p"), name, price, description, image: pic ? photo(pic) : undefined, badge, url: "#contact", ctaLabel: cta }));
+const pics = (names: string[]) => names.map((n) => ({ id: uid("g"), url: photo(n), caption: "" }));
 const reviews = (rows: [string, string, string][]) => rows.map(([quote, author, role]) => ({ id: uid("t"), quote, author, role }));
 const faqs = (rows: [string, string][]) => rows.map(([question, answer]) => ({ id: uid("f"), question, answer }));
 const stats = (rows: [string, string][]) => rows.map(([value, label]) => ({ id: uid("st"), value, label }));
@@ -667,9 +669,9 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Business / Consultant",
     desc: "Hero, services, about, numbers, process, reviews, pricing, FAQ, enquiry form.",
     build: () => [
-      S("hero_banner", { badge: "Trusted advisors", heading: "Grow your business with clear, honest advice", body: "Strategy, finance and compliance support for small and growing companies.", ctaLabel: "Book a free call", ctaUrl: "#contact", bannerImage: img(2) }),
+      S("hero_banner", { badge: "Trusted advisors", heading: "Grow your business with clear, honest advice", body: "Strategy, finance and compliance support for small and growing companies.", ctaLabel: "Book a free call", ctaUrl: "#contact", bannerImage: photo("meeting-white") }),
       S("features", { title: "What we do", subtitle: "Practical help that moves the numbers.", items: items([["Business strategy", "Plans you can act on, built from your real numbers.", { icon: "Target" }], ["Finance & tax", "Bookkeeping, GST and filings handled on time.", { icon: "ChartColumn" }], ["Compliance", "Registrations, licences and notices, sorted.", { icon: "ShieldCheck" }]]) }),
-      S("image_text", { layout: "image-right", title: "About us", badge: "Since 2012", heading: "A small team that treats your business like our own", body: "We are chartered accountants and advisors who believe good advice should be simple, honest and on time.", bannerImage: img(6), ctaLabel: "Meet the team", ctaUrl: "#contact" }),
+      S("image_text", { layout: "image-right", title: "About us", badge: "Since 2012", heading: "A small team that treats your business like our own", body: "We are chartered accountants and advisors who believe good advice should be simple, honest and on time.", bannerImage: photo("desk-typing"), ctaLabel: "Meet the team", ctaUrl: "#contact" }),
       S("stats", { title: "In numbers", stats: stats([["12+", "Years in practice"], ["300+", "Clients served"], ["24h", "Average reply time"]]) }),
       S("steps", { title: "How we work" }),
       S("testimonials", { layout: "cards" }),
@@ -683,10 +685,10 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Restaurant / Café",
     desc: "Hero, menu with prices, kitchen story, photos, reviews, hours & map, order strip.",
     build: () => [
-      S("hero_banner", { badge: "Open 7am – 10pm", heading: "Fresh food, cooked the way home tastes", body: "Breakfast, meals and evening snacks, made fresh every day.", ctaLabel: "Order on WhatsApp", ctaUrl: "https://wa.me/919876543210", bannerImage: img(4) }),
-      S("products", { layout: "menu", title: "Our menu", subtitle: "Prices include taxes.", products: prods([["Mini Tiffin", "₹120", "Idli, mini dosa, pongal and vada with chutneys.", 0, "Popular"], ["Meals Thali", "₹180", "Rice, sambar, rasam, two poriyals and payasam."], ["Masala Dosa", "₹90", "Crisp dosa with potato masala."], ["Filter Coffee", "₹40", "Strong decoction, frothy milk."], ["Bajji Plate", "₹70", "Banana and chilli bajji with chutney."], ["Sweet of the day", "₹60", "Ask us what's fresh today."]], "Order") }),
-      S("image_text", { layout: "image-right", title: "Our kitchen", badge: "Our story", heading: "Six tables, one recipe book and a lot of love", body: "Everything is cooked fresh each morning with cold-pressed oils and vegetables from nearby farms.", bannerImage: img(7) }),
-      S("gallery", { layout: "mosaic", title: "From our kitchen", subtitle: "", images: [4, 7, 8, 1, 2].map((n) => ({ id: uid("g"), url: img(n), caption: "" })) }),
+      S("hero_banner", { badge: "Open 7am – 10pm", heading: "Fresh food, cooked the way home tastes", body: "Breakfast, meals and evening snacks, made fresh every day.", ctaLabel: "Order on WhatsApp", ctaUrl: "https://wa.me/919876543210", bannerImage: photo("dosa") }),
+      S("products", { layout: "menu", title: "Our menu", subtitle: "Prices include taxes.", products: prods([["Mini Tiffin", "₹120", "Idli, mini dosa, pongal and vada with chutneys.", "tiffin", "Popular"], ["Idli plate", "₹60", "Three soft idlis, coconut chutney and sambar.", "idli"], ["Masala Dosa", "₹90", "Crisp dosa with potato masala.", "dosa"], ["Filter Coffee", "₹40", "Strong decoction, frothy milk.", "latte-art"], ["Chicken biryani", "₹220", "Seeraga samba rice, slow cooked on dum.", "biryani"], ["Sweet of the day", "₹60", "Ask us what's fresh today.", "cake-slice"]], "Order") }),
+      S("image_text", { layout: "image-right", title: "Our kitchen", badge: "Our story", heading: "Six tables, one recipe book and a lot of love", body: "Everything is cooked fresh each morning with cold-pressed oils and vegetables from nearby farms.", bannerImage: photo("kitchen-pass") }),
+      S("gallery", { layout: "mosaic", title: "From our kitchen", subtitle: "", images: pics(["cafe-room", "chef-plating", "spice-bowls", "curry-bowls", "latte-art"]) }),
       S("testimonials", { title: "What guests say", testimonials: reviews([["Best filter coffee in the area. The thali tastes like home!", "Lakshmi", "Regular guest"], ["Quick service and very clean. We come every Sunday.", "Arun & family", "Google review"]]) }),
       S("location", { title: "Visit us", items: hours([["Mon – Sat", "7:00 am – 10:00 pm"], ["Sunday", "7:00 am – 2:00 pm"]]) }),
       S("cta_banner", { heading: "Hungry? We deliver nearby.", body: "Order on WhatsApp and pick up in 20 minutes.", ctaLabel: "Order on WhatsApp", ctaUrl: "https://wa.me/919876543210", contactButtonLabel: "Call us", contactButtonUrl: "tel:+919876543210" }),
@@ -697,10 +699,10 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Online shop / Brand",
     desc: "Hero, featured products, why buy, brand story, reviews, FAQ, order strip.",
     build: () => [
-      S("hero_banner", { badge: "New collection", heading: "Handmade pieces you will love for years", body: "Small-batch products, made by hand and shipped across India.", ctaLabel: "Shop now", ctaUrl: "#shop", bannerImage: img(9) }),
-      S("products", { layout: "showcase", title: "New arrivals", products: prods([["Kanchi Cotton Saree", "₹3,450", "Soft cotton with a contrast zari border.", 9, "Best seller"], ["Indigo Kurta", "₹1,290", "Hand-block printed and breathable.", 7], ["Temple Dupatta", "₹890", "Light handloom with temple motifs.", 8], ["Gift Box", "₹1,999", "A curated set, wrapped and ready.", 4]], "Buy now") }),
+      S("hero_banner", { badge: "New collection", heading: "Handmade pieces you will love for years", body: "Small-batch products, made by hand and shipped across India.", ctaLabel: "Shop now", ctaUrl: "#shop", bannerImage: photo("saree-red") }),
+      S("products", { layout: "showcase", title: "New arrivals", products: prods([["Kanchi Silk Saree", "₹12,450", "Pure zari border and temple pallu.", "saree-red", "Best seller"], ["Plum Soft Silk", "₹6,890", "Light and easy to drape.", "saree-plum"], ["Temple Necklace", "₹2,450", "Gold-plated, made to match.", "gold-necklace"], ["Gold Bangle Set", "₹1,999", "Set of four, gift wrapped.", "gold-bangle"]], "Buy now") }),
       S("features", { layout: "list", title: "Why shop with us", items: items([["Free shipping", "On every order above ₹999.", { icon: "Truck" }], ["Easy returns", "7-day no-questions return.", { icon: "RotateCcw" }], ["Secure payment", "UPI, cards and cash on delivery.", { icon: "Lock" }], ["Gift wrapping", "Add a note, we wrap it for free.", { icon: "Gift" }]]) }),
-      S("image_text", { layout: "overlay", title: "Our story", badge: "Made by hand", heading: "Every piece takes days on the loom", body: "We work directly with weaver families and pay fair prices.", bannerImage: img(2) }),
+      S("image_text", { layout: "overlay", title: "Our story", badge: "Made by hand", heading: "Every piece takes days on the loom", body: "We work directly with weaver families and pay fair prices.", bannerImage: photo("fabric-gold") }),
       S("testimonials", { layout: "cards" }),
       S("faq", { faqs: faqs([["How long does delivery take?", "3–6 working days across India."], ["Can I return a product?", "Yes, within 7 days if unused and with tags."], ["Do you take bulk orders?", "Yes, message us on WhatsApp for bulk pricing."]]) }),
       S("cta_banner", { layout: "box", heading: "Need help choosing?", body: "Send us a message and we will share photos and videos.", ctaLabel: "Chat on WhatsApp", ctaUrl: "https://wa.me/919876543210", contactButtonLabel: "", contactButtonUrl: "" }),
@@ -711,10 +713,10 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Portfolio / Creative",
     desc: "Hero, work gallery, services, about, clients, big review, enquiry form.",
     build: () => [
-      S("hero_banner", { badge: "Photographer & designer", heading: "Stories told in light and colour", body: "Weddings, portraits and brand shoots across South India.", ctaLabel: "View my work", ctaUrl: "#work", bannerImage: img(1) }),
-      S("gallery", { layout: "mosaic", title: "Selected work", images: [1, 2, 9, 6, 7].map((n) => ({ id: uid("g"), url: img(n), caption: "" })) }),
+      S("hero_banner", { badge: "Photographer & designer", heading: "Stories told in light and colour", body: "Weddings, portraits and brand shoots across South India.", ctaLabel: "View my work", ctaUrl: "#work", bannerImage: photo("wedding-dance") }),
+      S("gallery", { layout: "mosaic", title: "Selected work", images: pics(["couple-lake", "peaks", "temple", "wedding-ring", "portrait-night"]) }),
       S("features", { layout: "numbered", title: "Services", items: items([["Weddings", "Full-day coverage with an edited album."], ["Portraits", "Studio or outdoor, for people and families."], ["Brand shoots", "Product and team photos for your business."], ["Editing", "Colour grading and retouching."]]) }),
-      S("image_text", { layout: "image-left", title: "About me", badge: "Hello", heading: "I'm a visual storyteller from Coimbatore", body: "Ten years behind the camera. I love natural light, honest moments and photos that still feel right years later.", bannerImage: img(6) }),
+      S("image_text", { layout: "image-left", title: "About me", badge: "Hello", heading: "I'm a visual storyteller from Coimbatore", body: "Ten years behind the camera. I love natural light, honest moments and photos that still feel right years later.", bannerImage: photo("photographer-woman") }),
       S("logos", { title: "Featured in & worked with", layout: "marquee" }),
       S("testimonials", { layout: "big", testimonials: reviews([["The photos made us cry happy tears. Every moment was captured.", "Kavya & Rahul", "Wedding couple"]]) }),
       S("enquiry", { heading: "Let's plan your shoot", items: items([["Wedding"], ["Portrait session"], ["Brand shoot"]]) }),
@@ -725,8 +727,8 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Personal / Resume",
     desc: "Intro, about, experience timeline, skills, quote, links, contact strip.",
     build: () => [
-      S("hero_banner", { badge: "Available for work", heading: "Hi, I'm Priya. I build simple, useful products.", body: "Product designer with 6 years of experience in fintech and education.", ctaLabel: "Download CV", ctaUrl: "#contact", bannerImage: undefined }),
-      S("image_text", { layout: "image-right", title: "About", badge: "About me", heading: "Designer, writer and lifelong learner", body: "I care about clear words, calm interfaces and products that respect people's time.", bannerImage: img(6), ctaLabel: "Get in touch", ctaUrl: "#contact" }),
+      S("hero_banner", { badge: "Available for work", heading: "Hi, I'm Priya. I build simple, useful products.", body: "Product designer with 6 years of experience in fintech and education.", ctaLabel: "Download CV", ctaUrl: "#contact", bannerImage: photo("desk-plant") }),
+      S("image_text", { layout: "image-right", title: "About", badge: "About me", heading: "Designer, writer and lifelong learner", body: "I care about clear words, calm interfaces and products that respect people's time.", bannerImage: photo("desk-monitor"), ctaLabel: "Get in touch", ctaUrl: "#contact" }),
       S("steps", { layout: "timeline", title: "Experience", subtitle: "", items: items([["Senior Product Designer · Taskly", "Leading design for the mobile app used by 2M people.", { meta: "2023 – now" }], ["Product Designer · EduSpark", "Designed the learning app from zero to launch.", { meta: "2020 – 2023" }], ["UI Designer · Freelance", "Websites and apps for 30+ small businesses.", { meta: "2018 – 2020" }]]) }),
       S("columns", { layout: "boxed", title: "Skills", items: items([["Product design", "Research, flows, wireframes and polished UI.", { icon: "PenTool" }], ["Design systems", "Reusable components that scale with the team.", { icon: "LayoutGrid" }], ["Front-end", "HTML, CSS and React for real prototypes.", { icon: "Code" }]]) }),
       S("quote", { quote: "Good design is as little design as possible.", heading: "Dieter Rams", subtitle: "Designer" }),
@@ -739,11 +741,11 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Salon / Spa / Fitness",
     desc: "Hero, services & prices, why us, team, gallery, reviews, hours & map, booking strip.",
     build: () => [
-      S("hero_banner", { badge: "Book in 30 seconds", heading: "Look good. Feel even better.", body: "Hair, skin and spa treatments by certified experts.", ctaLabel: "Book appointment", ctaUrl: "https://wa.me/919876543210", bannerImage: img(9) }),
-      S("products", { layout: "cards", title: "Services & prices", products: prods([["Haircut & styling", "₹499", "Wash, cut and blow-dry.", 9], ["Facial glow", "₹1,299", "Deep cleanse and hydration.", 7], ["Bridal package", "₹14,999", "Trial, makeup and hair on the day.", 2, "Popular"]], "Book") }),
+      S("hero_banner", { badge: "Book in 30 seconds", heading: "Look good. Feel even better.", body: "Hair, skin and spa treatments by certified experts.", ctaLabel: "Book appointment", ctaUrl: "https://wa.me/919876543210", bannerImage: photo("blowdry") }),
+      S("products", { layout: "cards", title: "Services & prices", products: prods([["Haircut & styling", "₹499", "Wash, cut and blow-dry.", "salon-cut"], ["Manicure", "₹899", "Shape, care and long-lasting polish.", "nails-paint"], ["Bridal package", "₹14,999", "Trial, makeup and hair on the day.", "makeup", "Popular"]], "Book") }),
       S("features", { layout: "grid", title: "Why clients love us", subtitle: "", items: items([["Certified experts", "Trained stylists with years of experience.", { icon: "Award" }], ["Hygiene first", "Fresh tools and sanitised stations.", { icon: "ShieldCheck" }], ["Premium products", "Only trusted, skin-safe brands.", { icon: "Sparkles" }]]) }),
       S("team", { layout: "round", title: "Our experts", subtitle: "Certified stylists and therapists.", items: items([["Revathi", undefined, { meta: "Senior stylist" }], ["Nisha", undefined, { meta: "Skin specialist" }], ["Arjun", undefined, { meta: "Hair colour expert" }], ["Meena", undefined, { meta: "Bridal makeup" }]]) }),
-      S("gallery", { layout: "masonry", title: "Our work", subtitle: "Recent looks from our studio." }),
+      S("gallery", { layout: "masonry", title: "Our work", subtitle: "Recent looks from our studio.", images: pics(["salon-dryer", "hair", "nails-lilac", "salon-chairs", "portrait-night", "salon-brushes"]) }),
       S("testimonials", { layout: "cards" }),
       S("location", { title: "Find us", items: hours([["Tue – Sun", "10:00 am – 8:00 pm"], ["Monday", "Closed"]]) }),
       S("cta_banner", { heading: "Treat yourself this week", body: "Book on WhatsApp and get 10% off your first visit.", ctaLabel: "Book now", ctaUrl: "https://wa.me/919876543210", contactButtonLabel: "", contactButtonUrl: "" }),
@@ -754,11 +756,11 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Wedding / Event",
     desc: "Hero, story, schedule timeline, venue map, photos, FAQ, RSVP form.",
     build: () => [
-      S("hero_banner", { badge: "14 · 02 · 2027", heading: "Kavya & Rahul are getting married", body: "We would love to celebrate with you in Madurai.", ctaLabel: "RSVP", ctaUrl: "#rsvp", bannerImage: img(2) }),
-      S("image_text", { layout: "image-left", title: "Our story", badge: "How we met", heading: "It started with a wrong train and a shared umbrella", body: "Five years, two cities and many cups of coffee later, we are saying yes.", bannerImage: img(6) }),
+      S("hero_banner", { badge: "14 · 02 · 2027", heading: "Kavya & Rahul are getting married", body: "We would love to celebrate with you in Madurai.", ctaLabel: "RSVP", ctaUrl: "#rsvp", bannerImage: photo("mandap") }),
+      S("image_text", { layout: "image-left", title: "Our story", badge: "How we met", heading: "It started with a wrong train and a shared umbrella", body: "Five years, two cities and many cups of coffee later, we are saying yes.", bannerImage: photo("couple-hands") }),
       S("steps", { layout: "timeline", title: "Schedule", subtitle: "All events are in Madurai.", items: items([["Mehendi & music", "Lawn, Hotel Grand · Dress: bright colours", { meta: "13 Feb · 6 pm" }], ["Muhurtham", "Temple hall · Traditional wear", { meta: "14 Feb · 7 am" }], ["Reception", "Grand Ballroom · Dinner follows", { meta: "14 Feb · 7 pm" }]]) }),
       S("location", { layout: "wide", title: "Venue", address: "Hotel Grand, Bypass Road\nMadurai 625010", mapQuery: "Madurai", phone: "", items: [] }),
-      S("gallery", { layout: "strip", title: "Moments", galleryAspect: "portrait" }),
+      S("gallery", { layout: "strip", title: "Moments", galleryAspect: "portrait", images: pics(["wedding-ring", "marigold-bloom", "bride-hands", "rings-gold", "wedding-bouquet", "couple-lake"]) }),
       S("faq", { faqs: faqs([["Is there parking?", "Yes, free parking at the venue."], ["Where can guests stay?", "We have booked rooms at Hotel Grand. Message us for details."]]) }),
       S("enquiry", { layout: "centered", title: "RSVP", heading: "Will you join us?", body: "Please reply by 31 January.", ctaLabel: "Send RSVP on WhatsApp", items: items([["Yes, I'll be there"], ["Sorry, can't make it"]]) }),
     ],
@@ -768,10 +770,10 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Startup / App / SaaS",
     desc: "Hero, logo strip, features, product shot, steps, pricing, reviews, FAQ, CTA band.",
     build: () => [
-      S("hero_banner", { badge: "New · v2.0", heading: "The simplest way to run your team's work", body: "Plan, track and ship projects in one calm workspace.", ctaLabel: "Start free", ctaUrl: "#pricing", bannerImage: img(3) }),
+      S("hero_banner", { badge: "New · v2.0", heading: "The simplest way to run your team's work", body: "Plan, track and ship projects in one calm workspace.", ctaLabel: "Start free", ctaUrl: "#pricing", bannerImage: photo("meeting-white") }),
       S("logos", { layout: "marquee", title: "Trusted by teams at" }),
       S("features", { layout: "grid", title: "Everything your team needs", items: items([["Smart boards", "Drag tasks between stages and see progress.", { icon: "LayoutGrid" }], ["Automations", "Repeat work runs on its own.", { icon: "Zap" }], ["Reports", "Clear charts for every project.", { icon: "ChartColumn" }], ["Integrations", "Works with the tools you already use.", { icon: "Globe" }], ["Mobile apps", "Stay updated anywhere.", { icon: "Smartphone" }], ["Secure", "Encrypted and backed up daily.", { icon: "Lock" }]]) }),
-      S("image_text", { layout: "stacked", title: "Product", badge: "Built for focus", heading: "One screen for everything that matters today", body: "No more switching between ten tabs.", bannerImage: img(10) }),
+      S("image_text", { layout: "stacked", title: "Product", badge: "Built for focus", heading: "One screen for everything that matters today", body: "No more switching between ten tabs.", bannerImage: photo("code-monitor") }),
       S("steps", { layout: "row", title: "Get started in minutes", items: items([["Create a workspace", "Sign up with Google in one click."], ["Invite your team", "Share a link, everyone joins."], ["Ship faster", "Plan the week and track progress."]]) }),
       S("pricing", { title: "Simple pricing", items: items([["Free", "Up to 5 members\nUnlimited tasks\nBasic reports", { value: "₹0", meta: "/month", cta: "Start free", url: "#contact" }], ["Pro", "Unlimited members\nAutomations\nAdvanced reports", { value: "₹399", meta: "/user/month", cta: "Start trial", url: "#contact", highlight: true }], ["Business", "SSO & audit logs\nPriority support\nCustom onboarding", { value: "Custom", cta: "Talk to sales", url: "#contact" }]]) }),
       S("testimonials", { layout: "cards" }),
@@ -784,9 +786,9 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Tuition / Academy",
     desc: "Hero, why us, courses, teachers, results, reviews, FAQ, demo-class form, map.",
     build: () => [
-      S("hero_banner", { badge: "Admissions open", heading: "Understand concepts, not just answers", body: "Small batches, daily doubt-clearing and weekly tests.", ctaLabel: "Book a free demo", ctaUrl: "#contact", bannerImage: img(10) }),
+      S("hero_banner", { badge: "Admissions open", heading: "Understand concepts, not just answers", body: "Small batches, daily doubt-clearing and weekly tests.", ctaLabel: "Book a free demo", ctaUrl: "#contact", bannerImage: photo("class-study") }),
       S("features", { layout: "grid", title: "Why students choose us", items: items([["Small batches", "Only 12 students per batch.", { icon: "Users" }], ["Daily doubt-clearing", "No question left unanswered.", { icon: "MessageCircle" }], ["Weekly tests", "Reports sent to parents every week.", { icon: "ChartColumn" }]]) }),
-      S("products", { layout: "list", title: "Courses", products: prods([["Foundation (6–8)", "₹2,000/mo", "Strong basics in maths and science."], ["Board Prep (9–10)", "₹2,800/mo", "Full syllabus, model tests and revision."], ["JEE / NEET (11–12)", "₹4,500/mo", "Concept classes plus practice papers."]], "Enrol") }),
+      S("products", { layout: "list", title: "Courses", products: prods([["Foundation (6–8)", "₹2,000/mo", "Strong basics in maths and science.", "notebook-pencil"], ["Board Prep (9–10)", "₹2,800/mo", "Full syllabus, model tests and revision.", "books-open"], ["JEE / NEET (11–12)", "₹4,500/mo", "Concept classes plus practice papers.", "microscope"]], "Enrol") }),
       S("team", { layout: "cards", title: "Our teachers", items: items([["Dr. Meena S", "PhD in Physics, 15 years teaching.", { meta: "Physics" }], ["Ravi Kumar", "Makes maths fun and easy.", { meta: "Mathematics" }], ["Fathima N", "Loves biology and NEET prep.", { meta: "Biology" }], ["Suresh P", "Chemistry made simple.", { meta: "Chemistry" }]]) }),
       S("stats", { title: "Results", stats: stats([["96%", "Board pass with distinction"], ["120+", "JEE/NEET selections"], ["12", "Students per batch"]]) }),
       S("testimonials", { layout: "cards" }),
@@ -800,8 +802,8 @@ export const STARTER_PAGES: StarterPage[] = [
     label: "Local service / Home services",
     desc: "Hero, services & rates, why us, booking steps, numbers, reviews, service area, call strip.",
     build: () => [
-      S("hero_banner", { badge: "Same-day service", heading: "Home repairs done right, the same day", body: "Verified electricians, plumbers and AC technicians at your door.", ctaLabel: "Book a technician", ctaUrl: "https://wa.me/919876543210", bannerImage: img(8) }),
-      S("products", { layout: "list", title: "Services & rates", products: prods([["AC service", "₹499", "Filter clean, gas check and cooling test."], ["Plumbing visit", "₹299", "Leaks, taps, tanks and fittings."], ["Electrical repair", "₹249", "Switches, wiring, fans and lights."], ["Deep cleaning", "₹1,999", "Full home cleaning by a trained team."]], "Book") }),
+      S("hero_banner", { badge: "Same-day service", heading: "Home repairs done right, the same day", body: "Verified electricians, plumbers and AC technicians at your door.", ctaLabel: "Book a technician", ctaUrl: "https://wa.me/919876543210", bannerImage: photo("electrician-wiring") }),
+      S("products", { layout: "list", title: "Services & rates", products: prods([["AC service", "₹499", "Filter clean, gas check and cooling test.", "living-sunny"], ["Plumbing visit", "₹299", "Leaks, taps, tanks and fittings.", "pipe-wrench"], ["Electrical repair", "₹249", "Switches, wiring, fans and lights.", "electric-panel"], ["Deep cleaning", "₹1,999", "Full home cleaning by a trained team.", "kitchen-white"]], "Book") }),
       S("features", { layout: "list", title: "Why choose us", items: items([["Verified technicians", "Background-checked and trained.", { icon: "ShieldCheck" }], ["Upfront prices", "You know the price before work starts.", { icon: "Tag" }], ["30-day guarantee", "Free fix if the same problem returns.", { icon: "Award" }], ["On-time arrival", "We arrive in the slot you choose.", { icon: "Clock" }]]) }),
       S("steps", { title: "Booking is easy", items: items([["Message us", "Tell us the problem on WhatsApp."], ["Pick a time", "Choose a slot that suits you."], ["Get it fixed", "Pay only after the job is done."]]) }),
       S("stats", { stats: stats([["5,000+", "Jobs completed"], ["4.8★", "Average rating"], ["45 min", "Average arrival"]]) }),

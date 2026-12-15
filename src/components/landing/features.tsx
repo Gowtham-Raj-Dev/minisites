@@ -12,7 +12,11 @@ import {
   TrendingUp,
   Wand2,
 } from "lucide-react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { Container, SectionHeading } from "@/components/ui/section";
+import { designShot } from "@/lib/designs";
+import { photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
 const CARD =
@@ -23,7 +27,7 @@ export function Features() {
     <section id="features" className="border-t border-border bg-card/45 py-20 sm:py-28">
       <Container>
         <SectionHeading
-          eyebrow="8 Modular Website Blocks"
+          eyebrow="20 Website Sections"
           title="Assemble your small website section by section"
           subtitle="Mix words, product catalogs, photo galleries, testimonials, FAQs, stats and WhatsApp order buttons — in any order you want."
         />
@@ -49,15 +53,17 @@ export function Features() {
 
             <div className="mt-6 grid grid-cols-2 gap-3">
               {[
-                { name: "Starter Design Pack", price: "₹799", badge: "Bestseller", tint: "bg-primary/15" },
-                { name: "1-on-1 Strategy Call", price: "₹1,499", badge: "Booking", tint: "bg-muted" },
+                { name: "Ghee roast dosa", price: "₹95", badge: "Bestseller", img: "dosa" },
+                { name: "Kanchi silk saree", price: "₹12,450", badge: "New", img: "saree-red" },
               ].map((item) => (
                 <div
                   key={item.name}
                   className="rounded-2xl border border-border bg-background p-3.5 shadow-sm"
                 >
-                  <div className={cn("flex h-16 items-start justify-end rounded-xl p-2", item.tint)}>
-                    <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-bold shadow-sm">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo(item.img)} alt={item.name} loading="lazy" className="h-full w-full object-cover" />
+                    <span className="absolute right-2 top-2 rounded-full bg-card px-2 py-0.5 text-[10px] font-bold shadow-sm">
                       {item.badge}
                     </span>
                   </div>
@@ -65,7 +71,7 @@ export function Features() {
                   <div className="mt-1 flex items-center justify-between">
                     <span className="text-sm font-bold text-primary">{item.price}</span>
                     <span className="rounded-lg bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                      Buy Now
+                      Order
                     </span>
                   </div>
                 </div>
@@ -80,35 +86,29 @@ export function Features() {
               Fits Phone &amp; Desktop
             </span>
             <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
-              62 Website Templates
+              61 Website Templates
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Cafés, shops, salons, studios, resumes and weddings — every design fits phones and widescreens.
             </p>
-            <div className="mt-6 grid flex-1 grid-cols-2 gap-3">
-              <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-3">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
-                  <Laptop className="h-3.5 w-3.5" /> Desktop
+            <div className="mt-6 grid flex-1 grid-cols-[1fr_32%] items-end gap-3">
+              <div className="overflow-hidden rounded-xl border border-border bg-zinc-900">
+                <div className="flex h-4 items-center gap-1 px-2" aria-hidden>
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-1">
-                  <span className="col-span-2 h-8 rounded bg-primary/20" />
-                  <span className="h-8 rounded bg-accent/25" />
-                  <span className="h-5 rounded bg-muted" />
-                  <span className="col-span-2 h-5 rounded bg-muted" />
-                </div>
-                <p className="mt-2 text-[10px] text-muted-foreground">Split / Bento / Magazine</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={designShot("kurinji-house", "desktop")} alt="Homestay template on a desktop" loading="lazy" className="aspect-[16/11] w-full object-cover object-top" />
               </div>
-              <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-3">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-accent">
-                  <Smartphone className="h-3.5 w-3.5" /> Mobile
-                </div>
-                <div className="mx-auto mt-3 w-12 space-y-1 rounded-lg border border-border p-1">
-                  <span className="block h-3 rounded bg-accent/25" />
-                  <span className="block h-2.5 rounded bg-muted" />
-                  <span className="block h-2.5 rounded bg-muted" />
-                </div>
-                <p className="mt-2 text-[10px] text-muted-foreground">Stack / Dock / Editorial</p>
+              <div className="overflow-hidden rounded-[1.1rem] border-[3px] border-zinc-900 bg-zinc-900">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={designShot("rose-comb", "phone")} alt="Salon template on a phone" loading="lazy" className="aspect-[9/17] w-full rounded-[0.8rem] object-cover object-top" />
               </div>
+            </div>
+            <div className="mt-3 flex gap-4 text-xs font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5"><Laptop className="h-3.5 w-3.5 text-primary" /> Desktop</span>
+              <span className="inline-flex items-center gap-1.5"><Smartphone className="h-3.5 w-3.5 text-primary" /> Phone</span>
             </div>
           </article>
 
@@ -124,7 +124,10 @@ export function Features() {
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Add rich headings, paragraphs, badges and highlighted pull-quotes anywhere on your site.
             </p>
-            <div className="mt-5 rounded-2xl border border-border bg-background p-4">
+            <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-background">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo("pottery-wheel")} alt="A potter at the wheel" loading="lazy" className="aspect-[16/8] w-full object-cover" />
+              <div className="p-4">
               <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">
                 Our Story
               </span>
@@ -132,6 +135,7 @@ export function Features() {
               <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                 Every visitor sees your mission, offer and trust proof clearly right on page load.
               </p>
+              </div>
             </div>
           </article>
 
@@ -147,15 +151,9 @@ export function Features() {
               Upload photos or pick clean aspect ratios (Square, Portrait, Landscape) with captions.
             </p>
             <div className="mt-5 grid grid-cols-3 gap-2">
-              {[
-                "bg-primary/25",
-                "bg-primary/45",
-                "bg-primary/70",
-              ].map((g, idx) => (
-                <div
-                  key={idx}
-                  className={cn("h-20 rounded-xl border border-border", g)}
-                />
+              {["mandap", "temple", "couple-lake"].map((g) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={g} src={photo(g)} alt="" loading="lazy" className="h-24 w-full rounded-xl border border-border object-cover" />
               ))}
             </div>
           </article>
@@ -210,6 +208,11 @@ export function Features() {
               </div>
             </div>
           </article>
+        </div>
+        <div className="mt-10 text-center">
+          <Link href="/features" className={buttonVariants({ size: "lg", variant: "outline" })}>
+            See every feature
+          </Link>
         </div>
       </Container>
     </section>

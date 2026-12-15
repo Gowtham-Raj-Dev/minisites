@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/marketing/prose";
 import { GowthamShowcase } from "@/components/showcase/gowtham-showcase";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Gowtham HTML/CSS/JS CodeLove Showcase",
+  title: "Founder Sites: 24 Live CodeLove Websites by Gowtham",
   description:
-    "See what Gowtham & CodeLove built across 24 live web apps using modern HTML, CSS, and JavaScript — complete with interactive sandboxes inside MiniSites.",
+    "See all 24 live websites Gowtham built for the CodeLove network: video tools, 3D model libraries, browser games, creator pages and MiniSites, with live HTML/CSS/JS demos.",
   path: "/showcase",
 });
 
@@ -16,13 +15,8 @@ export default function ShowcasePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd("CodeLove Showcase", "/showcase")),
+          __html: JSON.stringify(breadcrumbJsonLd("Founder Sites", "/showcase")),
         }}
-      />
-      <PageHero
-        eyebrow="Founder Showcase · @gowtham"
-        title="Built with HTML, CSS & JavaScript"
-        subtitle="Interactive MiniSites custom code modules and the complete 24-website CodeLove directory built by Gowtham."
       />
       <GowthamShowcase />
     </>

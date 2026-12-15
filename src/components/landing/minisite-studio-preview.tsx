@@ -8,11 +8,11 @@ import {
   Laptop,
   MapPin,
   MessageCircle,
-  ShoppingBag,
   Smartphone,
   Sparkles,
   Star,
 } from "lucide-react";
+import { photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
 interface SiteTemplate {
@@ -32,7 +32,9 @@ interface SiteTemplate {
   storyTitle: string;
   storyBody: string;
   stats: { value: string; label: string }[];
-  products: { name: string; price: string; tag: string; tint: string }[];
+  /** Photo names (public/designs/img). */
+  banner: string;
+  products: { name: string; price: string; tag: string; img: string }[];
   gallery: string[];
   review: { text: string; author: string };
   ctaText: string;
@@ -53,6 +55,7 @@ const TEMPLATES: SiteTemplate[] = [
     muted: "#78716c",
     dark: false,
     bannerGradient: "#c2410c",
+    banner: "pastry-counter",
     storyTitle: "Our Kitchen Story",
     storyBody:
       "Every batch is baked fresh every morning using Belgian couverture chocolate and local butter — zero preservatives.",
@@ -62,10 +65,10 @@ const TEMPLATES: SiteTemplate[] = [
       { value: "Same Day", label: "Chennai Dispatch" },
     ],
     products: [
-      { name: "Belgian Truffle Box (6 pcs)", price: "₹640", tag: "Bestseller", tint: "#ffedd5" },
-      { name: "Custom Celebration Cake", price: "₹1,450", tag: "Pre-order", tint: "#fed7aa" },
+      { name: "Belgian Truffle Box (6 pcs)", price: "₹640", tag: "Bestseller", img: "cake-chocolate" },
+      { name: "Custom Celebration Cake", price: "₹1,450", tag: "Pre-order", img: "cake-berry" },
     ],
-    gallery: ["#fdba74", "#fb923c", "#f97316"],
+    gallery: ["bread-loaf", "buns", "cake-slice"],
     review: {
       text: "Ordered truffle boxes for our studio launch — arrived warm & packaged beautifully!",
       author: "Karthik V., Verified Buyer",
@@ -86,6 +89,7 @@ const TEMPLATES: SiteTemplate[] = [
     muted: "#a1a1aa",
     dark: true,
     bannerGradient: "#4338ca",
+    banner: "desk-neon",
     storyTitle: "About & Stack",
     storyBody:
       "6+ years turning product ideas into sub-second web apps. Available for SaaS MVPs, design systems & Next.js audits.",
@@ -95,10 +99,10 @@ const TEMPLATES: SiteTemplate[] = [
       { value: "Open", label: "Q2 Availability" },
     ],
     products: [
-      { name: "MVP Sprint (2 Weeks)", price: "₹45,000", tag: "Fixed Scope", tint: "rgba(99,102,241,0.22)" },
-      { name: "UI + Perf Audit", price: "₹8,500", tag: "48h Report", tint: "rgba(99,102,241,0.14)" },
+      { name: "MVP Sprint (2 Weeks)", price: "₹45,000", tag: "Fixed Scope", img: "code-monitor" },
+      { name: "UI + Perf Audit", price: "₹8,500", tag: "48h Report", img: "desk-monitor" },
     ],
-    gallery: ["#4f46e5", "#6366f1", "#312e81"],
+    gallery: ["code-colour", "desk-plant", "cowork-loft"],
     review: {
       text: "Arjun rebuilt our checkout flow in 10 days — conversion jumped 31% in week one.",
       author: "Divya R., Founder at PayPulse",
@@ -119,6 +123,7 @@ const TEMPLATES: SiteTemplate[] = [
     muted: "#6b7280",
     dark: false,
     bannerGradient: "#6d28d9",
+    banner: "lake-alps",
     storyTitle: "Behind the Lens",
     storyBody:
       "Weekly travel short films from Ladakh to Kyoto, plus color grading presets and camera guides built for mobile creators.",
@@ -128,10 +133,10 @@ const TEMPLATES: SiteTemplate[] = [
       { value: "38", label: "Brand Films" },
     ],
     products: [
-      { name: "Monsoon Cinema LUTs", price: "₹799", tag: "Instant Zip", tint: "#f3e8ff" },
-      { name: "Creator Pitch Deck", price: "₹399", tag: "Notion + PDF", tint: "#ede9fe" },
+      { name: "Monsoon Cinema LUTs", price: "₹799", tag: "Instant Zip", img: "lens-dark" },
+      { name: "Creator Pitch Deck", price: "₹399", tag: "Notion + PDF", img: "camera-top" },
     ],
-    gallery: ["#c4b5fd", "#a78bfa", "#7c3aed"],
+    gallery: ["palace", "backwater", "peaks"],
     review: {
       text: "These LUTs gave my Sony A7C footage a warm film look on the very first click.",
       author: "Nikhil S., Wedding Filmmaker",
@@ -152,6 +157,7 @@ const TEMPLATES: SiteTemplate[] = [
     muted: "#a1a1aa",
     dark: true,
     bannerGradient: "#047857",
+    banner: "deadlift",
     storyTitle: "Coaching Method",
     storyBody:
       "No crash diets or 2-hour gym routines. Built around Indian home food, 4x/week workouts & weekly WhatsApp check-ins.",
@@ -161,10 +167,10 @@ const TEMPLATES: SiteTemplate[] = [
       { value: "1:1", label: "Coach Access" },
     ],
     products: [
-      { name: "12-Week Transformation", price: "₹4,999", tag: "Popular", tint: "rgba(16,185,129,0.22)" },
-      { name: "Monthly Habit Plan", price: "₹1,999", tag: "Flexible", tint: "rgba(16,185,129,0.14)" },
+      { name: "12-Week Transformation", price: "₹4,999", tag: "Popular", img: "kettlebells" },
+      { name: "Monthly Habit Plan", price: "₹1,999", tag: "Flexible", img: "gym-floor" },
     ],
-    gallery: ["#34d399", "#10b981", "#059669"],
+    gallery: ["run-road", "pullups", "yoga-city"],
     review: {
       text: "Dropped 8kg in 11 weeks while eating dal-roti at home — zero guesswork.",
       author: "Pranav K., Software Engineer",
@@ -296,7 +302,7 @@ export function MiniSiteStudioPreview() {
               {/* Cover Hero Banner inside Mini Website */}
               <div
                 className="relative px-6 py-7 text-white"
-                style={{ background: tpl.bannerGradient }}
+                style={{ background: `linear-gradient(90deg, ${tpl.bannerGradient} 25%, ${tpl.bannerGradient}99 60%, transparent), url(${photo(tpl.banner)}) center/cover` }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
@@ -353,12 +359,9 @@ export function MiniSiteStudioPreview() {
                     {tpl.storyBody}
                   </p>
                   <div className="mt-3 flex items-center gap-1.5">
-                    {tpl.gallery.map((g, idx) => (
-                      <span
-                        key={idx}
-                        className="h-10 flex-1 rounded-lg"
-                        style={{ background: g }}
-                      />
+                    {tpl.gallery.map((g) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={g} src={photo(g)} alt="" className="h-12 min-w-0 flex-1 rounded-lg object-cover" />
                     ))}
                   </div>
                 </div>
@@ -377,12 +380,12 @@ export function MiniSiteStudioPreview() {
                       >
                         <div>
                           <div
-                            className="flex h-12 items-center justify-between rounded-lg px-2.5"
-                            style={{ background: prod.tint }}
+                            className="relative flex h-20 items-start justify-end overflow-hidden rounded-lg p-1.5"
                           >
-                            <ShoppingBag className="h-4 w-4" style={{ color: tpl.accent }} />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={photo(prod.img)} alt={prod.name} className="absolute inset-0 h-full w-full object-cover" />
                             <span
-                              className="rounded-full px-2 py-0.5 text-[9px] font-bold"
+                              className="relative rounded-full px-2 py-0.5 text-[9px] font-bold"
                               style={{ background: tpl.cardBg, color: tpl.text }}
                             >
                               {prod.tag}
@@ -437,7 +440,7 @@ export function MiniSiteStudioPreview() {
               <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full bg-current opacity-20" />
               <div
                 className="rounded-2xl px-3.5 py-4 text-left text-white"
-                style={{ background: tpl.bannerGradient }}
+                style={{ background: `linear-gradient(0deg, ${tpl.bannerGradient}ee 35%, ${tpl.bannerGradient}66), url(${photo(tpl.banner)}) center/cover` }}
               >
                 <p className="text-[10px] font-semibold opacity-85">/{tpl.handle}</p>
                 <p className="font-display mt-0.5 text-sm font-bold">{tpl.brand}</p>

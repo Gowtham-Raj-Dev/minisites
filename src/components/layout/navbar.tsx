@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Globe, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./theme-toggle";
@@ -47,8 +47,14 @@ export function Navbar() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className={cn(
+                    "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                    link.highlight
+                      ? "mx-1 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/[0.08] px-3.5 text-primary hover:bg-primary/15"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
                 >
+                  {link.highlight && <Globe className="h-3.5 w-3.5" />}
                   {link.label}
                 </Link>
               ))}
@@ -91,8 +97,12 @@ export function Navbar() {
                     key={link.label}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/90 transition-colors hover:bg-muted hover:text-foreground"
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted",
+                      link.highlight ? "text-primary" : "text-foreground/90 hover:text-foreground"
+                    )}
                   >
+                    {link.highlight && <Globe className="h-4 w-4" />}
                     {link.label}
                   </Link>
                 ))}

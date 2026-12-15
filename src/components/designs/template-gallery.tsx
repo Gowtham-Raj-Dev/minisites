@@ -27,11 +27,8 @@ export function TemplateGallery() {
   const designs = DESIGNS.filter((d) => category === "all" || d.category === category);
   const themes = THEMES.filter((t) => category === "all" || t.category === category);
 
-  const samples = useMemo(() => {
-    const map = new Map<TemplateCategory, AppData>();
-    for (const c of TEMPLATE_CATEGORIES) map.set(c.id, sampleData(c.id, ""));
-    return map;
-  }, []);
+  // Every section template gets its own sample business and photos.
+  const samples = useMemo(() => new Map<string, AppData>(THEMES.map((t) => [t.id, sampleData(t.category, t.id)])), []);
 
   const filters = [{ id: "all" as const, label: "All" }, ...TEMPLATE_CATEGORIES];
 
@@ -60,7 +57,7 @@ export function TemplateGallery() {
         <section id="designer" className="mt-10 scroll-mt-24">
           <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Designer templates</h2>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            Finished websites in HTML and CSS, each with its own artwork and something to play with. Put in your name and number, and it is yours.
+            Finished websites in HTML and CSS, full of real photos, with seven or more sections and something to try. Put in your name and number, and it is yours.
           </p>
           <ul className="mt-6 grid gap-5 lg:grid-cols-2 lg:gap-6">
             {designs.map((d) => (
@@ -96,22 +93,31 @@ export function TemplateGallery() {
         <section id="sections" className="mt-16 scroll-mt-24">
           <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Section templates</h2>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            No code at all. Add your sections once, then switch between these looks whenever you like.
+            No code at all. Each one is shown with a sample business and real photos. Add your own sections once, then switch looks whenever you like.
           </p>
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {themes.map((t) => (
               <li key={t.id} className={cn(CARD, "sm:p-4")}>
-                <div className="rounded-xl bg-muted p-[4%]">
-                  <SectionTemplatePair template={t} data={samples.get(t.category) as AppData} />
-                </div>
+                <Link
+                  href={`/templates/${t.id}`}
+                  aria-label={`Open ${t.name} live`}
+                  className="block rounded-xl bg-muted p-[4%] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <SectionTemplatePair template={t} data={samples.get(t.id) as AppData} />
+                </Link>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="truncate font-semibold tracking-tight">{t.name}</h3>
-                    <p className="truncate text-sm text-muted-foreground">{t.tag} look</p>
+                    <p className="truncate text-sm text-muted-foreground">{(samples.get(t.id) as AppData).profile.displayName}</p>
                   </div>
-                  <Link href={`/dashboard/themes?template=${t.id}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "shrink-0")}>
-                    Use this
-                  </Link>
+                  <div className="flex shrink-0 gap-2">
+                    <Link href={`/templates/${t.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      Live
+                    </Link>
+                    <Link href={`/dashboard/themes?template=${t.id}`} className={buttonVariants({ size: "sm" })}>
+                      Use this
+                    </Link>
+                  </div>
                 </div>
               </li>
             ))}
