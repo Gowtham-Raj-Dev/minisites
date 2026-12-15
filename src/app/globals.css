@@ -417,3 +417,13 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .shot-pan { animation: none; }
 }
+
+/* Home hero: two rows of templates slide past; each row holds its cards twice, so -50% loops seamlessly. */
+@keyframes hero-wall {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.hero-wall { animation: hero-wall 70s linear infinite; }
+.hero-wall-reverse { animation-direction: reverse; animation-duration: 80s; }
+.hero-wall:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .hero-wall { animation: none; } }

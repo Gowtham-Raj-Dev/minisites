@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Globe, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const { user } = useAuth();
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -42,24 +44,28 @@ export function Navbar() {
           >
             <Logo />
 
-            <div className="hidden items-center gap-1 lg:flex">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className={cn(
-                    "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
-                    link.highlight
-                      ? "mx-1 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/[0.08] px-3.5 text-primary hover:bg-primary/15"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  {link.highlight && <Globe className="h-3.5 w-3.5" />}
-                  {link.label}
-                </Link>
-              ))}
+            <div className="hidden items-center gap-0.5 rounded-full border border-border/70 bg-card/60 p-1 shadow-sm backdrop-blur lg:flex">
+              {NAV_LINKS.map((link) => {
+                const active = link.href.startsWith("/#") ? false : pathname === link.href || pathname.startsWith(`${link.href}/`);
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                      active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    {link.highlight && (
+                      <Globe className={cn("h-3.5 w-3.5", active ? "text-background" : "text-primary")} />
+                    )}
+                    {link.label}
+                    {link.highlight && !active && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />}
+                  </Link>
+                );
+              })}
             </div>
-
             <div className="flex items-center gap-2">
               <ThemeToggle />
               {user ? (

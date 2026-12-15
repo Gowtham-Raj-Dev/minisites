@@ -71,6 +71,10 @@ for (const id of ids) {
     const png = await page.screenshot({ clip: { x: 0, y: 0, width: v.width, height: Math.min(size.h, v.maxHeight) } });
     const info = await sharp(png).resize({ width: v.out }).webp({ quality: v.quality, effort: 6 }).toFile(path.join(SHOTS, `${id}-${v.name}.webp`));
     console.log(`${id} ${v.name}: ${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB (page ${size.h}px)`);
+    // Small first-screen picture for the home page wall of templates.
+    if (v.name === "desktop") {
+      await sharp(png).extract({ left: 0, top: 0, width: v.width, height: v.height }).resize({ width: 640 }).webp({ quality: 74, effort: 6 }).toFile(path.join(SHOTS, `${id}-thumb.webp`));
+    }
     await page.close();
   }
 }
