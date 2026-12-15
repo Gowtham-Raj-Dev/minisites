@@ -34,6 +34,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    // Tell the boot script's <html> observer (app/layout.tsx) which mode to keep.
+    (window as unknown as { __msMode?: Mode }).__msMode = mode;
     root.classList.toggle("dark", mode === "dark");
     root.style.colorScheme = mode;
     window.localStorage.setItem(STORAGE_KEY, mode);

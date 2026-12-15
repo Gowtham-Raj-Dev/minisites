@@ -3,7 +3,7 @@ import { GowthamShowcase } from "@/components/showcase/gowtham-showcase";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Founder Sites: 24 Live CodeLove Websites by Gowtham",
+  title: "24 Free Websites & Online Tools by CodeLove",
   description:
     "See all 24 live websites Gowtham built for the CodeLove network: video tools, 3D model libraries, browser games, creator pages and MiniSites, with live HTML/CSS/JS demos.",
   path: "/showcase",

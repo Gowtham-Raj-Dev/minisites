@@ -237,15 +237,14 @@ function FounderHero() {
         </span>
 
         <h1 className="font-display mx-auto mt-6 max-w-4xl text-balance text-[2.5rem] font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">
-          I built {SITE_COUNT} free websites.{" "}
+          {SITE_COUNT} Free Websites &amp; Online Tools{" "}
           <span className="block bg-clip-text pb-1 text-transparent" style={{ backgroundImage: `linear-gradient(100deg, #f7e3b3, ${GOLD} 45%, #c99a4e)` }}>
-            This is one of them.
+            by CodeLove
           </span>
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/65 sm:text-lg">
-          Hi, I&apos;m Gowtham. I make simple tools that open fast on any phone, need no login and stay free: video tools, 3D libraries,
-          games, creator pages and this website builder.
+          Free video tools, 3D model libraries, browser games, creator pages and the MiniSites website builder. Every site opens fast on any phone, needs no login and stays free.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">

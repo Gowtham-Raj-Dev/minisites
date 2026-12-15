@@ -13,11 +13,18 @@ import {
 } from "@/lib/public-directory";
 
 export function FeaturedWebsites() {
-  const [websites, setWebsites] = useState<PublicWebsiteEntry[] | null>(() => readCachedWebsites());
-  const [loading, setLoading] = useState(() => readCachedWebsites() === null);
+  const [websites, setWebsites] = useState<PublicWebsiteEntry[] | null>(null);
+  // Start like the static HTML (loading, no list); the cached list is applied after hydration,
+  // otherwise React throws away the page and wipes the dark-mode class on <html>.
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let alive = true;
+    const cached = readCachedWebsites();
+    if (cached) {
+      setWebsites(cached);
+      setLoading(false);
+    }
     fetchPublicWebsites()
       .then((list) => {
         if (!alive) return;
