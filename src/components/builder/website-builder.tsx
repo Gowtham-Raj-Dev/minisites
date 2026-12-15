@@ -31,7 +31,7 @@ import { PreviewFrame } from "@/components/profile/preview-frame";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { SAMPLE_IMAGES, useImagePicker } from "@/components/builder/image-picker";
-import { COMPRESS_URL, MAX_IMAGES, isImageRef, useImageSrc } from "@/lib/site-images";
+import { COMPRESS_URL, MAX_IMAGES, MAX_IMAGE_LABEL, isImageRef, useImageSrc } from "@/lib/site-images";
 import { CodeEditor, CodeStudio } from "@/components/builder/code-studio";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { categoryOf, getTheme } from "@/lib/themes";
@@ -1131,7 +1131,11 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
         )}
 
         <p className="text-xs text-muted-foreground">
-          Photos: up to {MAX_IMAGES} per account, JPG or WebP, under 100 KB each.{" "}
+          Photos: up to {MAX_IMAGES} per account, JPG or WebP, {MAX_IMAGE_LABEL} or less each.{" "}
+          <Link href="/dashboard/photos" className="font-medium text-primary hover:underline">
+            Manage photos
+          </Link>{" "}
+          ·{" "}
           <a href={COMPRESS_URL} target="_blank" rel="noopener" className="font-medium text-primary hover:underline">
             Compress a photo free
           </a>

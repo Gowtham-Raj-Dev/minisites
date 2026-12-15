@@ -10,8 +10,15 @@ import { getFirebaseDb, isFirebaseConfigured } from "./firebase";
  *  own code use the same photo as https://minisites.codelove.in/img/<id>.webp. */
 
 export const MAX_IMAGES = 20;
-export const MAX_IMAGE_BYTES = 100 * 1024;
+/** The one place the photo size limit is set. New uploads must be this size or less; older,
+ *  bigger photos keep working. (Firestore rules stay looser, so this is a client-side rule.) */
+export const MAX_IMAGE_KB = 20;
+export const MAX_IMAGE_BYTES = MAX_IMAGE_KB * 1024;
+/** "20 KB", for user-facing text. */
+export const MAX_IMAGE_LABEL = `${MAX_IMAGE_KB} KB`;
 export const ALLOWED_TYPES = ["image/jpeg", "image/webp"];
+/** Value for <input type="file" accept>. */
+export const ACCEPT_IMAGES = "image/jpeg,image/webp,.jpg,.jpeg,.webp";
 export const COMPRESS_URL = "https://toolkit.codelove.in/tools/image-tools/image-compressor";
 export const RESIZE_URL = "https://toolkit.codelove.in/tools/image-tools/image-resizer";
 const REF = "fsimg://";
@@ -31,10 +38,19 @@ export function imageUrl(img: SiteImage): string {
   return img.id ? `${IMG_BASE}${img.id}.${img.data.startsWith("data:image/webp") ? "webp" : "jpg"}` : img.data;
 }
 
+/** Alt text from the file name: "shop-front.webp" -> "shop front". */
+export function imageAlt(img: SiteImage): string {
+  return img.name.replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim() || "Photo";
+}
+
 export type ImageCheck = { ok: true } | { ok: false; reason: "type" | "size"; message: string };
 
+/** Readable size: "18.4 KB" near the limit, "240 KB", "3.2 MB". */
 export function formatKb(bytes: number): string {
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  const kb = bytes / 1024;
+  if (kb >= 1024) return `${(kb / 1024).toFixed(1).replace(/\.0$/, "")} MB`;
+  if (kb >= 100) return `${Math.round(kb)} KB`;
+  return `${Math.max(0.1, Math.ceil(kb * 10) / 10).toFixed(1).replace(/\.0$/, "")} KB`;
 }
 
 /** Only small JPG / WebP files are accepted; bigger ones should be compressed first. */
@@ -44,7 +60,7 @@ export function checkImage(file: File): ImageCheck {
     return { ok: false, reason: "type", message: `${ext} files are not allowed. Please use a JPG or WebP photo.` };
   }
   if (file.size > MAX_IMAGE_BYTES) {
-    return { ok: false, reason: "size", message: `This photo is ${formatKb(file.size)}. Each photo must be under 100 KB.` };
+    return { ok: false, reason: "size", message: `This photo is ${formatKb(file.size)}. Photos must be ${MAX_IMAGE_LABEL} or less.` };
   }
   return { ok: true };
 }

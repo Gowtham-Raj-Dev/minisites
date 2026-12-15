@@ -2,16 +2,18 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalLink, ImagePlus, Loader2, Trash2, TriangleAlert } from "lucide-react";
+import { ExternalLink, ImagePlus, Loader2, Trash2, TriangleAlert, X } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 import {
+  ACCEPT_IMAGES,
   COMPRESS_URL,
   MAX_IMAGES,
+  MAX_IMAGE_LABEL,
   RESIZE_URL,
   checkImage,
   deleteSiteImage,
@@ -31,7 +33,15 @@ export const SAMPLE_IMAGES = [
   "house-white", "house-dusk", "living", "kitchen-white", "electrician-wiring", "mechanic-engine", "dog-grooming", "backwater", "temple",
 ].map((n) => photo(n));
 
-type Problem = { message: string; compress: boolean } | null;
+export type Problem = {
+  message: string;
+  /** True when the fix is our compressor / resizer (file too big or wrong type). */
+  compress: boolean;
+  reason?: "size" | "type";
+  file?: { name: string; bytes: number };
+  /** How many other files in the same drop were also refused. */
+  others?: number;
+} | null;
 
 /** The signed-in user's photos: list, upload and delete. Shared by the picker and the code studio. */
 export function useImageLibrary(active: boolean) {
@@ -69,11 +79,18 @@ export function useImageLibrary(active: boolean) {
     }
     const done: SiteImage[] = [];
     let issue: Problem = null;
+    let refused = 0;
     setBusy(true);
     for (const file of files) {
       const check = checkImage(file);
       if (!check.ok) {
-        issue ??= { message: files.length > 1 ? `${file.name}: ${check.message}` : check.message, compress: true };
+        refused += 1;
+        issue ??= {
+          message: check.reason === "size" ? `Photos must be ${MAX_IMAGE_LABEL} or less.` : check.message,
+          compress: true,
+          reason: check.reason,
+          file: { name: file.name, bytes: file.size },
+        };
         continue;
       }
       if (count + done.length >= MAX_IMAGES) {
@@ -88,6 +105,7 @@ export function useImageLibrary(active: boolean) {
         issue ??= { message: e instanceof Error ? e.message : "Upload failed. Please try again.", compress: false };
       }
     }
+    if (issue?.compress && refused > 1) issue = { ...issue, others: refused - 1 };
     setProblem(issue);
     setBusy(false);
     return done;
@@ -96,7 +114,7 @@ export function useImageLibrary(active: boolean) {
   const remove = async (img: SiteImage) => {
     const ok = await confirm({
       title: "Delete this photo?",
-      message: "It frees one of your 20 photo slots. If the photo is used on your website, it will disappear there too.",
+      message: `It frees one of your ${MAX_IMAGES} photo slots. If the photo is used on your website or in your code, it will disappear there too.`,
       confirmLabel: "Delete photo",
     });
     if (!ok) return;
@@ -111,36 +129,59 @@ export function useImageLibrary(active: boolean) {
   return { uid, images, busy, problem, setProblem, count, full: count >= MAX_IMAGES, upload, remove, dialog };
 }
 
-/** Why an upload was refused, with our free compressor one click away. */
-export function ImageProblem({ problem }: { problem: Problem }) {
+/** Why an upload was refused, with our free compressor and resizer one click away. */
+export function ImageProblem({ problem, onClose }: { problem: Problem; onClose?: () => void }) {
   if (!problem) return null;
+  const { file } = problem;
   return (
-    <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-      <p className="flex items-start gap-2 text-sm font-semibold text-foreground">
+    <div role="alert" className="relative rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close message"
+          className="absolute right-2 top-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-amber-500/15 hover:text-foreground"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+      <div className="flex items-start gap-2.5 pr-6">
         <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-        {problem.message}
-      </p>
+        <div className="min-w-0 flex-1">
+          {file && (
+            <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-sm font-semibold text-foreground">
+              <span className="max-w-full truncate">{file.name || "This file"}</span>
+              <span className="shrink-0 font-normal text-muted-foreground">is {formatKb(file.bytes)}</span>
+            </p>
+          )}
+          <p className={cn("text-sm text-foreground", file ? "mt-0.5" : "font-semibold")}>{problem.message}</p>
+          {problem.others ? (
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {problem.others} more {problem.others === 1 ? "file was" : "files were"} also not uploaded.
+            </p>
+          ) : null}
+        </div>
+      </div>
       {problem.compress && (
-        <>
-          <p className="mt-1.5 pl-6 text-xs text-muted-foreground">
-            Convert it or make it smaller with our free compressor: choose WebP or JPG as the output, lower the quality until it is under 100 KB,
-            download, then upload the new file here. Still too big? Resize it to about 1200px wide first.
+        <div className="mt-3 pl-[26px]">
+          <p className="text-xs text-muted-foreground">
+            Make it smaller with our free tools, then come back and upload it here. Tip: resize it to about 800 px wide and save it as WebP.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2 pl-6">
-            <Button type="button" size="sm" onClick={() => window.open(COMPRESS_URL, "_blank", "noopener")}>
-              Open free Image Compressor <ExternalLink className="h-3.5 w-3.5" />
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => window.open(RESIZE_URL, "_blank", "noopener")}>
-              Image Resizer <ExternalLink className="h-3.5 w-3.5" />
-            </Button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={COMPRESS_URL} target="_blank" rel="noopener" className={buttonVariants({ size: "sm" })}>
+              Compress photo <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a href={RESIZE_URL} target="_blank" rel="noopener" className={buttonVariants({ size: "sm", variant: "outline" })}>
+              Resize photo <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </div>
-        </>
+        </div>
       )}
     </div>
   );
 }
 
-/** Your-photos library: up to 20 JPG/WebP photos under 100 KB each, plus free sample pictures. */
+/** Your-photos library: up to 20 small JPG/WebP photos (MAX_IMAGE_LABEL each), plus free sample pictures. */
 export function ImagePickerModal({
   open,
   onClose,
@@ -177,7 +218,7 @@ export function ImagePickerModal({
               <span className="font-semibold text-foreground">
                 {count} / {MAX_IMAGES} photos used
               </span>{" "}
-              · JPG or WebP · under 100 KB each
+              · JPG or WebP · {MAX_IMAGE_LABEL} or less each
             </p>
             <a href={COMPRESS_URL} target="_blank" rel="noopener" className="mt-0.5 inline-flex items-center gap-1 font-medium text-primary hover:underline">
               Photo too big? Compress it free <ExternalLink className="h-3 w-3" />
@@ -190,7 +231,7 @@ export function ImagePickerModal({
           <input
             ref={fileRef}
             type="file"
-            accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
+            accept={ACCEPT_IMAGES}
             hidden
             onChange={(e) => {
               void onFile(e.target.files?.[0]);
@@ -199,7 +240,7 @@ export function ImagePickerModal({
           />
         </div>
 
-        <ImageProblem problem={problem} />
+        <ImageProblem problem={problem} onClose={() => setProblem(null)} />
 
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">My photos</p>

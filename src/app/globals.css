@@ -402,8 +402,18 @@ html {
   .site-marquee { animation: none; }
 }
 
-/* Founder Sites first screen: screenshot columns drift upwards. */
-@keyframes founder-drift {
-  from { transform: translateY(0); }
-  to { transform: translateY(calc(-50% - 6px)); }
+/* Home + Founder Sites first screens: a tall page screenshot scrolls slowly inside its device frame.
+   Set --pan on the image (how far to scroll, as a share of the picture's own height). */
+@keyframes shot-pan {
+  0%, 14% { transform: translateY(0); }
+  46%, 58% { transform: translateY(var(--pan, -30%)); }
+  90%, 100% { transform: translateY(0); }
+}
+.shot-pan {
+  animation: shot-pan 22s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot-pan { animation: none; }
 }

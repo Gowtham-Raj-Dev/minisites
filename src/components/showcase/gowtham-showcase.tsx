@@ -201,23 +201,208 @@ document.getElementById("rng").addEventListener("input", (e) => {
 
 const PHONE_SHOTS = new Set(CODELOVE_24_ECOSYSTEM.map((s) => s.shot).filter((s) => s !== "codelove" && s !== "gowtham"));
 const CATEGORIES = ["All", "Creator & Web", "Video & Audio", "3D & Design", "Games"] as const;
-/** Screenshots that drift by in the first screen, in three columns. */
-const DRIFT = [
-  ["minisites", "voltarc", "videomaker", "models", "webly"],
-  ["linkinbio", "games", "utubeflow", "noiseremover", "javaplay"],
-  ["videocut", "apps", "audiototext", "satisfying-video-maker", "downloader"],
-];
+const SITE_COUNT = CODELOVE_24_ECOSYSTEM.length;
 
-function SiteCard({ site, big = false }: { site: EcosystemSiteItem; big?: boolean }) {
-  const host = site.url.replace("https://", "");
+/** Phones fanned out in the first screen, left to right. The middle one stands tallest. */
+const FAN = ["models", "games", "linkinbio", "voltarc", "utubeflow", "javaplay", "apps"];
+const FAN_MID = (FAN.length - 1) / 2;
+
+/** Warm gold from Gowtham's own portfolio, used only in the first screen. */
+const GOLD = "#e8c27c";
+
+const hostOf = (url: string) => url.replace("https://", "");
+const siteOf = (shot: string) => CODELOVE_24_ECOSYSTEM.find((s) => s.shot === shot)!;
+
+function FounderHero() {
+  return (
+    <section className="relative isolate overflow-hidden bg-[#0c0b09] text-white">
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_0%,rgba(232,194,124,0.20),transparent_70%),radial-gradient(45%_40%_at_50%_100%,rgba(232,194,124,0.16),transparent_75%)]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,#000,transparent)]"
+      />
+
+      <Container className="pt-14 text-center sm:pt-20 lg:max-w-7xl">
+        <span className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] py-1 pl-1 pr-4 text-xs font-medium text-white/80 backdrop-blur sm:text-sm">
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-full font-serif text-sm font-bold text-[#1a1408]"
+            style={{ background: `linear-gradient(135deg, #f6dea6, ${GOLD} 55%, #b8893f)` }}
+          >
+            G
+          </span>
+          Gowtham, founder of CodeLove
+        </span>
+
+        <h1 className="font-display mx-auto mt-6 max-w-4xl text-balance text-[2.5rem] font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">
+          I built {SITE_COUNT} free websites.{" "}
+          <span className="block bg-clip-text pb-1 text-transparent" style={{ backgroundImage: `linear-gradient(100deg, #f7e3b3, ${GOLD} 45%, #c99a4e)` }}>
+            This is one of them.
+          </span>
+        </h1>
+
+        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/65 sm:text-lg">
+          Hi, I&apos;m Gowtham. I make simple tools that open fast on any phone, need no login and stay free: video tools, 3D libraries,
+          games, creator pages and this website builder.
+        </p>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <a
+            href="#founder-sites"
+            className="inline-flex h-12 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-[#1a1408] shadow-lg shadow-[#e8c27c]/20 transition hover:brightness-105 active:scale-[0.98]"
+            style={{ background: `linear-gradient(135deg, #f6dea6, ${GOLD})` }}
+          >
+            <Globe className="h-4 w-4" /> See all {SITE_COUNT} sites
+          </a>
+          <a
+            href="https://gowtham.codelove.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 text-sm font-semibold text-white transition hover:bg-white/10"
+          >
+            Visit my portfolio <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
+
+        <dl className="mx-auto mt-10 flex max-w-xl flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-white/55">
+          {[
+            [String(SITE_COUNT), "live websites"],
+            ["3,100+", "browser games"],
+            ["₹0", "for every user"],
+          ].map(([v, l]) => (
+            <div key={l} className="flex items-baseline gap-1.5">
+              <dt className="font-display text-xl font-bold text-white">{v}</dt>
+              <dd>{l}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* Fan of real phone screenshots, cut off by the bottom edge */}
+        <div className="relative mx-auto mt-10 aspect-[1.5] max-w-5xl sm:mt-12 sm:aspect-[2.45] lg:aspect-[2.8]">
+          <div className="absolute inset-x-0 bottom-0 flex justify-center">
+            {FAN.map((shot, i) => {
+              const d = i - FAN_MID;
+              const far = Math.abs(d);
+              const site = siteOf(shot);
+              return (
+                <a
+                  key={shot}
+                  href={site.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${site.name}, ${hostOf(site.url)}`}
+                  className={`group relative -mx-[5%] w-[36%] shrink-0 sm:-mx-[3.4%] sm:w-[22%] lg:-mx-[2.6%] lg:w-[19%] ${far === 3 ? "hidden sm:block" : ""}`}
+                  style={{
+                    zIndex: 10 - far,
+                    transform: `translateY(${far * far * 4 + far * 8}%) rotate(${d * 5}deg)`,
+                    transformOrigin: "50% 120%",
+                  }}
+                >
+                  <span
+                    className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 font-mono text-[11px] font-medium text-zinc-900 opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    style={{ rotate: `${-d * 5}deg` }}
+                  >
+                    {hostOf(site.url)}
+                  </span>
+                  <span className="block translate-y-[10%] rounded-[1.6rem] bg-zinc-900 p-[3.5%] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8)] ring-1 ring-white/15 transition-transform duration-300 ease-out group-hover:translate-y-[4%] sm:rounded-[2.1rem]">
+                    <span className="relative block aspect-[9/19.5] overflow-hidden rounded-[1.35rem] bg-zinc-800 sm:rounded-[1.8rem]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={founderShot(shot, true)}
+                        alt=""
+                        draggable={false}
+                        className="absolute inset-0 h-full w-full object-cover object-top"
+                      />
+                      <span className={`absolute inset-0 bg-black transition-opacity duration-300 group-hover:opacity-0 ${far === 0 ? "opacity-0" : far === 1 ? "opacity-15" : "opacity-30"}`} />
+                    </span>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#0c0b09] to-transparent" />
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function FeaturedSiteCard({ site }: { site: EcosystemSiteItem }) {
+  const host = hostOf(site.url);
   return (
     <a
       href={site.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 ${big ? "sm:col-span-2 lg:grid lg:grid-cols-[1.45fr_1fr]" : ""}`}
+      className="group grid overflow-hidden rounded-3xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 sm:col-span-2 lg:col-span-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
     >
-      <div className={`relative overflow-hidden bg-zinc-950 p-3 pb-0 sm:p-4 sm:pb-0 ${big ? "lg:flex lg:items-end" : ""}`}>
+      {/* Picture half: browser fills the panel and runs off the bottom edge, phone in front */}
+      <div className="relative min-h-[240px] overflow-hidden bg-zinc-950 sm:min-h-[340px] lg:order-2 lg:min-h-[400px]">
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_70%_at_70%_0%,color-mix(in_srgb,var(--primary)_45%,transparent),transparent_70%)]" />
+        <div className="absolute left-[7%] right-[7%] top-[11%] overflow-hidden rounded-t-xl shadow-2xl shadow-black/60 ring-1 ring-white/15 transition-transform duration-500 group-hover:-translate-y-1.5 lg:left-[8%] lg:right-[16%] lg:top-[13%]">
+          <div className="flex h-6 items-center gap-1.5 bg-zinc-800 px-3" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-2 w-2 rounded-full bg-zinc-600" />
+            ))}
+            <span className="ml-2 truncate font-mono text-[10px] text-zinc-400">{host}</span>
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={founderShot(site.shot)} alt={`${site.name} website`} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+          </div>
+        </div>
+        {PHONE_SHOTS.has(site.shot) && (
+          <div className="absolute bottom-[-8%] right-[5%] w-[21%] rounded-[1.4rem] bg-zinc-900 p-[1.2%] shadow-2xl shadow-black/70 ring-1 ring-white/20 transition-transform duration-500 group-hover:-translate-y-3 sm:rounded-[1.8rem] lg:right-[6%] lg:w-[22%]">
+            <div className="relative aspect-[9/19] overflow-hidden rounded-[1.15rem] bg-white sm:rounded-[1.5rem]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={founderShot(site.shot, true)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Words half */}
+      <div className="flex flex-col justify-center p-6 sm:p-8 lg:order-1 lg:p-12">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">You are here</span>
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">{site.category}</span>
+        </div>
+        <h3 className="font-display mt-4 text-3xl font-bold tracking-tight transition-colors group-hover:text-primary sm:text-4xl">{site.name}</h3>
+        <p className="mt-3 max-w-md leading-relaxed text-muted-foreground sm:text-lg">{site.summary}</p>
+        <ul className="mt-6 space-y-2.5 text-sm">
+          {["Templates made with real photos", "Separate phone and desktop layouts", "Your own HTML, CSS and JavaScript"].map((point) => (
+            <li key={point} className="flex items-center gap-2.5">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+                <Check className="h-3 w-3" strokeWidth={3} />
+              </span>
+              {point}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-foreground px-4 text-sm font-semibold text-background transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            Open the site <ArrowUpRight className="h-4 w-4" />
+          </span>
+          <span className="truncate font-mono text-xs text-muted-foreground">{host}</span>
+        </div>
+      </div>
+    </a>
+  );
+}
+
+function SiteCard({ site, big = false }: { site: EcosystemSiteItem; big?: boolean }) {
+  if (big) return <FeaturedSiteCard site={site} />;
+  const host = hostOf(site.url);
+  return (
+    <a
+      href={site.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10"
+    >
+      <div className="relative overflow-hidden bg-zinc-950 p-3 pb-0 sm:p-4 sm:pb-0">
         <div className="w-full overflow-hidden rounded-t-xl ring-1 ring-white/10">
           <div className="flex h-5 items-center gap-1 bg-zinc-800 px-2.5" aria-hidden>
             {[0, 1, 2].map((i) => (
@@ -235,19 +420,13 @@ function SiteCard({ site, big = false }: { site: EcosystemSiteItem; big?: boolea
             />
           </div>
         </div>
-        {big && PHONE_SHOTS.has(site.shot) && (
-          <div className="absolute bottom-0 right-6 hidden w-[18%] translate-y-6 rounded-t-[1.4rem] bg-zinc-900 p-1 pb-0 shadow-2xl ring-1 ring-white/15 transition-transform duration-500 group-hover:translate-y-2 md:block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={founderShot(site.shot, true)} alt="" loading="lazy" className="aspect-[9/14] w-full rounded-t-[1.1rem] object-cover object-top" />
-          </div>
-        )}
       </div>
-      <div className={`flex flex-1 flex-col p-5 ${big ? "lg:justify-center lg:p-8" : ""}`}>
+      <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">{site.category}</span>
           <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
         </div>
-        <h3 className={`mt-3 font-display font-bold tracking-tight transition-colors group-hover:text-primary ${big ? "text-2xl" : "text-lg"}`}>{site.name}</h3>
+        <h3 className="mt-3 font-display text-lg font-bold tracking-tight transition-colors group-hover:text-primary">{site.name}</h3>
         <p className="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">{site.summary}</p>
         <p className="mt-4 truncate font-mono text-xs text-muted-foreground">{host}</p>
       </div>
@@ -281,62 +460,7 @@ export function GowthamShowcase() {
 
   return (
     <>
-      {/* First screen */}
-      <section className="relative isolate overflow-hidden bg-zinc-950 text-white">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_15%_20%,rgba(79,70,229,0.35),transparent_70%),radial-gradient(50%_60%_at_90%_80%,rgba(236,72,153,0.22),transparent_70%)]" />
-        <Container className="grid items-center gap-12 py-16 sm:py-20 lg:max-w-7xl lg:grid-cols-[1fr_1.05fr]">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white/85">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" /> Founder Sites · Gowtham
-            </span>
-            <h1 className="font-display mt-6 text-balance text-4xl font-bold leading-[1.04] tracking-tight sm:text-6xl">
-              24 live websites, built by one founder
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-              The CodeLove network: video tools, 3D libraries, games, creator pages and this website builder. All free, fast and without
-              login walls, and all made with HTML, CSS and JavaScript.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#founder-sites">
-                <Button size="lg" className="gap-2">
-                  <Globe className="h-4 w-4" /> See all 24 sites
-                </Button>
-              </a>
-              <a href="https://gowtham.codelove.in" target="_blank" rel="noopener noreferrer">
-                <Button size="lg" variant="outline" className="gap-2 border-white/25 bg-white/5 text-white hover:bg-white/15 hover:text-white">
-                  Meet Gowtham <ArrowUpRight className="h-4 w-4" />
-                </Button>
-              </a>
-            </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6">
-              {[
-                ["24", "Live websites"],
-                ["3,100+", "Browser games"],
-                ["₹0", "For every user"],
-              ].map(([v, l]) => (
-                <div key={l}>
-                  <dt className="font-display text-2xl font-bold sm:text-3xl">{v}</dt>
-                  <dd className="mt-1 text-xs text-white/60 sm:text-sm">{l}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="relative h-[420px] overflow-hidden [mask-image:linear-gradient(180deg,transparent,#000_14%,#000_86%,transparent)] sm:h-[520px]" aria-hidden>
-            <div className="grid h-full rotate-[-6deg] scale-110 grid-cols-3 gap-3">
-              {DRIFT.map((col, ci) => (
-                <div key={ci} className="overflow-hidden">
-                  <div className={`flex flex-col gap-3 motion-safe:animate-[founder-drift_38s_linear_infinite] ${ci === 1 ? "[animation-direction:reverse]" : ""}`}>
-                    {[...col, ...col].map((id, i) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={`${id}-${i}`} src={founderShot(id)} alt="" className="aspect-[16/10] w-full rounded-xl object-cover object-top ring-1 ring-white/10" />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Container>
-      </section>
+      <FounderHero />
 
       {/* Founder sites */}
       <section id="founder-sites" className="scroll-mt-20 py-16 sm:py-24">
@@ -367,8 +491,8 @@ export function GowthamShowcase() {
           </div>
 
           <div className="mt-10 grid grid-flow-row-dense grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleSites.map((site, i) => (
-              <SiteCard key={site.url} site={site} big={category === "All" ? site.shot === "minisites" : i === 0} />
+            {visibleSites.map((site) => (
+              <SiteCard key={site.url} site={site} big={site.shot === "minisites"} />
             ))}
           </div>
         </Container>

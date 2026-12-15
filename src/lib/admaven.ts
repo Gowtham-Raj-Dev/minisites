@@ -6,8 +6,8 @@ import { LANDING_PAGES } from "./landing-pages";
  *
  * `enabled` switches both on or off. `pop.on` / `floater.on` switch just one of them.
  * The script goes in <head> (app/layout) and loads the ad once the page has finished loading:
- * - only on MiniSites' own pages (AD_PAGES). Users' published sites (/gowthamraj, /u/...), the demo, login and the
- *   dashboard never show one, also when the visitor gets there by a link inside the app (components/ad-route.tsx)
+ * - only on MiniSites' own pages (AD_PAGES), the dashboard included. Users' published sites (/gowthamraj, /u/...), the demo
+ *   and login never show one, also when the visitor gets there by a link inside the app (components/ad-route.tsx)
  * - not inside another site's frame, and not with ?ads=off
  * - the Floater sits at the bottom of the screen on phones and computers (AdMaven's default is the top right)
  */
@@ -18,7 +18,7 @@ export const ADMAVEN: { enabled: boolean; pop: { on: boolean; zone: string }; fl
 };
 
 /** First part of the address of every page that may show an ad. Anything else counts as a user's site. */
-const AD_PAGES = ["", "about", "blog", "community", "contact", "privacy", "showcase", "templates", "terms", "websites", ...LANDING_PAGES.map((p) => p.slug)];
+const AD_PAGES = ["", "about", "blog", "community", "contact", "dashboard", "features", "privacy", "showcase", "templates", "terms", "websites", ...LANDING_PAGES.map((p) => p.slug)];
 
 const zones = ADMAVEN.enabled ? [ADMAVEN.pop, ADMAVEN.floater].filter((z) => z.on).map((z) => z.zone) : [];
 

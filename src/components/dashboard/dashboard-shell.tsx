@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Eye,
   Globe,
+  Images,
   Layers,
   LayoutGrid,
   Link2,
@@ -34,10 +35,13 @@ const NAV: Array<{
   href: string;
   icon: typeof LayoutGrid;
   external?: boolean;
+  /** The main tool: highlighted with a badge even when not active. */
+  main?: boolean;
 }> = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid },
   { label: "Site Identity", href: "/dashboard/profile", icon: UserCircle },
-  { label: "Website Builder", href: "/dashboard/sections", icon: Layers },
+  { label: "Website Builder", href: "/dashboard/sections", icon: Layers, main: true },
+  { label: "Photos", href: "/dashboard/photos", icon: Images },
   { label: "Action Links", href: "/dashboard/links", icon: Link2 },
   { label: "Website Templates", href: "/dashboard/themes", icon: Palette },
   { label: "Social Bar", href: "/dashboard/socials", icon: Share2 },
@@ -110,15 +114,28 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
                 active
                   ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  : item.main
+                    ? "bg-primary/10 font-semibold text-primary ring-1 ring-inset ring-primary/30 hover:bg-primary/15"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               <item.icon className="h-[18px] w-[18px] shrink-0" />
               <span className="truncate">{item.label}</span>
+              {item.main && (
+                <span
+                  className={cn(
+                    "ml-auto shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+                    active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary text-primary-foreground"
+                  )}
+                >
+                  Main
+                </span>
+              )}
             </Link>
           );
         })}

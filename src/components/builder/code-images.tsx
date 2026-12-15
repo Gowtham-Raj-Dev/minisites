@@ -5,14 +5,12 @@ import { useRef, useState } from "react";
 import { Check, Code2, ExternalLink, ImagePlus, Link2, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ImageProblem, useImageLibrary } from "@/components/builder/image-picker";
-import { COMPRESS_URL, MAX_IMAGES, RESIZE_URL, formatKb, imageUrl, type SiteImage } from "@/lib/site-images";
+import { ACCEPT_IMAGES, COMPRESS_URL, MAX_IMAGES, MAX_IMAGE_LABEL, RESIZE_URL, formatKb, imageAlt, imageUrl, type SiteImage } from "@/lib/site-images";
 import { cn } from "@/lib/utils";
-
-const altText = (img: SiteImage) => img.name.replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim() || "Photo";
 
 /** Images tab of the code editor: upload a photo, copy its address, use it in the code. */
 export function CodeImages({ markdown }: { markdown: boolean }) {
-  const { uid, images, busy, problem, count, full, upload, remove, dialog } = useImageLibrary(true);
+  const { uid, images, busy, problem, setProblem, count, full, upload, remove, dialog } = useImageLibrary(true);
   const [copied, setCopied] = useState("");
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -22,7 +20,7 @@ export function CodeImages({ markdown }: { markdown: boolean }) {
     setCopied(id);
     window.setTimeout(() => setCopied(""), 1400);
   };
-  const tagOf = (img: SiteImage) => (markdown ? `![${altText(img)}](${imageUrl(img)})` : `<img src="${imageUrl(img)}" alt="${altText(img)}" />`);
+  const tagOf = (img: SiteImage) => (markdown ? `![${imageAlt(img)}](${imageUrl(img)})` : `<img src="${imageUrl(img)}" alt="${imageAlt(img)}" />`);
 
   return (
     <div className="thin-scroll h-[540px] space-y-4 overflow-y-auto bg-card p-4">
@@ -44,7 +42,7 @@ export function CodeImages({ markdown }: { markdown: boolean }) {
         <div className="min-w-[200px] flex-1">
           <p className="text-sm font-semibold">Upload photos, then copy the URL into your code</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {count} / {MAX_IMAGES} used · JPG or WebP · under 100 KB each · drop files here
+            {count} / {MAX_IMAGES} used · JPG or WebP · {MAX_IMAGE_LABEL} or less each · drop files here
           </p>
         </div>
         <Button type="button" size="sm" disabled={busy || full} onClick={() => fileRef.current?.click()}>
@@ -54,7 +52,7 @@ export function CodeImages({ markdown }: { markdown: boolean }) {
           ref={fileRef}
           type="file"
           multiple
-          accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
+          accept={ACCEPT_IMAGES}
           hidden
           onChange={(e) => {
             void upload([...(e.target.files ?? [])]);
@@ -63,11 +61,11 @@ export function CodeImages({ markdown }: { markdown: boolean }) {
         />
       </div>
 
-      <ImageProblem problem={problem} />
+      <ImageProblem problem={problem} onClose={() => setProblem(null)} />
 
       {!problem?.compress && (
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-          <span>Photo over 100 KB, or a PNG? Compress it to WebP first, then upload it here.</span>
+          <span>Photo over {MAX_IMAGE_LABEL}, or a PNG? Compress it to WebP first, then upload it here.</span>
           <a href={COMPRESS_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
             Image Compressor <ExternalLink className="h-3 w-3" />
           </a>
