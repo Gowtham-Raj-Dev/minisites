@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { guessPageBackground, isFullHtmlDoc } from "@/lib/custom-code";
+import { isFullHtmlDoc } from "@/lib/custom-code";
 import type { CustomCodeFiles, CustomCodeFormat } from "@/lib/types";
 
 /** Template values handed to user code as CSS variables. */
@@ -350,10 +350,11 @@ export function CustomCodePage({
 }) {
   const [reported, setReported] = useState<string | null>(null);
   const { html, css, js } = files;
-  const guess = useMemo(() => guessPageBackground({ html, css, js }), [html, css, js]);
   // A complete HTML file without a background is a white page, as in any browser.
   const fallback = isFullHtmlDoc(html) ? "#ffffff" : theme.bg;
-  const background = reported || (reported === null && guess) || fallback;
+  // While the frame is still loading (nothing reported yet), stay see-through: the page behind
+  // (dark or light mode) shows instead of a flash of a guessed colour.
+  const background = reported || (reported === null ? "transparent" : fallback);
   return (
     <div className={className} style={{ ...style, background, colorScheme: background.startsWith("light-dark") ? "light dark" : undefined }}>
       {children}

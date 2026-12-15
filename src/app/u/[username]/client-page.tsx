@@ -29,7 +29,10 @@ export function PublicProfileClient({
   const [state, setState] = useState<"loading" | "found" | "missing">(initialData ? "found" : "loading");
   const [data, setData] = useState<AppData | null>(initialData ?? null);
   const [publicStats, setPublicStats] = useState<{ views: number; likes: number } | null>(null);
-  const [liked, setLiked] = useState(() => hasLikedWebsite(decoded));
+  // Read after hydration: reading browser storage in the first render changes the markup,
+  // React then re-renders the whole page and the dark-mode class on <html> is lost (white flash).
+  const [liked, setLiked] = useState(false);
+  useEffect(() => setLiked(hasLikedWebsite(decoded)), [decoded]);
   const viewCounted = useRef(false);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Code2, Eye, Heart, Layers, LayoutTemplate, Link2, MapPin, MousePointerClick, Pin } from "lucide-react";
 import { DeviceShots } from "@/components/websites/site-shot";
 import {
@@ -38,7 +38,9 @@ export function WebsiteDirectoryCard({
   wide?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const [liked, setLiked] = useState(() => hasLikedWebsite(site.username));
+  // Read after hydration so the first render matches the static HTML.
+  const [liked, setLiked] = useState(false);
+  useEffect(() => setLiked(hasLikedWebsite(site.username)), [site.username]);
   // Added on top of the server count until the next load brings the new one.
   const [extraLike, setExtraLike] = useState(0);
   const initial = (site.displayName || site.username || "M").charAt(0).toUpperCase();
