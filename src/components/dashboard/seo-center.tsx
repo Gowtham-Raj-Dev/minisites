@@ -107,7 +107,7 @@ export function SeoCenter() {
   return <SeoCenterInner data={data} update={update} />;
 }
 
-function SeoCenterInner({ data, update }: { data: AppData; update: (fn: (prev: AppData) => AppData) => void }) {
+export function SeoCenterInner({ data, update }: { data: AppData; update: (fn: (prev: AppData) => AppData) => void }) {
   const { showToast } = useToast();
   const s = data.settings;
   const set = (p: Partial<UserSettings>) => update((prev) => ({ ...prev, settings: { ...prev.settings, ...p } }));
@@ -144,7 +144,7 @@ function SeoCenterInner({ data, update }: { data: AppData; update: (fn: (prev: A
         )}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <FaviconCard data={data} favicon={favicon} onChange={(v) => set({ favicon: v })} />
           <SearchLookCard data={data} favicon={favicon} url={url} set={set} />
@@ -289,7 +289,7 @@ function FaviconCard({ data, favicon, onChange }: { data: AppData; favicon: stri
     <Card className="space-y-5 rounded-3xl p-5">
       <CardTitleRow icon={<ImageUp className="h-5 w-5" />} title="Browser tab icon (favicon)" desc="The small picture in the browser tab, bookmarks and Google results." />
 
-      <div className="grid gap-5 md:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[220px_minmax(0,1fr)]">
         {/* Preview */}
         <div className="space-y-3">
           <div className="overflow-hidden rounded-2xl border border-border bg-muted/50">
@@ -496,7 +496,7 @@ function ConsoleCard({ url, value, code, onChange, hidden }: { url: string; valu
             Sign in with your Google account, click <b>Add property</b>, choose <b>URL prefix</b> (the box on the right) and paste your site address:
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 font-mono text-xs text-foreground">{url || "Claim your address first"}</code>
+            <code className="min-w-0 break-all rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 font-mono text-xs text-foreground">{url || "Claim your address first"}</code>
             <CopyButton text={url} label="Copy address" />
             <a href={GSC_URL} target="_blank" rel="noopener" className={buttonVariants({ size: "sm", className: "h-9" })}>
               Open Search Console <ExternalLink className="h-3.5 w-3.5" />

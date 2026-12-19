@@ -317,7 +317,7 @@ export function FormsManager() {
 
           {view.section === "forms" ? (
             forms === null ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {[0, 1, 2].map((i) => (
                   <div key={i} className="skeleton h-56 rounded-3xl" />
                 ))}
@@ -333,7 +333,7 @@ export function FormsManager() {
               </div>
             ) : (
               <div className="space-y-8">
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {forms.map((form) => (
                     <FormCard
                       key={form.id}
@@ -379,7 +379,7 @@ export function FormsManager() {
 
 function TemplateGrid({ onPick, creating, className }: { onPick: (t: FormTemplate) => void; creating: string; className?: string }) {
   return (
-    <div className={cn("grid gap-3 sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {FORM_TEMPLATES.map((t) => {
         const fields = t.build().fields;
         return (
@@ -522,7 +522,7 @@ function HowItWorks() {
     { icon: Inbox, title: "See the answers", text: "Every answer lands in Entries, kept under that form's ID." },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {steps.map((s, i) => (
         <div key={s.title} className="flex gap-3 rounded-2xl border border-border bg-muted/30 p-4">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -544,7 +544,7 @@ function HowItWorks() {
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
-function FormEditor({
+export function FormEditor({
   form,
   tab,
   onTab,
@@ -703,12 +703,12 @@ function BuildTab({ draft, setDraft, onCode }: { draft: FormDef; setDraft: React
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="space-y-5">
         {/* Details */}
         <Card className="space-y-4 rounded-3xl p-5">
           <p className="font-display text-base font-semibold">Form details</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Label className="text-xs">Title shown above the form</Label>
               <Input value={draft.title} onChange={(e) => patch({ title: e.target.value })} placeholder="Get in touch" />
@@ -722,8 +722,12 @@ function BuildTab({ draft, setDraft, onCode }: { draft: FormDef; setDraft: React
               <Input value={draft.submitLabel} onChange={(e) => patch({ submitLabel: e.target.value })} placeholder="Send" />
             </div>
             <div>
+              <Label className="text-xs">Thank-you message (after sending)</Label>
+              <Input value={draft.successMessage} onChange={(e) => patch({ successMessage: e.target.value })} />
+            </div>
+            <div className="sm:col-span-2">
               <Label className="text-xs">Colour</Label>
-              <div className="flex h-11 items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-input bg-background px-3 py-2.5">
                 {ACCENTS.map((c) => (
                   <button
                     key={c}
@@ -731,18 +735,31 @@ function BuildTab({ draft, setDraft, onCode }: { draft: FormDef; setDraft: React
                     onClick={() => patch({ accent: c })}
                     title={c}
                     aria-label={`Colour ${c}`}
-                    className={cn("h-6 w-6 shrink-0 cursor-pointer rounded-full ring-offset-2 ring-offset-card transition-transform hover:scale-110", draft.accent === c && "ring-2 ring-foreground")}
+                    aria-pressed={draft.accent === c}
+                    className={cn(
+                      "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 ring-offset-2 ring-offset-background transition-transform hover:scale-110 dark:border-white/25",
+                      draft.accent === c && "ring-2 ring-foreground"
+                    )}
                     style={{ background: c }}
-                  />
+                  >
+                    {draft.accent === c && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
+                  </button>
                 ))}
-                <label className="relative h-6 w-6 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border" title="Any colour" style={{ background: "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)" }}>
+                <label
+                  className={cn(
+                    "relative h-7 w-7 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border ring-offset-2 ring-offset-background",
+                    !ACCENTS.includes(draft.accent) && "ring-2 ring-foreground"
+                  )}
+                  title="Any colour"
+                  style={{ background: "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)" }}
+                >
                   <input type="color" value={draft.accent} onChange={(e) => patch({ accent: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Pick any colour" />
                 </label>
+                <span className="ml-auto flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                  <span className="h-3 w-3 rounded-full" style={{ background: draft.accent }} />
+                  {draft.accent}
+                </span>
               </div>
-            </div>
-            <div className="sm:col-span-2">
-              <Label className="text-xs">Thank-you message (after sending)</Label>
-              <Input value={draft.successMessage} onChange={(e) => patch({ successMessage: e.target.value })} />
             </div>
           </div>
         </Card>
@@ -903,7 +920,7 @@ function FieldRow({
         </div>
       </div>
       {open && (
-        <div className="grid gap-3 border-t border-border p-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 border-t border-border p-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Label className="text-xs">{field.type === "heading" ? "Heading" : field.type === "consent" ? "Text next to the tick box" : "Question / label"}</Label>
             <Input value={field.label} onChange={(e) => set({ label: e.target.value })} />
@@ -992,7 +1009,7 @@ function CodeTab({ form, saving }: { form: FormDef; saving: boolean }) {
   const current = kinds.find((k) => k.id === kind)!;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-4">
         <Card className="rounded-3xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1046,13 +1063,13 @@ function CodeTab({ form, saving }: { form: FormDef; saving: boolean }) {
         </div>
 
         {kind === "ready" && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Tip title="Change the colour only here">Add data-accent=&quot;#e11d48&quot; to the div to use another colour on one website.</Tip>
             <Tip title="Hide the title">Add data-hide-title to the div when your page already has a heading.</Tip>
           </div>
         )}
         {kind === "html" && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Tip title="Status line">The script writes &quot;Sending…&quot;, then your thank-you message, into the element with data-minisites-status.</Tip>
             <Tip title="Extra fields are fine">An input with a new name is saved too, under that name.</Tip>
           </div>
@@ -1286,7 +1303,7 @@ function EntryCard({ entry, showForm, actions }: { entry: FormEntry; showForm: b
         <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
 
-      <dl className={cn("grid gap-x-6 gap-y-2.5 px-4 pb-4 pl-9", open ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4")}>
+      <dl className={cn("grid grid-cols-1 gap-x-6 gap-y-2.5 px-4 pb-4 pl-9", open ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4")}>
         {preview.map((a) => (
           <div key={a.id} className={cn("min-w-0", open && a.value.length > 80 && "sm:col-span-2")}>
             <dt className="truncate text-[11px] font-medium text-muted-foreground">{a.label}</dt>
