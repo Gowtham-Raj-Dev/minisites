@@ -169,14 +169,8 @@ export function PublicProfileClient({
   useEffect(() => {
     if (!favicon) return;
     // Chrome prefers an icon that declares its size, so the MiniSites favicon.ico (48x48) beat
-    // the owner's icon even when ours came last. Switch the other icons off while ours is shown.
-    const others = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')].filter(
-      (l) => l.getAttribute("href") !== favicon
-    );
-    others.forEach((l) => {
-      l.dataset.msRel = l.rel;
-      l.rel = "ms-icon-off";
-    });
+    // the owner's icon even when ours came last. Switch the other icons off while ours is shown,
+    // and keep doing it: Next puts its icon links back into <head> after hydration.
     const link = document.createElement("link");
     link.rel = "icon";
     link.href = favicon;
@@ -184,9 +178,20 @@ export function PublicProfileClient({
     if (type) link.type = type;
     link.setAttribute("sizes", type === "image/svg+xml" ? "any" : "64x64");
     document.head.appendChild(link);
+    const sweep = () => {
+      document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((l) => {
+        if (l === link || l.getAttribute("href") === favicon) return;
+        l.dataset.msRel = l.rel;
+        l.rel = "ms-icon-off";
+      });
+    };
+    sweep();
+    const watch = new MutationObserver(sweep);
+    watch.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["rel", "href"] });
     return () => {
+      watch.disconnect();
       link.remove();
-      others.forEach((l) => {
+      document.querySelectorAll<HTMLLinkElement>("link[data-ms-rel]").forEach((l) => {
         l.rel = l.dataset.msRel || "icon";
         delete l.dataset.msRel;
       });
