@@ -11,8 +11,10 @@ import {
   Eye,
   Globe,
   Images,
+  Inbox,
   Layers,
   LayoutGrid,
+  LifeBuoy,
   Link2,
   LogOut,
   Menu,
@@ -33,6 +35,7 @@ import { ProfileView } from "@/components/profile/profile-view";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { countUnread } from "@/lib/forms";
+import { countNewHelpRequests, isAdminUser } from "@/lib/help-requests";
 
 const NAV: Array<{
   label: string;
@@ -41,6 +44,8 @@ const NAV: Array<{
   external?: boolean;
   /** The main tool: highlighted with a badge even when not active. */
   main?: boolean;
+  /** Shown only to the site admin. */
+  admin?: boolean;
 }> = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid },
   { label: "Site Identity", href: "/dashboard/profile", icon: UserCircle },
@@ -52,6 +57,7 @@ const NAV: Array<{
   { label: "Website Templates", href: "/dashboard/themes", icon: Palette },
   { label: "Social Bar", href: "/dashboard/socials", icon: Share2 },
   { label: "Link in Bio", href: "https://linkinbio.codelove.in", icon: Link2, external: true },
+  { label: "Help Requests", href: "/dashboard/help-requests", icon: Inbox, admin: true },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
@@ -165,6 +171,27 @@ function useUnreadEntries(uid: string | undefined, pathname: string) {
   return count;
 }
 
+/** Help requests not answered yet (admin only); checked on each page change and when they change. */
+function useNewHelpRequests(admin: boolean, pathname: string) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!admin) return;
+    let alive = true;
+    const check = () => {
+      countNewHelpRequests()
+        .then((n) => alive && setCount(n))
+        .catch(() => {});
+    };
+    check();
+    window.addEventListener("ms-help-requests", check);
+    return () => {
+      alive = false;
+      window.removeEventListener("ms-help-requests", check);
+    };
+  }, [admin, pathname]);
+  return admin ? count : 0;
+}
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
@@ -173,11 +200,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const { confirm, dialog: confirmDialog } = useConfirm();
   const newEntries = useUnreadEntries(user?.uid, pathname);
+  const admin = isAdminUser(user);
+  const newHelp = useNewHelpRequests(admin, pathname);
+  const nav = NAV.filter((n) => !n.admin || admin);
 
   const username = data?.profile.username;
   const activeNav =
-    NAV.find((n) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href))) ??
-    NAV[0];
+    nav.find((n) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href))) ??
+    nav[0];
 
   const SidebarContent = (
     <div className="flex h-full flex-col overflow-y-auto bg-card">
@@ -205,7 +235,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       )}
 
       <nav aria-label="Dashboard left tabs" className="flex-1 space-y-1 px-3 py-4">
-        {NAV.map((item) => {
+        {nav.map((item) => {
           if (item.external) {
             return (
               <a
@@ -254,6 +284,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   {newEntries > 99 ? "99+" : newEntries} new
                 </span>
               )}
+              {item.admin && newHelp > 0 && (
+                <span
+                  className={cn(
+                    "ml-auto shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                    active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary text-primary-foreground"
+                  )}
+                  title={`${newHelp} new request${newHelp === 1 ? "" : "s"}`}
+                >
+                  {newHelp > 99 ? "99+" : newHelp} new
+                </span>
+              )}
               {item.main && (
                 <span
                   className={cn(
@@ -269,6 +310,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
+      <div className="px-3 pb-4">
+        <Link
+          href="/help"
+          onClick={() => setMobileOpen(false)}
+          className="group flex items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5 transition-colors hover:border-primary/50 hover:bg-primary/5"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <LifeBuoy className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block text-xs font-semibold">Need help?</span>
+            <span className="block truncate text-[11px] text-muted-foreground group-hover:text-foreground">We&apos;ll set it up for you</span>
+          </span>
+        </Link>
+      </div>
     </div>
   );
 

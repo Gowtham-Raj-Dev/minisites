@@ -27,6 +27,7 @@ const RESERVED_BOOT_SLUGS = [
   "showcase",
   "templates",
   "designs",
+  "help",
   "404",
   ...LANDING_PAGES.map((p) => p.slug),
 ];

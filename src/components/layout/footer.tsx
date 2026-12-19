@@ -26,6 +26,7 @@ const FOOTER_GROUPS = [
       { label: "About", href: "/about" },
       { label: "Blog", href: "/blog" },
       { label: "Community", href: "/community" },
+      { label: "We'll build it for you", href: "/help" },
       { label: "Contact", href: "/contact" },
     ],
   },

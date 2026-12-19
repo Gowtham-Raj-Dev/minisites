@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/section";
+import { HelpCta } from "@/components/marketing/help-cta";
 import { DESIGNS, designShot } from "@/lib/designs";
 import { photo } from "@/lib/photos";
 import { THEMES } from "@/lib/themes";
@@ -582,6 +583,9 @@ export function FeaturesPage() {
           </div>
         </Container>
       </section>
+
+      {/* Done for you */}
+      <HelpCta wide className="pb-0 pt-20 sm:pb-0 sm:pt-28" />
 
       {/* CTA */}
       <section className="py-20 sm:py-28">

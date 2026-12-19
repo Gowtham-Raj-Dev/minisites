@@ -936,6 +936,12 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
                   <Plus className="h-4 w-4" /> Add a section
                 </Button>
               </div>
+              <p className="mt-5 text-xs text-muted-foreground">
+                Stuck?{" "}
+                <Link href="/help?need=website" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  We&apos;ll build it for you →
+                </Link>
+              </p>
             </div>
           ) : (
             <div className="space-y-2 sm:space-y-0">

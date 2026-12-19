@@ -29,6 +29,7 @@ const RESERVED_TOP_ROUTES = new Set([
   "designs",
   "terms",
   "websites",
+  "help",
   "404",
   "u",
   ...LANDING_PAGES.map((p) => p.slug),

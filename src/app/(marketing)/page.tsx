@@ -11,6 +11,7 @@ import { UseCases } from "@/components/landing/use-cases";
 import { Faq } from "@/components/landing/faq";
 import { Guides } from "@/components/landing/guides";
 import { Cta } from "@/components/landing/cta";
+import { HelpCta } from "@/components/marketing/help-cta";
 import { HOME_JSON_LD } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function HomePage() {
       <UseCases />
       <Faq />
       <Guides />
+      <HelpCta className="py-0 sm:py-0" />
       <Cta />
       <script
         type="application/ld+json"
