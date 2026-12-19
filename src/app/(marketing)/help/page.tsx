@@ -69,7 +69,7 @@ export default function HelpPage() {
                   <Globe className="h-5 w-5" />
                 </span>
                 <p className="mt-3 font-semibold">A MiniSites website</p>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm [overflow-wrap:anywhere] text-muted-foreground">
                   Your own small website at minisites.codelove.in/yourname, with your story, products, photos and contact buttons.
                 </p>
               </Card>
