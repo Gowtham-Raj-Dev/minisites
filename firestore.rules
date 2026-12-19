@@ -71,6 +71,33 @@ service cloud.firestore {
       allow delete: if (request.auth != null && resource.data.owner == request.auth.uid) || isAdmin();
     }
 
+    // "We'll build it for you" help requests from minisites.codelove.in and linkinbio.codelove.in.
+    // Anyone may send one (no login); only the admin can read, update the status or delete them.
+    match /helpRequests/{requestId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'contact', 'need', 'business', 'details', 'site', 'page', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'contact', 'need', 'site', 'status', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.contact is string
+        && request.resource.data.contact.size() >= 3
+        && request.resource.data.contact.size() <= 120
+        && request.resource.data.need in ['website', 'linkinbio', 'both']
+        && request.resource.data.get('business', '') is string
+        && request.resource.data.get('business', '').size() <= 200
+        && request.resource.data.get('details', '') is string
+        && request.resource.data.get('details', '').size() <= 2000
+        && request.resource.data.site in ['minisites', 'linkinbio']
+        && request.resource.data.get('page', '') is string
+        && request.resource.data.get('page', '').size() <= 300
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note'])
+        && request.resource.data.status in ['new', 'contacted', 'done', 'spam'];
+    }
+
     match /analytics/{username} {
       allow read: if true;
       allow create, update: if true;
