@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  ChevronDown,
   ClipboardList,
   ExternalLink,
   Eye,
@@ -53,6 +54,95 @@ const NAV: Array<{
   { label: "Link in Bio", href: "https://linkinbio.codelove.in", icon: Link2, external: true },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
+
+/** The signed-in person, top right: name, email, own site, settings and sign out. */
+function ProfileMenu({
+  user,
+  username,
+  onSignOut,
+}: {
+  user: { displayName?: string | null; email?: string | null; photoURL?: string | null };
+  username?: string;
+  onSignOut: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  const item = "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted";
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Your account"
+        className={cn(
+          "flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card p-0.5 transition-colors hover:border-primary/50 sm:pr-3",
+          open && "border-primary/50"
+        )}
+      >
+        <Avatar user={user} size={34} />
+        <span className="hidden max-w-32 truncate text-sm font-semibold sm:block">{user.displayName?.split(" ")[0] || "Account"}</span>
+        <ChevronDown className={cn("hidden h-3.5 w-3.5 text-muted-foreground transition-transform sm:block", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 rounded-2xl border border-border bg-card p-1.5 shadow-2xl">
+          <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
+            <Avatar user={user} size={40} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{user.displayName || "Your account"}</p>
+              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+            </div>
+          </div>
+          <div className="space-y-0.5 border-t border-border pt-1.5">
+            {username && (
+              <a href={`/${username}`} target="_blank" rel="noopener" role="menuitem" className={item} onClick={() => setOpen(false)}>
+                <Globe className="h-4 w-4 text-primary" />
+                <span className="min-w-0 flex-1 truncate">
+                  View my site <span className="font-mono text-xs text-muted-foreground">/{username}</span>
+                </span>
+                <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
+              </a>
+            )}
+            <Link href="/dashboard/profile" role="menuitem" className={item} onClick={() => setOpen(false)}>
+              <UserCircle className="h-4 w-4 text-muted-foreground" /> Site Identity
+            </Link>
+            <Link href="/dashboard/settings" role="menuitem" className={item} onClick={() => setOpen(false)}>
+              <Settings className="h-4 w-4 text-muted-foreground" /> Settings
+            </Link>
+          </div>
+          <div className="mt-1.5 border-t border-border pt-1.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onSignOut();
+              }}
+              className={cn(item, "text-red-500 hover:bg-red-500/10")}
+            >
+              <LogOut className="h-4 w-4" /> Sign out
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Form entries not opened yet; checked on each page change and when entries change. */
 function useUnreadEntries(uid: string | undefined, pathname: string) {
@@ -179,30 +269,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="space-y-2 border-t border-border p-3">
-        {user && (
-          <div className="flex items-center gap-2.5 rounded-xl px-2 py-2">
-            <Avatar user={user} size={36} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{user.displayName}</p>
-              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            </div>
-          </div>
-        )}
-        <button
-          onClick={async () => {
-            if (await confirm({ title: "Sign out?", message: "Your website stays online. You can sign in again anytime.", confirmLabel: "Sign out", tone: "default" })) {
-              void signOut();
-            }
-          }}
-          className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-500 transition-colors hover:bg-red-500/10"
-        >
-          <LogOut className="h-[18px] w-[18px]" />
-          Sign out
-        </button>
-      </div>
     </div>
   );
+
+  const askSignOut = async () => {
+    if (await confirm({ title: "Sign out?", message: "Your website stays online. You can sign in again anytime.", confirmLabel: "Sign out", tone: "default" })) {
+      void signOut();
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -264,6 +338,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               Preview
             </button>
             <ThemeToggle />
+            {user && <ProfileMenu user={user} username={username} onSignOut={() => void askSignOut()} />}
           </div>
         </header>
 
