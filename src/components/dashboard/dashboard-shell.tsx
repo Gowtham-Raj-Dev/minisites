@@ -210,7 +210,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     nav[0];
 
   const SidebarContent = (
-    <div className="flex h-full flex-col overflow-y-auto bg-card">
+    <div className="no-scrollbar flex h-full flex-col overflow-y-auto overscroll-contain bg-card">
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5">
         <Logo />
         <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -219,11 +219,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {username && (
-        <div className="px-3 pt-4">
+        <div className="px-3 pt-3">
           <Link
             href={`/${username}`}
             target="_blank"
-            className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-medium transition-colors hover:border-primary/50"
+            className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium transition-colors hover:border-primary/50"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Globe className="h-3.5 w-3.5 shrink-0 text-primary" />
@@ -234,7 +234,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <nav aria-label="Dashboard left tabs" className="flex-1 space-y-1 px-3 py-4">
+      <nav aria-label="Dashboard left tabs" className="flex-1 space-y-0.5 px-3 py-3">
         {nav.map((item) => {
           if (item.external) {
             return (
@@ -242,7 +242,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary"
+                className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary"
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <item.icon className="h-[18px] w-[18px] shrink-0 text-primary" />
@@ -263,7 +263,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileOpen(false)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+                "flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-all",
                 active
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : item.main
@@ -310,13 +310,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="px-3 pb-4">
+      <div className="px-3 pb-3">
         <Link
           href="/help"
           onClick={() => setMobileOpen(false)}
-          className="group flex items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5 transition-colors hover:border-primary/50 hover:bg-primary/5"
+          className="group flex items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2 transition-colors hover:border-primary/50 hover:bg-primary/5"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <LifeBuoy className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1 leading-tight">

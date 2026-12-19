@@ -53,7 +53,9 @@ export function Navbar() {
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                      "items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors xl:px-3.5",
+                      // Less important links only fit from xl up; they stay in the phone menu and the footer.
+                      link.wideOnly ? "hidden xl:inline-flex" : "inline-flex",
                       active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >

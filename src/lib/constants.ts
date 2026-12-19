@@ -224,11 +224,12 @@ export const LINK_ICONS = [
   ...BRAND_ICON_NAMES,
 ];
 
-export const NAV_LINKS: { label: string; href: string; highlight?: boolean }[] = [
+export const NAV_LINKS: { label: string; href: string; highlight?: boolean; wideOnly?: boolean }[] = [
   { label: "Features", href: "/features" },
   { label: "Templates", href: "/templates" },
   { label: "Built with MiniSites", href: "/websites", highlight: true },
-  { label: "Founder Sites", href: "/showcase" },
-  { label: "How it works", href: "/#how-it-works" },
+  { label: "Founder Sites", href: "/showcase", wideOnly: true },
+  { label: "How it works", href: "/#how-it-works", wideOnly: true },
   { label: "Blog", href: "/blog" },
+  { label: "Get help", href: "/help" },
 ];
