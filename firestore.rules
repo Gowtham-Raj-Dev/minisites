@@ -26,6 +26,51 @@ service cloud.firestore {
       allow delete: if (request.auth != null && resource.data.owner == request.auth.uid) || isAdmin();
     }
 
+    // Forms made in Dashboard → Forms. Public to read (websites draw them), owner writes.
+    match /forms/{formId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.fields is list
+        && request.resource.data.fields.size() <= 30
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80;
+      allow update: if request.auth != null
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.fields is list
+        && request.resource.data.fields.size() <= 30;
+      allow delete: if (request.auth != null && resource.data.owner == request.auth.uid) || isAdmin();
+    }
+
+    // Answers to a form. Any visitor (no login) may send one to an existing form that is on;
+    // only the form's owner can read, mark as read or delete them.
+    match /formEntries/{entryId} {
+      function form() {
+        return get(/databases/$(database)/documents/forms/$(request.resource.data.formId)).data;
+      }
+      allow create: if request.resource.data.keys().hasOnly(['formId', 'owner', 'formName', 'answers', 'source', 'read', 'createdAt'])
+        && request.resource.data.formId is string
+        && request.resource.data.formId.size() > 0
+        && request.resource.data.formId.size() <= 64
+        && exists(/databases/$(database)/documents/forms/$(request.resource.data.formId))
+        && form().owner == request.resource.data.owner
+        && form().get('active', true) != false
+        && request.resource.data.formName is string
+        && request.resource.data.formName.size() <= 80
+        && request.resource.data.answers is list
+        && request.resource.data.answers.size() <= 50
+        && request.resource.data.source is string
+        && request.resource.data.source.size() <= 300
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+      allow read: if (request.auth != null && resource.data.owner == request.auth.uid) || isAdmin();
+      allow update: if request.auth != null
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if (request.auth != null && resource.data.owner == request.auth.uid) || isAdmin();
+    }
+
     match /analytics/{username} {
       allow read: if true;
       allow create, update: if true;

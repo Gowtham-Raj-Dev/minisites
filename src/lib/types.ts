@@ -43,6 +43,7 @@ export type SectionType =
   | "columns"
   | "quote"
   | "enquiry"
+  | "form"
   | "code";
 
 /** One row of a list block (features, plans, team, steps, logos, hours, columns). */
@@ -117,6 +118,8 @@ export interface MiniSiteSection {
   mapQuery?: string;
   // video
   videoUrl?: string;
+  // form (a form made in Dashboard → Forms)
+  formId?: string;
   // custom code (runs in a sandboxed frame)
   html?: string;
   css?: string;
@@ -249,6 +252,14 @@ export interface UserSettings {
   seoDescription?: string;
   /** Keep the site out of Google and other search engines (noindex, not in the sitemap). */
   hideFromSearch?: boolean;
+  /** Small square icon for the browser tab (a PNG / WebP / SVG / ICO data URL). */
+  favicon?: string;
+  /** Google Search Console "HTML tag" code (content of google-site-verification). */
+  googleVerification?: string;
+  /** Bing Webmaster Tools code (content of msvalidate.01). */
+  bingVerification?: string;
+  /** Owner's own Google Analytics 4 measurement ID (G-XXXXXXX). */
+  gaId?: string;
 }
 
 /** The full bag of data stored per authenticated user. */

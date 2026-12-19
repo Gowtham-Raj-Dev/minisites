@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  ClipboardList,
   ExternalLink,
   Eye,
   Globe,
@@ -15,6 +16,7 @@ import {
   LogOut,
   Menu,
   Palette,
+  SearchCheck,
   Settings,
   Share2,
   UserCircle,
@@ -29,6 +31,7 @@ import { Modal } from "@/components/ui/modal";
 import { ProfileView } from "@/components/profile/profile-view";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { countUnread } from "@/lib/forms";
 
 const NAV: Array<{
   label: string;
@@ -42,12 +45,35 @@ const NAV: Array<{
   { label: "Site Identity", href: "/dashboard/profile", icon: UserCircle },
   { label: "Website Builder", href: "/dashboard/sections", icon: Layers, main: true },
   { label: "Photos", href: "/dashboard/photos", icon: Images },
+  { label: "Forms & Entries", href: "/dashboard/forms", icon: ClipboardList },
+  { label: "Google & SEO", href: "/dashboard/seo", icon: SearchCheck },
   { label: "Action Links", href: "/dashboard/links", icon: Link2 },
   { label: "Website Templates", href: "/dashboard/themes", icon: Palette },
   { label: "Social Bar", href: "/dashboard/socials", icon: Share2 },
   { label: "Link in Bio", href: "https://linkinbio.codelove.in", icon: Link2, external: true },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
+
+/** Form entries not opened yet; checked on each page change and when entries change. */
+function useUnreadEntries(uid: string | undefined, pathname: string) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!uid) return;
+    let alive = true;
+    const check = () => {
+      countUnread(uid)
+        .then((n) => alive && setCount(n))
+        .catch(() => {});
+    };
+    check();
+    window.addEventListener("ms-form-entries", check);
+    return () => {
+      alive = false;
+      window.removeEventListener("ms-form-entries", check);
+    };
+  }, [uid, pathname]);
+  return count;
+}
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -56,6 +82,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const { confirm, dialog: confirmDialog } = useConfirm();
+  const newEntries = useUnreadEntries(user?.uid, pathname);
 
   const username = data?.profile.username;
   const activeNav =
@@ -126,6 +153,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             >
               <item.icon className="h-[18px] w-[18px] shrink-0" />
               <span className="truncate">{item.label}</span>
+              {item.href === "/dashboard/forms" && newEntries > 0 && (
+                <span
+                  className={cn(
+                    "ml-auto shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                    active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary text-primary-foreground"
+                  )}
+                  title={`${newEntries} new entr${newEntries === 1 ? "y" : "ies"}`}
+                >
+                  {newEntries > 99 ? "99+" : newEntries} new
+                </span>
+              )}
               {item.main && (
                 <span
                   className={cn(

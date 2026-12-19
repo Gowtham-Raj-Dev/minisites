@@ -23,7 +23,7 @@ export const BLOCK_GROUPS: { id: BlockGroupId; label: string }[] = [
   { id: "custom", label: "Custom code" },
 ];
 
-export type FieldKind = "text" | "textarea" | "image" | "url" | "icon" | "toggle";
+export type FieldKind = "text" | "textarea" | "image" | "url" | "icon" | "toggle" | "form";
 
 export type SectionKey =
   | "title"
@@ -42,7 +42,8 @@ export type SectionKey =
   | "address"
   | "phone"
   | "mapQuery"
-  | "videoUrl";
+  | "videoUrl"
+  | "formId";
 
 export type ItemKey = "title" | "text" | "icon" | "image" | "value" | "meta" | "url" | "cta" | "highlight";
 
@@ -501,9 +502,34 @@ export const BLOCKS: BlockDef[] = [
 
   /* ---------------- contact */
   {
+    type: "form",
+    label: "Your form (saves entries)",
+    desc: "A form you made in Forms & Entries. Every answer is saved and shown under Entries.",
+    group: "contact",
+    icon: "ClipboardList",
+    layouts: [
+      { id: "split", label: "Text + form" },
+      { id: "centered", label: "Centered form" },
+    ],
+    fields: [
+      { key: "formId", label: "Form to show", kind: "form", wide: true },
+      F.title,
+      { ...F.heading, label: "Heading (optional)" },
+      { ...F.body, label: "Text (optional)" },
+      F.whatsapp,
+      F.email,
+      F.phone,
+    ],
+    create: () => ({
+      title: "Contact",
+      heading: "Send us a message",
+      body: "Fill in the form and we will get back to you soon.",
+    }),
+  },
+  {
     type: "enquiry",
-    label: "Enquiry form",
-    desc: "A form that sends the visitor's message to your WhatsApp or email.",
+    label: "Quick enquiry (WhatsApp / email)",
+    desc: "A form that opens WhatsApp or email with the visitor's message. Nothing is saved.",
     group: "contact",
     icon: "Send",
     layouts: [

@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { SAMPLE_IMAGES, useImagePicker } from "@/components/builder/image-picker";
 import { COMPRESS_URL, MAX_IMAGES, MAX_IMAGE_LABEL, isImageRef, useImageSrc } from "@/lib/site-images";
 import { CodeEditor, CodeStudio } from "@/components/builder/code-studio";
+import { FormPickField } from "@/components/builder/form-pick-field";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { categoryOf, getTheme } from "@/lib/themes";
 import {
@@ -158,7 +159,7 @@ function Field<K extends string>({
   upload: Upload;
 }) {
   const kind = def.kind ?? "text";
-  const wide = def.wide || kind === "textarea" || kind === "image";
+  const wide = def.wide || kind === "textarea" || kind === "image" || kind === "form";
   let control: ReactNode;
   if (kind === "textarea") {
     control = <Textarea rows={3} value={(value as string) || ""} placeholder={def.placeholder} onChange={(e) => onChange(e.target.value)} />;
@@ -166,6 +167,8 @@ function Field<K extends string>({
     control = <ImageField value={value as string} onChange={onChange} upload={upload} />;
   } else if (kind === "icon") {
     control = <IconField value={value as string} onChange={onChange} />;
+  } else if (kind === "form") {
+    control = <FormPickField value={value as string} onChange={onChange} />;
   } else if (kind === "toggle") {
     control = (
       <div className="flex h-11 items-center">

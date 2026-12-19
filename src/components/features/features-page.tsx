@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BarChart3,
   Check,
+  ClipboardList,
   Code2,
   Columns3,
   Eye,
@@ -298,6 +299,33 @@ const googleVisual = (
   </div>
 );
 
+const formsVisual = (
+  <div className="relative">
+    <div className="aspect-[4/3] overflow-hidden rounded-3xl">
+      <Photo name="salon-chairs" alt="Salon with styling chairs" />
+    </div>
+    <div className="absolute -bottom-6 left-0 w-[78%] rounded-2xl border border-border bg-card p-4 shadow-2xl sm:-left-6">
+      <p className="font-display text-base font-bold">Book an appointment</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+        <span className="rounded-lg border border-border px-2.5 py-2 text-muted-foreground">Priya S</span>
+        <span className="rounded-lg border border-border px-2.5 py-2 text-muted-foreground">98765 43210</span>
+        <span className="col-span-2 rounded-lg border border-border px-2.5 py-2 text-muted-foreground">Haircut &amp; styling · Sat 10:30</span>
+      </div>
+      <span className="mt-3 flex h-9 items-center justify-center rounded-lg bg-[#db2777] text-xs font-bold text-white">Request booking</span>
+    </div>
+    <div className="absolute -top-4 right-0 w-56 rounded-2xl border border-border bg-card p-3 shadow-xl sm:-right-6">
+      <p className="flex items-center justify-between text-xs font-semibold">
+        Entries <span className="rounded-md bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">3 new</span>
+      </p>
+      {["Priya S · Booking", "Arun K · Enquiry", "Divya M · Feedback ★★★★★"].map((t) => (
+        <p key={t} className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-primary" /> {t}
+        </p>
+      ))}
+    </div>
+  </div>
+);
+
 /* ----------------------------------------------------------------- lists */
 
 const BLOCK_LIST: [LucideIcon, string, string][] = [
@@ -452,12 +480,23 @@ export function FeaturesPage() {
             visual={analyticsVisual}
           />
           <FeatureRow
+            eyebrow="Forms & entries"
+            icon={ClipboardList}
+            title="Forms that save every enquiry, on any website"
+            text="Pick a ready contact, enquiry, booking or feedback form, or build your own with 14 kinds of fields. Show it on your MiniSite, or copy one line of code into any other website, or let AI fit it into your design. Every answer lands in your Entries tab under that form's ID."
+            points={["Ready forms in one click", "Embed code for any website", "Entries with reply by WhatsApp", "Export to Excel / Sheets"]}
+            visual={formsVisual}
+            link={{ href: "/blog/collect-enquiries-with-minisites-forms", label: "How forms work" }}
+          />
+          <FeatureRow
+            flip
             eyebrow="Found on Google"
             icon={Search}
             title="A website people can find on Google"
-            text="Sites with your own words are added to our sitemap and can show in search with your title and description. Want it private? Switch off search with one tap."
-            points={["Own page title and description", "Listed in the sitemap", "Share preview image", "Hide from search switch"]}
+            text="Set your own favicon, title and description. Connect Google Search Console in four guided steps to submit your site and see which searches bring visitors, and add your own Google Analytics to track every visit."
+            points={["Own favicon (tab icon)", "Google Search Console verification", "Your own Google Analytics", "Listed in the sitemap"]}
             visual={googleVisual}
+            link={{ href: "/blog/get-your-minisite-on-google", label: "Guide: get your site on Google" }}
           />
         </Container>
       </section>

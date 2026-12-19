@@ -46,7 +46,7 @@ const RESERVED_TOP = new Set([
 const SKIP_KEYS = new Set([
   "id", "type", "layout", "tone", "align", "enabled", "url", "image", "bannerImage", "videoUrl",
   "ctaUrl", "contactButtonUrl", "contactWhatsapp", "contactEmail", "mapQuery", "phone", "html",
-  "css", "js", "icon", "galleryAspect", "animation", "productCols", "highlight",
+  "css", "js", "icon", "galleryAspect", "animation", "productCols", "highlight", "formId",
 ]);
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();

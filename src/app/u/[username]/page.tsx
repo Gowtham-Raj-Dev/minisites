@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PublicProfileClient } from "./client-page";
 import { OG_IMAGE } from "@/lib/seo";
-import { siteDescription, siteName, siteTitle } from "@/lib/site-seo";
+import { siteDescription, siteFavicon, siteName, siteTitle, verificationCode } from "@/lib/site-seo";
 import {
   DEMO_USERNAMES,
   getIndexableSite,
@@ -34,7 +34,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const description = siteDescription(site.data);
   const name = siteName(site.data);
   const image = siteImage(site.data);
+  const favicon = siteFavicon(site.data);
+  const google = verificationCode(site.data.settings.googleVerification);
+  const bing = verificationCode(site.data.settings.bingVerification);
   return {
+    ...(favicon ? { icons: { icon: [{ url: favicon }], apple: [{ url: favicon }] } } : {}),
+    ...(google || bing ? { verification: { ...(google ? { google } : {}), ...(bing ? { other: { "msvalidate.01": bing } } : {}) } } : {}),
     title: { absolute: title },
     description,
     keywords: null,

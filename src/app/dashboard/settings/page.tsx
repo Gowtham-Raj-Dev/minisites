@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Globe, ShieldCheck, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Download, Globe, SearchCheck, ShieldCheck, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
@@ -127,39 +127,15 @@ export default function SettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Search &amp; Social Share SEO</CardTitle>
+              <CardTitle>Google search &amp; SEO</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="seoTitle">Website Title Tag</Label>
-                <Input
-                  id="seoTitle"
-                  value={data.settings.seoTitle || ""}
-                  onChange={(e) =>
-                    update((prev) => ({
-                      ...prev,
-                      settings: { ...prev.settings, seoTitle: e.target.value },
-                    }))
-                  }
-                  onBlur={() => showToast("SEO website title updated")}
-                  placeholder="Meera's Bakehouse — Fresh Cakes & Hampers"
-                />
-              </div>
-              <div>
-                <Label htmlFor="seoDesc">Meta Description</Label>
-                <Input
-                  id="seoDesc"
-                  value={data.settings.seoDescription || ""}
-                  onChange={(e) =>
-                    update((prev) => ({
-                      ...prev,
-                      settings: { ...prev.settings, seoDescription: e.target.value },
-                    }))
-                  }
-                  onBlur={() => showToast("SEO meta description updated")}
-                  placeholder="Browse our products, gallery & order directly on WhatsApp."
-                />
-              </div>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Your favicon, Google title and description, Google Search Console and Google Analytics are all on one page now.
+              </p>
+              <Link href="/dashboard/seo" className={buttonVariants({ size: "sm" })}>
+                <SearchCheck className="h-4 w-4" /> Open Google &amp; SEO
+              </Link>
             </CardContent>
           </Card>
         </div>

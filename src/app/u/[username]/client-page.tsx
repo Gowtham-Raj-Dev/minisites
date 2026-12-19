@@ -14,7 +14,7 @@ import {
   likePublicWebsite,
 } from "@/lib/public-directory";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
-import { siteDescription, siteTitle } from "@/lib/site-seo";
+import { gaMeasurementId, siteDescription, siteFavicon, siteTitle } from "@/lib/site-seo";
 import type { AppData } from "@/lib/types";
 
 export function PublicProfileClient({
@@ -143,6 +143,40 @@ export function PublicProfileClient({
       }
     }
   }, [state, data, decoded]);
+
+  // The owner's tab icon and their own Google Analytics (Dashboard → Google & SEO).
+  const favicon = data ? siteFavicon(data) : "";
+  const gaId = data ? gaMeasurementId(data.settings.gaId) : "";
+  useEffect(() => {
+    if (!favicon) return;
+    // Browsers use the icon declared last, so ours (added at the end) wins over the MiniSites one.
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.href = favicon;
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [favicon]);
+
+  useEffect(() => {
+    if (!gaId) return;
+    const w = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+    w.dataLayer = w.dataLayer || [];
+    if (!w.gtag) {
+      w.gtag = function gtag() {
+        // gtag.js reads the arguments object itself.
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer!.push(arguments);
+      };
+      w.gtag("js", new Date());
+    }
+    if (!document.querySelector(`script[src*="gtag/js?id=${gaId}"]`)) {
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+      document.head.appendChild(s);
+    }
+    w.gtag("config", gaId);
+  }, [gaId]);
 
   useEffect(() => {
     const w = window as Window & { __clPageFloater?: boolean; __clSyncFloater?: () => void };

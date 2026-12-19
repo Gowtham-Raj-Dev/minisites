@@ -23,7 +23,7 @@ import {
 } from "@/lib/site-images";
 
 /** Copies text; falls back to a hidden textarea where the Clipboard API is missing. */
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);

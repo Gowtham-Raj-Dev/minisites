@@ -29,6 +29,7 @@ import { withProtocol } from "@/lib/utils";
 import { photosLoading, useResolvedImages } from "@/lib/site-images";
 import { CodeFrame, CustomCodePage, type CodeTheme } from "@/components/site/code-frame";
 import { Select } from "@/components/ui/select";
+import { SavedForm, type FormPalette } from "@/components/forms/form-view";
 import { editingMode, filesOf, hasCode, liveMode } from "@/lib/custom-code";
 import {
   categoryOf,
@@ -66,6 +67,7 @@ const TYPE_LABEL: Record<SectionType, string> = {
   columns: "Details",
   quote: "Quote",
   enquiry: "Enquiry",
+  form: "Contact",
   code: "Custom",
 };
 
@@ -352,9 +354,9 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
   const sid = (id: string) => (thumb ? undefined : id);
   /** Friendly anchors (#contact, #pricing…) point at the first section of a matching type. */
   const ANCHOR_TYPES: Record<string, SectionType[]> = {
-    contact: ["enquiry", "cta_contact", "location"],
-    rsvp: ["enquiry", "cta_contact"],
-    book: ["enquiry", "cta_contact"],
+    contact: ["form", "enquiry", "cta_contact", "location"],
+    rsvp: ["form", "enquiry", "cta_contact"],
+    book: ["form", "enquiry", "cta_contact"],
     pricing: ["pricing", "products"],
     plans: ["pricing"],
     shop: ["products"],
@@ -2644,6 +2646,72 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
     );
   };
 
+  const renderForm = (s: MiniSiteSection) => {
+    if (!s.formId) {
+      // Visitors see nothing until a form is chosen; the owner sees what to do.
+      if (!preview) return null;
+    }
+    const lay = pick(s, ["split", "centered"]) ?? "split";
+    const surface = c.surface.startsWith("#") ? c.surface : c.bg;
+    const palette: FormPalette = {
+      accent: c.accent,
+      accentText: c.accentText,
+      text: c.text,
+      muted: c.muted,
+      field: c.bg,
+      border: c.border,
+      card: surface,
+      radius: t.radius,
+      font: body,
+    };
+    const form = <SavedForm formId={s.formId} palette={palette} live={!preview && !thumb} />;
+    const hasText = Boolean(s.heading || s.body);
+    if (lay === "centered" || !hasText) {
+      return sec(
+        s,
+        <div className="mx-auto max-w-2xl">
+          {hasText && (
+            <div className="mb-8 text-center">
+              <h2 className="text-3xl leading-tight @3xl:text-5xl" style={{ ...headStyle, color: c.text }}>
+                {s.heading || s.title}
+              </h2>
+              {para(s.body, "mx-auto mt-4 max-w-xl text-base")}
+            </div>
+          )}
+          {form}
+        </div>,
+        true,
+      );
+    }
+    return sec(
+      s,
+      <div className="grid grid-cols-1 gap-10 @3xl:grid-cols-[0.9fr_1.1fr] @3xl:gap-16">
+        <div>
+          {blockHeading(s)}
+          <div className="mt-8 flex flex-col gap-3 text-sm" style={{ color: c.text }}>
+            {s.contactWhatsapp && (
+              <a {...go(whatsappHref(s.contactWhatsapp), `${s.id}-wa`)} className="inline-flex items-center gap-3 hover:underline">
+                <MessageCircle className="h-5 w-5" style={{ color: accentInk }} /> Chat on WhatsApp
+              </a>
+            )}
+            {s.contactEmail && (
+              <a href={`mailto:${s.contactEmail}`} className="inline-flex items-center gap-3 break-all hover:underline">
+                <Mail className="h-5 w-5 shrink-0" style={{ color: accentInk }} /> {s.contactEmail}
+              </a>
+            )}
+            {s.phone && (
+              <a href={`tel:${s.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-3 hover:underline">
+                <Phone className="h-5 w-5" style={{ color: accentInk }} /> {s.phone}
+              </a>
+            )}
+          </div>
+        </div>
+        {form}
+      </div>,
+      true,
+    );
+  };
+
   /** Template values for custom code, as CSS variables inside its sandbox. */
   const codeTheme: CodeTheme = {
     accent: c.accent,
@@ -2706,6 +2774,8 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
         return renderQuote(s);
       case "enquiry":
         return renderEnquiry(s);
+      case "form":
+        return renderForm(s);
       case "code":
         return renderCode(s);
       case "words":

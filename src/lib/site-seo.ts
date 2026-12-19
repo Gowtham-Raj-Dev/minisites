@@ -18,6 +18,26 @@ function clip(text: string, max = 160): string {
   return `${cut.slice(0, cut.lastIndexOf(" ") > 80 ? cut.lastIndexOf(" ") : cut.length)}…`;
 }
 
+/** The code from a pasted verification tag, or the code itself: letters, digits, - and _ only. */
+export function verificationCode(value: string | undefined): string {
+  const v = (value ?? "").trim();
+  const fromTag = v.match(/content\s*=\s*["']([^"']+)["']/i)?.[1] ?? v;
+  const code = fromTag.trim();
+  return /^[A-Za-z0-9_-]{6,100}$/.test(code) ? code : "";
+}
+
+/** A GA4 measurement ID ("G-ABC123XYZ"), or "". */
+export function gaMeasurementId(value: string | undefined): string {
+  const v = (value ?? "").trim().toUpperCase();
+  return /^G-[A-Z0-9]{4,20}$/.test(v) ? v : "";
+}
+
+/** The owner's tab icon when it is a safe small image, or "". */
+export function siteFavicon(data: AppData): string {
+  const f = data.settings.favicon ?? "";
+  return /^data:image\/(png|webp|jpeg|svg\+xml|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/.test(f) && f.length <= 40000 ? f : "";
+}
+
 export function siteDescription(data: AppData): string {
   const own = data.settings.seoDescription?.trim() || data.profile.bio?.trim();
   if (own) return clip(own);
