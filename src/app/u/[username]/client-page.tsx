@@ -34,6 +34,20 @@ export function PublicProfileClient({
   const [liked, setLiked] = useState(false);
   useEffect(() => setLiked(hasLikedWebsite(decoded)), [decoded]);
   const viewCounted = useRef(false);
+  // Own-code pages scroll inside their frame, and on Windows/Linux that frame's scrollbar sits at
+  // the right edge, under the stats badge. Move the badge left by the browser's scrollbar width
+  // (0 where scrollbars float, e.g. phones and macOS).
+  const [badgeRight, setBadgeRight] = useState(12);
+  const customPage = data?.profile.buildMode === "custom";
+  useEffect(() => {
+    if (!customPage) return setBadgeRight(12);
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll";
+    document.body.appendChild(probe);
+    const bar = probe.offsetWidth - probe.clientWidth;
+    probe.remove();
+    setBadgeRight(12 + bar);
+  }, [customPage]);
 
   useEffect(() => {
     if (decoded === DEMO_USERNAME || decoded === "ariacreates") {
@@ -133,10 +147,15 @@ export function PublicProfileClient({
         if (db && data.profile.username && decoded !== DEMO_USERNAME && decoded !== "ariacreates") {
           const uname = data.profile.username;
           const viewsRef = doc(db, "analytics", uname);
-          setDoc(viewsRef, { views: increment(1) }, { merge: true }).catch(console.error);
-          void fetchWebsiteAnalytics(uname).then((st) => {
-            if (st) setPublicStats({ views: st.views + 1, likes: st.likes });
-          });
+          // Read first, then count the view. Reading after the write returns the SDK's local,
+          // not-yet-confirmed copy ({ views: 1 }), so every visitor saw "2 views, 0 likes".
+          void fetchWebsiteAnalytics(uname)
+            .then((st) => {
+              if (st) setPublicStats({ views: st.views + 1, likes: st.likes });
+            })
+            .finally(() => {
+              setDoc(viewsRef, { views: increment(1) }, { merge: true }).catch(console.error);
+            });
         }
       } catch (e) {
         console.error("Failed to increment views", e);
@@ -149,12 +168,29 @@ export function PublicProfileClient({
   const gaId = data ? gaMeasurementId(data.settings.gaId) : "";
   useEffect(() => {
     if (!favicon) return;
-    // Browsers use the icon declared last, so ours (added at the end) wins over the MiniSites one.
+    // Chrome prefers an icon that declares its size, so the MiniSites favicon.ico (48x48) beat
+    // the owner's icon even when ours came last. Switch the other icons off while ours is shown.
+    const others = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')].filter(
+      (l) => l.getAttribute("href") !== favicon
+    );
+    others.forEach((l) => {
+      l.dataset.msRel = l.rel;
+      l.rel = "ms-icon-off";
+    });
     const link = document.createElement("link");
     link.rel = "icon";
     link.href = favicon;
+    const type = /^data:(image\/[\w.+-]+)[;,]/.exec(favicon)?.[1];
+    if (type) link.type = type;
+    link.setAttribute("sizes", type === "image/svg+xml" ? "any" : "64x64");
     document.head.appendChild(link);
-    return () => link.remove();
+    return () => {
+      link.remove();
+      others.forEach((l) => {
+        l.rel = l.dataset.msRel || "icon";
+        delete l.dataset.msRel;
+      });
+    };
   }, [favicon]);
 
   useEffect(() => {
@@ -234,21 +270,27 @@ export function PublicProfileClient({
     <div className="flex min-h-screen flex-col">
       <ProfileView data={data} />
       {publicStats && (
-        <div className="fixed bottom-3 right-3 z-50 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-zinc-900 shadow-lg backdrop-blur">
-          <span className="inline-flex items-center gap-1 px-1">
-            <Eye className="h-3.5 w-3.5 text-zinc-600" />
+        // Same height, type and surface as the "minisites.codelove.in" badge in the other corner.
+        <div
+          className="fixed bottom-3 z-50 inline-flex h-8 items-center gap-1 rounded-full bg-white/95 p-1 pl-3 text-xs font-semibold text-zinc-900 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] ring-1 ring-black/10 backdrop-blur"
+          style={{ right: badgeRight }}
+        >
+          <span className="inline-flex items-center gap-1.5 pr-1.5" title={`${publicStats.views.toLocaleString()} views`}>
+            <Eye className="h-3.5 w-3.5 text-zinc-500" aria-hidden />
             <span className="tabular-nums">{publicStats.views.toLocaleString()}</span>
+            <span className="sr-only">views</span>
           </span>
-          <span className="h-3 w-px bg-zinc-300" />
+          <span className="h-4 w-px bg-zinc-200" aria-hidden />
           <button
             type="button"
             onClick={handleLike}
-            aria-label="Like this website"
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 transition ${
-              liked ? "bg-rose-500 text-white" : "text-zinc-800 hover:bg-rose-500/15 hover:text-rose-600"
+            aria-label={liked ? "You liked this website" : "Like this website"}
+            aria-pressed={liked}
+            className={`inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 transition-colors ${
+              liked ? "bg-rose-500 text-white" : "text-zinc-800 hover:bg-rose-50 hover:text-rose-600"
             }`}
           >
-            <Heart className={`h-3 w-3 ${liked ? "fill-white" : ""}`} />
+            <Heart className={`h-3.5 w-3.5 ${liked ? "fill-white" : ""}`} aria-hidden />
             <span className="tabular-nums">{publicStats.likes.toLocaleString()}</span>
           </button>
         </div>

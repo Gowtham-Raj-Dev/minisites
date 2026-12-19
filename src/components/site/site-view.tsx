@@ -2913,9 +2913,9 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
         href="https://minisites.codelove.in"
         target="_blank"
         rel="noopener"
-        className="fixed bottom-3 left-3 z-50 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-zinc-900 shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5"
+        className="fixed bottom-3 left-3 z-50 inline-flex h-8 items-center gap-2 rounded-full bg-white/95 pl-2 pr-3.5 text-xs font-semibold text-zinc-900 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] ring-1 ring-black/10 backdrop-blur transition-transform hover:-translate-y-0.5"
       >
-        <span className="h-2 w-2 rounded-full bg-gradient-to-br from-violet-500 to-pink-500" aria-hidden />
+        <span className="h-4 w-4 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 ring-2 ring-white" aria-hidden />
         minisites.codelove.in
       </a>
     );
