@@ -7,6 +7,8 @@ import { Container } from "@/components/ui/section";
 import { DesignShots } from "@/components/designs/device-pair";
 import { LiveDevices } from "@/components/designs/live-devices";
 import { SectionTemplateLive } from "@/components/designs/section-template-live";
+import { TemplateGuideBlock, designText } from "@/components/designs/template-guide";
+import { TEMPLATE_GUIDES } from "@/lib/template-guides";
 import { DESIGNS, designPage, getDesign } from "@/lib/designs";
 import { sampleData } from "@/lib/site-samples";
 import { TEMPLATE_CATEGORIES, THEMES, type SiteTemplate } from "@/lib/themes";
@@ -23,15 +25,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (theme) {
     const kind = TEMPLATE_CATEGORIES.find((c) => c.id === theme.category)?.label ?? "Website";
     return pageMetadata({
-      title: `${theme.name}: ${kind} Website Template`,
-      description: `${theme.description} Free section template on MiniSites, shown with real photos.`,
+      title: `${theme.name}: Free ${kind} Website Template`,
+      description: `${theme.description} A free website template for ${TEMPLATE_GUIDES[theme.category].noun}, with real photos, phone + desktop preview and a guide to each section.`,
       path: `/templates/${theme.id}`,
     });
   }
   if (!design) return { title: "Template not found" };
   return pageMetadata({
     title: `${design.name}: ${design.kind} Website Template`,
-    description: `${design.description} Free to use on MiniSites.`,
+    description: `${design.description} Free to use on MiniSites, every word editable.`,
     path: `/templates/${design.id}`,
   });
 }
@@ -54,7 +56,7 @@ export default async function DesignPage({ params }: { params: Promise<{ id: str
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(design.name, `/templates/${design.id}`)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(design.name, `/templates/${design.id}`, { name: "Templates", path: "/templates" })) }}
       />
       <Container className="max-w-7xl py-8 sm:py-12">
         <Link href="/templates" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
@@ -106,6 +108,8 @@ export default async function DesignPage({ params }: { params: Promise<{ id: str
           </dl>
         </div>
 
+        <TemplateGuideBlock name={design.name} category={design.category} kind={design.kind} design={designText(design.id)} />
+
         <h2 className="font-display mt-16 text-2xl font-bold tracking-tight">More templates</h2>
         <ul className="mt-5 grid gap-5 md:grid-cols-3">
           {more.map((d) => (
@@ -134,7 +138,7 @@ function SectionTemplatePage({ theme }: { theme: SiteTemplate }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(theme.name, `/templates/${theme.id}`)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(theme.name, `/templates/${theme.id}`, { name: "Templates", path: "/templates" })) }}
       />
       <Container className="max-w-7xl py-8 sm:py-12">
         <Link href="/templates#sections" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
@@ -181,6 +185,8 @@ function SectionTemplatePage({ theme }: { theme: SiteTemplate }) {
             <dd>Use ours to start, then upload your own (20 per account).</dd>
           </dl>
         </div>
+
+        <TemplateGuideBlock name={theme.name} category={theme.category} kind={`${kind} (${theme.tag.toLowerCase()})`} sample={sample} />
 
         {more.length > 0 && (
           <>

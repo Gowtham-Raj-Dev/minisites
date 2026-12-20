@@ -325,7 +325,7 @@ export const LANDING_PAGES: LandingPage[] = [
     label: "Mini website builder India",
     keyword: "mini website builder india",
     alsoFor: ["free website maker india", "indian small business site", "codelove minisites"],
-    title: "Free Mini Website Builder in India | MiniSites by CodeLove",
+    title: "Free Mini Website Builder in India (No Coding)",
     description:
       "Built in India for Indian shops, creators, coaches & developers. Free forever with ₹ pricing cards, WhatsApp order integration & fast mobile performance.",
     h1: "A fast, free mini website builder designed for Indian creators & shops",

@@ -3,12 +3,17 @@ import { Container } from "@/components/ui/section";
 import CommunityBoard from "@/components/CommunityBoard";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Community Messages — Section Ideas & Feedback",
-  description:
-    "Share feedback, request new mini website themes or section blocks, or report bugs for MiniSites.",
-  path: "/community",
-});
+// The board is loaded in the browser and has little text of its own, so it is kept out of
+// Google (and out of the sitemap), as on codelove.in and the other CodeLove sites.
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: "Community Messages — Section Ideas & Feedback",
+    description:
+      "Share feedback, request new mini website themes or section blocks, or report bugs for MiniSites.",
+    path: "/community",
+  }),
+  robots: { index: false, follow: true },
+};
 
 export default function CommunityPage() {
   return (

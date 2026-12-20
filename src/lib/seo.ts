@@ -140,13 +140,13 @@ export const HOME_JSON_LD = {
   ],
 };
 
-export function breadcrumbJsonLd(name: string, path: string) {
+export function breadcrumbJsonLd(name: string, path: string, parent?: { name: string; path: string }) {
+  const trail = [{ name: "Home", item: BRAND.url }];
+  if (parent) trail.push({ name: parent.name, item: `${BRAND.url}${parent.path}` });
+  trail.push({ name, item: `${BRAND.url}${path}` });
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: BRAND.url },
-      { "@type": "ListItem", position: 2, name, item: `${BRAND.url}${path}` },
-    ],
+    itemListElement: trail.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: t.item })),
   };
 }
