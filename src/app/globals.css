@@ -232,6 +232,18 @@ html {
 .route-profile .nf-loader { display: block; }
 .route-profile .nf-page { display: none; }
 
+/* A site link opened before: <html> is painted in that site's own background (--ms-pbg, saved by
+   u/[username]/client-page.tsx, applied by the boot script in layout.tsx) while it loads, so it never
+   opens white or black first. On a first visit the site fades in instead of switching at once. */
+html.ms-pbg { background-color: var(--ms-pbg); transition: background-color 0.35s ease; }
+html.ms-pbg body { background: transparent; }
+.ms-fade-in { animation: ms-fade-in 0.35s ease both; }
+@keyframes ms-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html.ms-pbg { transition: none; }
+  .ms-fade-in { animation: none; }
+}
+
 .profile-link {
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
@@ -310,6 +322,9 @@ html {
   mask-image: radial-gradient(ellipse 80% 65% at 50% 10%, #000 30%, transparent 80%);
 }
 
+/* The hero (.fade-up) has NO entrance animation on purpose: it started every load at opacity 0, so
+   each refresh showed an empty page under the header for about half a second (the "blink").
+   The keyframes stay for the scroll reveal below. */
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -320,10 +335,11 @@ html {
     transform: translateY(0);
   }
 }
-.fade-up {
-  animation: fade-up 0.6s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
-  animation-delay: var(--delay, 0s);
-}
+
+/* Signed in on the last visit (html.ms-in, set by the boot script in layout.tsx before the first paint):
+   keep the signed-out buttons hidden until Firebase answers, so "Log in / Start free" never flashes in
+   before the avatar. */
+html.ms-in .ms-signed-out { visibility: hidden; }
 
 @supports (animation-timeline: view()) {
   .reveal {

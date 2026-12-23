@@ -37,7 +37,8 @@ const RESERVED_TOP_ROUTES = new Set([
 
 function ProfileLoader() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    // no bg-background: on a site link <html> is already painted in that site's colour (see layout.tsx)
+    <div className="flex min-h-screen items-center justify-center">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );

@@ -8,7 +8,9 @@ import { LayoutDashboard, LogOut, User as UserIcon } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 export function UserMenu() {
-  const { user } = useAuth();
+  const { user: signedIn, hint } = useAuth();
+  // the account from the last visit stands in while Firebase is still loading
+  const user = signedIn ?? hint;
 
   if (!user) return null;
 

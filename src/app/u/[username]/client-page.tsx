@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Eye, Heart, Loader2, UserX } from "lucide-react";
 import { ProfileView } from "@/components/profile/profile-view";
@@ -16,6 +16,43 @@ import {
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
 import { gaMeasurementId, siteDescription, siteFavicon, siteTitle } from "@/lib/site-seo";
 import type { AppData } from "@/lib/types";
+
+const opaque = (c: string) => {
+  const m = /rgba?\(([^)]+)\)/.exec(c);
+  if (!m) return false;
+  const parts = m[1].split(/[,\s/]+/).filter(Boolean);
+  return parts.length < 4 || parseFloat(parts[3]) >= 0.9;
+};
+
+/**
+ * The colour the site is painted on: the outermost element with an opaque background under the middle of
+ * the screen (inside an own-code page's frame when it can be read). Saved per site, so the next visit
+ * paints <html> in it before anything loads.
+ */
+function pageCanvasColor(): string {
+  const stack = document.elementsFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+  const frame = stack[0] instanceof HTMLIFrameElement ? stack[0] : null;
+  if (frame) {
+    try {
+      const d = frame.contentDocument;
+      if (d?.body) {
+        for (const el of [d.body, d.documentElement]) {
+          const c = getComputedStyle(el).backgroundColor;
+          if (opaque(c)) return c;
+        }
+      }
+    } catch {
+      /* not readable */
+    }
+  }
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const el = stack[i];
+    if (el === document.documentElement || el === document.body) continue;
+    const c = getComputedStyle(el).backgroundColor;
+    if (opaque(c)) return c;
+  }
+  return "";
+}
 
 export function PublicProfileClient({
   username,
@@ -231,9 +268,51 @@ export function PublicProfileClient({
     };
   }, [state, data]);
 
+  // Paint <html> in this site's own background and remember it (localStorage minisites:pbg:<name>): the
+  // boot script in app/layout.tsx uses it on the next visit, so the page never opens white/black first.
+  useLayoutEffect(() => {
+    const w = window as Window & { __msPbg?: string };
+    const root = document.documentElement;
+    const key = `minisites:pbg:${decoded}`;
+    const clear = () => {
+      delete w.__msPbg;
+      root.style.removeProperty("--ms-pbg");
+      root.classList.remove("ms-pbg");
+    };
+    if (state === "missing") {
+      clear();
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
+    if (state !== "found" || !data) return;
+    const apply = () => {
+      const color = pageCanvasColor();
+      if (!color) return;
+      w.__msPbg = color;
+      root.style.setProperty("--ms-pbg", color);
+      root.classList.add("ms-pbg");
+      try {
+        localStorage.setItem(key, color);
+      } catch {
+        /* ignore */
+      }
+    };
+    apply();
+    // own-code pages report their background (code-frame.tsx) only once their frame has loaded
+    const again = [600, 1500, 3000, 6000].map((ms) => window.setTimeout(apply, ms));
+    return () => {
+      again.forEach((t) => window.clearTimeout(t));
+      clear();
+    };
+  }, [state, data, decoded]);
+
   if (state === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -272,7 +351,7 @@ export function PublicProfileClient({
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="ms-fade-in flex min-h-screen flex-col">
       <ProfileView data={data} />
       {publicStats && (
         // Same height, type and surface as the "minisites.codelove.in" badge in the other corner.
