@@ -1,3 +1,5 @@
+import { BUSINESS_LANDING_PAGES } from "./landing-pages-business";
+
 /** Keyword landing pages tailored for small website creation use cases. */
 
 export interface LandingSection {
@@ -19,6 +21,10 @@ export interface LandingPage {
   steps: string[];
   faqs: { question: string; answer: string }[];
   related: string[];
+  /** Template ids made for this kind of site; the first one is the hero preview. */
+  templates?: string[];
+  /** Photo name for the card on the home page. */
+  photo?: string;
 }
 
 export const LANDING_PAGES: LandingPage[] = [
@@ -352,6 +358,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: ["whatsapp-store-website", "small-business-mini-site", "free-mini-website-builder"],
   },
+  ...BUSINESS_LANDING_PAGES,
 ];
 
 export function getLandingPage(slug: string): LandingPage | undefined {

@@ -35,7 +35,7 @@ export function UseCases() {
                 className="group flex h-full gap-4 rounded-2xl border border-border bg-card p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
               >
                 <img
-                  src={photo(PHOTOS[page.slug] ?? "cafe-room")}
+                  src={photo(page.photo ?? PHOTOS[page.slug] ?? "cafe-room")}
                   alt=""
                   loading="lazy"
                   className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28"

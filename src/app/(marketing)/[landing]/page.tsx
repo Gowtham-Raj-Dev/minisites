@@ -9,7 +9,8 @@ import { BLOG_POSTS } from "@/lib/blog";
 import { BRAND } from "@/lib/constants";
 import { getLandingPage, LANDING_PAGES } from "@/lib/landing-pages";
 import { sampleData } from "@/lib/site-samples";
-import { getTheme } from "@/lib/themes";
+import { getTheme, THEMES } from "@/lib/themes";
+import { designShot, getDesign } from "@/lib/designs";
 import { OG_IMAGE } from "@/lib/seo";
 
 // Only the pages listed in LANDING_PAGES exist; anything else is a 404.
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const path = `/${page.slug}`;
   return {
     // Absolute and under 60 characters: the title leads with its keyword.
-    title: { absolute: `${page.title} | CodeLove` },
+    title: { absolute: page.title.length <= 49 ? `${page.title} | CodeLove` : page.title },
     description: page.description,
     keywords: [page.keyword, ...page.alsoFor, "MiniSites", "CodeLove"],
     alternates: { canonical: path },
@@ -58,7 +59,14 @@ export default async function LandingPageRoute({ params }: Params) {
   if (!page) notFound();
 
   const index = LANDING_PAGES.indexOf(page);
-  const previewTemplate = getTheme(PREVIEW_TEMPLATES[index % PREVIEW_TEMPLATES.length]);
+  const previewTemplate = getTheme(page.templates?.[0] ?? PREVIEW_TEMPLATES[index % PREVIEW_TEMPLATES.length]);
+  const previewDesign = getDesign(page.templates?.[0]);
+  const templates = (page.templates ?? []).flatMap((id) => {
+    const design = getDesign(id);
+    if (design) return [{ id, name: design.name, kind: design.kind }];
+    const theme = THEMES.find((x) => x.id === id);
+    return theme ? [{ id, name: theme.name, kind: "Website template" }] : [];
+  });
   const related = page.related
     .map((slug) => getLandingPage(slug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -101,14 +109,23 @@ export default async function LandingPageRoute({ params }: Params) {
           </div>
           <div className="mx-auto w-56 sm:w-64">
             <div className="rounded-[2.2rem] border-[7px] border-zinc-900 bg-zinc-900 shadow-2xl shadow-black/30 ring-1 ring-white/10">
-              <TemplateThumb
-                data={sampleData(previewTemplate.category, previewTemplate.id)}
-                templateId={previewTemplate.id}
-                virtualWidth={390}
-                full
-                className="h-[30rem] w-full rounded-[1.75rem]"
-                background={previewTemplate.colors.bg}
-              />
+              {previewDesign ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={designShot(previewDesign.id, "phone")}
+                  alt={`${previewDesign.name}: ${previewDesign.kind} website template on a phone`}
+                  className="h-[30rem] w-full rounded-[1.75rem] bg-white object-cover object-top"
+                />
+              ) : (
+                <TemplateThumb
+                  data={sampleData(previewTemplate.category, previewTemplate.id)}
+                  templateId={previewTemplate.id}
+                  virtualWidth={390}
+                  full
+                  className="h-[30rem] w-full rounded-[1.75rem]"
+                  background={previewTemplate.colors.bg}
+                />
+              )}
             </div>
           </div>
         </Container>
@@ -133,6 +150,19 @@ export default async function LandingPageRoute({ params }: Params) {
                   )}
                 </section>
               ))}
+
+              {templates.length > 0 && (
+                <section>
+                  <h2>Templates to start from</h2>
+                  <ul>
+                    {templates.map((x) => (
+                      <li key={x.id}>
+                        <Link href={`/templates/${x.id}`}>{x.name}</Link> ({x.kind.toLowerCase()})
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               <h2>How to set it up</h2>
               <ol>
@@ -168,7 +198,7 @@ export default async function LandingPageRoute({ params }: Params) {
             <div className="rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24">
               <h2 className="text-sm font-semibold">Included free</h2>
               <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
-                {["8 Website Sections", "Desktop & Mobile Layouts", "30+ Website Themes", "QR Code & SEO", "Real-Time Analytics"].map((f) => (
+                {["8 Website Sections", "Desktop & Mobile Layouts", "61 Website Templates", "QR Code & SEO", "Real-Time Analytics"].map((f) => (
                   <li key={f} className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-500" /> {f}
                   </li>

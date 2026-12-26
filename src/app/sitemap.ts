@@ -16,7 +16,7 @@ import { THEMES } from "@/lib/themes";
 // lastModified is a real date per page, not the build time: Google stops
 // trusting lastmod when every URL claims to change on every deploy.
 // Bump SITE_UPDATED when the home or keyword pages change meaningfully.
-const SITE_UPDATED = "2026-12-20";
+const SITE_UPDATED = "2026-12-26";
 const LEGAL_UPDATED = "2026-10-01";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
