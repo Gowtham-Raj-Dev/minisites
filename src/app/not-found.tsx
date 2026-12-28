@@ -30,6 +30,11 @@ const RESERVED_TOP_ROUTES = new Set([
   "terms",
   "websites",
   "help",
+  "features",
+  "demo",
+  "img",
+  "auth",
+  "bg-images",
   "404",
   "u",
   ...LANDING_PAGES.map((p) => p.slug),
@@ -78,8 +83,9 @@ function extractSlugFromPath(path: string | null): string | null {
     const u = path.split("/u/")[1]?.split("/")[0];
     return u || null;
   }
-  const clean = path.replace(/^\/+|\/+$/g, "");
-  if (!clean || clean.includes("/")) return null;
+  // Pages of a folder site: /<username>/about, /<username>/blog/post
+  const clean = path.replace(/^\/+/, "").split("/")[0];
+  if (!clean || clean.startsWith("_")) return null;
   if (RESERVED_TOP_ROUTES.has(clean.toLowerCase())) return null;
   if (clean.includes(".")) return null;
   return clean;

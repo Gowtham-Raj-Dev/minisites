@@ -201,7 +201,9 @@ export interface ProfileData {
   accentColor?: string;
   customTheme?: CustomThemeConfig;
   sectionsOrder?: "after_links" | "before_links";
-  buildMode?: "template" | "custom";
+  /** "folder": a website uploaded as a folder of pages (folderSite). */
+  buildMode?: "template" | "custom" | "folder";
+  folderSite?: FolderSite;
   customFormat?: CustomCodeFormat;
   customHtml?: string;
   customCss?: string;
@@ -210,6 +212,23 @@ export interface ProfileData {
   customDrafts?: Partial<Record<CustomCodeFormat, CustomCodeFiles>>;
   /** Mode open in the code studio; visitors always see customFormat. */
   customEditing?: CustomCodeFormat;
+}
+
+/** A website uploaded as a folder. Its files are kept apart, in siteFiles (see lib/folder-store.ts). */
+export interface FolderSite {
+  owner: string;
+  /** The two copies online: the one shown and the one the next version is written to. */
+  slot: "a" | "b";
+  /** Changes with the content. */
+  v: string;
+  parts: number;
+  bytes: number;
+  name: string;
+  home: string;
+  pages: { path: string; title: string }[];
+  /** Start of the home page's words, for the "is this a real site" check. */
+  text: string;
+  at: string;
 }
 
 export interface CustomCodeFiles {

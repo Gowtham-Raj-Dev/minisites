@@ -75,7 +75,7 @@ export function PublicProfileClient({
   // the right edge, under the stats badge. Move the badge left by the browser's scrollbar width
   // (0 where scrollbars float, e.g. phones and macOS).
   const [badgeRight, setBadgeRight] = useState(12);
-  const customPage = data?.profile.buildMode === "custom";
+  const customPage = data?.profile.buildMode === "custom" || data?.profile.buildMode === "folder";
   useEffect(() => {
     if (!customPage) return setBadgeRight(12);
     const probe = document.createElement("div");
@@ -154,9 +154,11 @@ export function PublicProfileClient({
     fetchProfile();
   }, [username, decoded, initialData]);
 
+  // Pages of a folder site set their own title.
+  const ownPageTitle = Boolean(data?.profile.buildMode === "folder" && data.profile.folderSite);
   useEffect(() => {
     if (state === "found" && data) {
-      document.title = siteTitle(data);
+      if (!ownPageTitle || data.settings.seoTitle?.trim()) document.title = siteTitle(data);
 
       let meta = document.querySelector('meta[name="description"]');
       if (!meta) {
@@ -198,7 +200,7 @@ export function PublicProfileClient({
         console.error("Failed to increment views", e);
       }
     }
-  }, [state, data, decoded]);
+  }, [state, data, decoded, ownPageTitle]);
 
   // The owner's tab icon and their own Google Analytics (Dashboard → Google & SEO).
   const favicon = data ? siteFavicon(data) : "";

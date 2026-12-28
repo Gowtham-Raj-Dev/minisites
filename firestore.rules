@@ -26,6 +26,22 @@ service cloud.firestore {
       allow delete: if (request.auth != null && resource.data.owner == request.auth.uid) || isAdmin();
     }
 
+    // Websites uploaded as a folder: one ZIP cut into parts, <uid>_<a|b><0-3> (see src/lib/folder-store.ts).
+    // The fixed ids keep every account to 2 copies of 4 parts.
+    match /siteFiles/{partId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if request.auth != null
+        && partId.matches(request.auth.uid + '_[ab][0-3]')
+        && request.resource.data.keys().hasOnly(['owner', 'v', 'data'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.v is string
+        && request.resource.data.v.size() <= 40
+        && request.resource.data.data is bytes
+        && request.resource.data.data.size() <= 950000;
+      allow delete: if (request.auth != null && partId.matches(request.auth.uid + '_[ab][0-3]')) || isAdmin();
+    }
+
     // Forms made in Dashboard → Forms. Public to read (websites draw them), owner writes.
     match /forms/{formId} {
       allow read: if true;

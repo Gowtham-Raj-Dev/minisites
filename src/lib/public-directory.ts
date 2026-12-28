@@ -70,7 +70,8 @@ function toPublicEntry(
     sections,
     socials: raw.socials ?? base.socials,
   };
-  const isOwnCode = p?.buildMode === "custom" && hasCode(filesOf(data.profile, liveMode(data.profile)));
+  const isOwnCode =
+    (p?.buildMode === "custom" && hasCode(filesOf(data.profile, liveMode(data.profile)))) || (p?.buildMode === "folder" && Boolean(p.folderSite));
 
   const theme = getTheme(raw.themeId || "corporate");
   const categoryLabel = isOwnCode ? "Custom" : categoryOf(theme).label;

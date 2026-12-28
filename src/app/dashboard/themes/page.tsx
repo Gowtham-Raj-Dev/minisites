@@ -198,7 +198,7 @@ export default function ThemesPage() {
     if (msg) showToast(msg);
   };
 
-  const isCustom = data.profile.buildMode === "custom";
+  const isCustom = data.profile.buildMode === "custom" || data.profile.buildMode === "folder";
   const design = activeDesign(data.profile);
 
   const selectTemplate = async (t: SiteTemplate) => {

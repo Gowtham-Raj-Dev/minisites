@@ -28,6 +28,7 @@ import { SOCIAL_PLATFORMS } from "@/lib/constants";
 import { withProtocol } from "@/lib/utils";
 import { photosLoading, useResolvedImages } from "@/lib/site-images";
 import { CodeFrame, CustomCodePage, type CodeTheme } from "@/components/site/code-frame";
+import { FolderSiteView } from "@/components/site/folder-site-view";
 import { Select } from "@/components/ui/select";
 import { SavedForm, type FormPalette } from "@/components/forms/form-view";
 import { editingMode, filesOf, hasCode, liveMode } from "@/lib/custom-code";
@@ -2942,6 +2943,25 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
           </>
         )}
       </div>
+    );
+  }
+
+  /* ---- Website uploaded as a folder ---- */
+  if (profile.buildMode === "folder" && profile.folderSite) {
+    return (
+      <FolderSiteView
+        site={profile.folderSite}
+        username={profile.username}
+        theme={codeTheme}
+        title={brand}
+        titleFixed={Boolean(data.settings.seoTitle?.trim())}
+        fill={preview ? "box" : "page"}
+        quiet={quiet}
+        className={`@container isolate flex w-full flex-col ${preview ? "relative h-full" : "fixed inset-0"}`}
+        style={{ color: c.text, fontFamily: body }}
+      >
+        {watermarkBadge}
+      </FolderSiteView>
     );
   }
 

@@ -11,6 +11,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  FolderUp,
   GripVertical,
   MoreVertical,
   ImagePlus,
@@ -32,6 +33,7 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { SAMPLE_IMAGES, useImagePicker } from "@/components/builder/image-picker";
 import { COMPRESS_URL, MAX_IMAGES, MAX_IMAGE_LABEL, isImageRef, useImageSrc } from "@/lib/site-images";
+import { FolderStudio } from "@/components/builder/folder-studio";
 import { CodeEditor, CodeStudio } from "@/components/builder/code-studio";
 import { FormPickField } from "@/components/builder/form-pick-field";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -51,7 +53,7 @@ import {
   type ItemKey,
   type SectionKey,
 } from "@/lib/blocks";
-import type { AppData, BlockItem, MiniSiteSection, ProductCardItem, SectionTone, SectionType } from "@/lib/types";
+import type { AppData, BlockItem, FolderSite, MiniSiteSection, ProductCardItem, SectionTone, SectionType } from "@/lib/types";
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -667,7 +669,15 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   const sectionsOrder = data.profile.sectionsOrder || "after_links";
   const buildMode = data.profile.buildMode;
   const needsInitialChoice = !buildMode && sections.length === 0;
-  const isCustomMode = buildMode === "custom";
+  // Opening the folder tab changes nothing for visitors until a folder is published there.
+  const [folderTab, setFolderTab] = useState(buildMode === "folder");
+  const [stagedFolder, setStagedFolder] = useState<FolderSite | null>(null);
+  const shownFolder = stagedFolder ?? data.profile.folderSite;
+  const previewData = useMemo<AppData>(
+    () => (folderTab && shownFolder ? { ...data, profile: { ...data.profile, buildMode: "folder", folderSite: shownFolder } } : data),
+    [data, folderTab, shownFolder],
+  );
+  const isCustomMode = !folderTab && buildMode === "custom";
 
   // ?mode=custom opens the code studio once; after that the Templates switch must keep working.
   const modeLinkUsed = useRef(false);
@@ -681,6 +691,8 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   }, [data.profile.buildMode, update]);
 
   const setBuildMode = (mode: "template" | "custom") => {
+    setFolderTab(false);
+    setStagedFolder(null);
     update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: mode } }));
   };
 
@@ -791,7 +803,9 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Website Builder</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {isCustomMode
+              {folderTab
+                ? "Upload a folder of HTML pages and it becomes your website."
+                : isCustomMode
                 ? "Build the whole website in your own code. Each mode keeps its own files."
                 : "Add, arrange and edit the sections of your website. Changes show in the preview right away."}
             </p>
@@ -803,7 +817,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
                 onClick={() => setBuildMode("template")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
-                  !isCustomMode && !needsInitialChoice
+                  !isCustomMode && !folderTab && !needsInitialChoice
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
                 )}
@@ -822,8 +836,20 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
               >
                 <Code2 className="h-3.5 w-3.5" /> Own HTML / CSS
               </button>
+              <button
+                type="button"
+                onClick={() => setFolderTab(true)}
+                className={cn(
+                  "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  folderTab
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <FolderUp className="h-3.5 w-3.5" /> Upload folder
+              </button>
             </div>
-            {!isCustomMode && (
+            {!isCustomMode && !folderTab && (
               <>
                 <Button type="button" size="sm" variant="outline" onClick={() => setStarterOpen(true)}>
                   <Wand2 className="h-4 w-4" /> Starter pages
@@ -836,7 +862,9 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           </div>
         </div>
 
-        {needsInitialChoice ? (
+        {folderTab ? (
+          <FolderStudio data={data} update={update} onPreview={setStagedFolder} />
+        ) : needsInitialChoice ? (
           <Card className="p-6 sm:p-8">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
@@ -893,6 +921,11 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
               </button>
             </div>
             <p className="mt-5 text-center text-sm text-muted-foreground">
+              Already have a website in a folder?{" "}
+              <button type="button" onClick={() => setFolderTab(true)} className="cursor-pointer font-semibold text-primary hover:underline">
+                Upload it
+              </button>
+              <br />
               Want a finished page?{" "}
               <Link href="/dashboard/themes" className="font-semibold text-primary hover:underline">
                 Pick a designer template
@@ -1139,7 +1172,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
         </>
         )}
 
-        <p className="text-xs text-muted-foreground">
+        {!folderTab && <p className="text-xs text-muted-foreground">
           Photos: up to {MAX_IMAGES} per account, JPG or WebP, {MAX_IMAGE_LABEL} or less each.{" "}
           <Link href="/dashboard/photos" className="font-medium text-primary hover:underline">
             Manage photos
@@ -1148,7 +1181,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           <a href={COMPRESS_URL} target="_blank" rel="noopener" className="font-medium text-primary hover:underline">
             Compress a photo free
           </a>
-        </p>
+        </p>}
 
         {docPct >= 50 && (
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -1166,14 +1199,14 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           </p>
         )}
 
-        <p className="text-xs text-muted-foreground">
+        {!folderTab && <p className="text-xs text-muted-foreground">
           Tip: button links can jump to a section. Use <code className="rounded bg-muted px-1">#contact</code>,{" "}
           <code className="rounded bg-muted px-1">#pricing</code>, <code className="rounded bg-muted px-1">#shop</code>,{" "}
           <code className="rounded bg-muted px-1">#gallery</code> or <code className="rounded bg-muted px-1">#about</code>.
-        </p>
+        </p>}
       </div>
 
-      <PreviewFrame data={data} />
+      <PreviewFrame data={previewData} />
 
       {/* Section library */}
       <Modal

@@ -196,6 +196,7 @@ export function CodeFrame({
   format = "auto",
   fill,
   quiet = false,
+  place = "",
   onBackground,
 }: {
   html: string;
@@ -208,6 +209,8 @@ export function CodeFrame({
   fill?: FrameFill;
   /** Picture-like preview on our own pages: no dialogs, popups or form posts. */
   quiet?: boolean;
+  /** Which page of the website this is: a new one starts at the top. */
+  place?: string;
   /** Page background the code ended up with ("" = see-through). */
   onBackground?: (color: string) => void;
 }) {
@@ -217,6 +220,9 @@ export function CodeFrame({
   const report = useRef(onBackground);
   /** Where the owner had scrolled to, so an edit does not jump the preview back to the top. */
   const scrollTop = useRef(0);
+  useEffect(() => {
+    scrollTop.current = 0;
+  }, [place]);
   const doc = useMemo(
     () => buildCodeDoc(html, css, js, theme, format, true) + (fill === "box" ? HIDE_SCROLLBAR : ""),
     [html, css, js, theme, format, fill],
@@ -340,6 +346,7 @@ export function CustomCodePage({
   loading = false,
   fill,
   quiet,
+  place,
   children,
 }: {
   files: CustomCodeFiles;
@@ -352,6 +359,7 @@ export function CustomCodePage({
   loading?: boolean;
   fill: FrameFill;
   quiet?: boolean;
+  place?: string;
   children?: ReactNode;
 }) {
   const [reported, setReported] = useState<string | null>(null);
@@ -365,7 +373,7 @@ export function CustomCodePage({
     <div className={className} style={{ ...style, background, colorScheme: background.startsWith("light-dark") ? "light dark" : undefined }}>
       {children}
       <main className="relative w-full flex-1">
-        {!loading && <CodeFrame html={html} css={css} js={js} theme={theme} title={title} format={format} fill={fill} quiet={quiet} onBackground={setReported} />}
+        {!loading && <CodeFrame html={html} css={css} js={js} theme={theme} title={title} format={format} fill={fill} quiet={quiet} place={place} onBackground={setReported} />}
       </main>
     </div>
   );

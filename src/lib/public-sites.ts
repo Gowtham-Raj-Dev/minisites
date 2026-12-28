@@ -155,6 +155,7 @@ export function ownTextLength(data: AppData): number {
     const visibleHtml = ownDesignText(data.profile.customHtml) ?? htmlText(data.profile.customHtml);
     if (visibleHtml) texts.push(visibleHtml);
   }
+  if (data.profile.buildMode === "folder" && data.profile.folderSite?.text) texts.push(data.profile.folderSite.text);
   const own = new Set(texts.map(norm).filter((t) => !defaultTextSet().has(t)));
   let total = 0;
   for (const t of own) total += t.length;
