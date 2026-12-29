@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useImagePicker } from "@/components/builder/image-picker";
 import { useImageSrc } from "@/lib/site-images";
 import { Check, Copy, Download, ImagePlus, QrCode, Trash2, X } from "lucide-react";
@@ -27,6 +28,7 @@ export default function ProfilePage() {
   const { showToast } = useToast();
   const [form, setForm] = useState<ProfileData | null>(null);
   const [saved, setSaved] = useState(false);
+  const router = useRouter();
   const picker = useImagePicker();
   const avatarSrc = useImageSrc(form?.avatar);
   const [copied, setCopied] = useState(false);
@@ -98,13 +100,22 @@ export default function ProfilePage() {
   const set = (key: keyof ProfileData, value: string) =>
     setForm((f) => (f ? { ...f, [key]: value } : f));
 
+  const firstTime = !data.profile.username;
+
   const handleSave = () => {
-    if (usernameTaken) return;
+    if (usernameTaken || isReserved || checkingUsername) return;
+    if (!form.username) {
+      showToast("Choose a username first: it is your website address.");
+      return;
+    }
     update((prev) => ({ ...prev, profile: form }));
     clearClaimedUsername();
     setSaved(true);
     showToast("Profile details saved", "Saved");
     setTimeout(() => setSaved(false), 2000);
+    // The first save gives the website its address: go on to building it.
+    // A moment later, so that the saved username has reached the rest of the dashboard.
+    if (firstTime) setTimeout(() => router.push("/dashboard/sections"), 800);
   };
 
   // Build preview data from the in-progress form.

@@ -203,6 +203,8 @@ export interface ProfileData {
   sectionsOrder?: "after_links" | "before_links";
   /** "folder": a website uploaded as a folder of pages (folderSite). */
   buildMode?: "template" | "custom" | "folder";
+  /** Connect AI is on: pages the AI writes show on the website at once. */
+  aiDirect?: boolean;
   folderSite?: FolderSite;
   customFormat?: CustomCodeFormat;
   customHtml?: string;
@@ -229,6 +231,8 @@ export interface FolderSite {
   /** Start of the home page's words, for the "is this a real site" check. */
   text: string;
   at: string;
+  /** When the AI (MCP) last wrote the pages this version has. */
+  aiAt?: string;
 }
 
 export interface CustomCodeFiles {

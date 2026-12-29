@@ -80,6 +80,11 @@ export function loadFolderSite(site: FolderSite): Promise<FileMap | null> {
 
 export const folderZip = (site: FolderSite) => fetchZip(site);
 
+/** Files that are not stored yet (pages the AI just wrote), under the version name `v`. */
+export function rememberFiles(v: string, files: FileMap): void {
+  memory.set(v, Promise.resolve(files));
+}
+
 /* ------------------------------------------------------------ save */
 
 /** Packs a folder and makes it ready for the preview. Nothing is online yet. */

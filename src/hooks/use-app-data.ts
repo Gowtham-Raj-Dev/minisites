@@ -30,6 +30,7 @@ export function useAppData() {
   const dataRef = useRef<AppData | null>(null);
   const writeTimerRef = useRef<number | null>(null);
   const isWritingRef = useRef(false);
+  const pendingRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     dataRef.current = data;
@@ -89,7 +90,9 @@ export function useAppData() {
 
     return () => {
       unsubscribe();
+      // Leaving the page right after saving must not lose the save.
       if (writeTimerRef.current) window.clearTimeout(writeTimerRef.current);
+      pendingRef.current?.();
     };
   }, [user, configured]);
 
@@ -120,7 +123,8 @@ export function useAppData() {
       if (db && configured) {
         isWritingRef.current = true;
         if (writeTimerRef.current) window.clearTimeout(writeTimerRef.current);
-        writeTimerRef.current = window.setTimeout(() => {
+        const write = () => {
+          pendingRef.current = null;
           const latest = dataRef.current;
           if (!latest) {
             isWritingRef.current = false;
@@ -133,7 +137,9 @@ export function useAppData() {
             .finally(() => {
               isWritingRef.current = false;
             });
-        }, 140);
+        };
+        pendingRef.current = write;
+        writeTimerRef.current = window.setTimeout(write, 140);
       } else {
         saveLocalData(user.uid, next);
       }

@@ -512,8 +512,8 @@ export function FeaturesPage() {
             eyebrow="Connect AI · MCP"
             icon={Bot}
             title="Ask your AI app to build and change your website"
-            text="MiniSites has an MCP server. Add your private address as a custom connector in an AI app that supports it, such as Claude, then ask in your own words. The AI writes HTML and CSS pages and they go live while the Website Builder is open."
-            points={["Your own private MCP address", "Writes and edits multi-page sites", "Undo the last change", "Turn it off at any time"]}
+            text="MiniSites has an MCP server. Add your private address as a custom connector in an AI app that supports it, such as Claude, then ask in your own words. The AI writes HTML and CSS pages, they go live on their own and it gives you the links."
+            points={["Your own private MCP address", "Writes and edits multi-page sites", "Goes live without opening MiniSites", "Undo the last change"]}
             visual={aiVisual}
           />
           <FeatureRow

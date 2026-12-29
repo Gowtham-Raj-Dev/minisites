@@ -2,6 +2,11 @@ name = "minisites-mcp"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+# The pages the AI published, one entry per owner: the public website reads them (GET /live/<uid>).
+[[kv_namespaces]]
+binding = "LIVE"
+id = "48718eb22e934e578c3ca5e83b95797c"
+
 [vars]
 FIREBASE_PROJECT_ID = "minisites-98ba5"
 # FIREBASE_API_KEY (the public web key) is added by deploy.mjs from ../.env.local

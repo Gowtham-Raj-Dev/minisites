@@ -208,7 +208,7 @@ export function Features() {
             </h3>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
               Add your private MiniSites MCP address as a connector in an AI app such as Claude and ask for what you want. It
-              writes the HTML and CSS pages, and they go live while the Website Builder is open.
+              writes the HTML and CSS pages, they go live on their own and you get the links.
             </p>
           </article>
 

@@ -2,8 +2,9 @@
  * MiniSites MCP server (Cloudflare Worker).
  *
  * An AI app connects to https://<worker>/mcp/<key> and writes the pages of one website. The files are
- * kept in Firestore (aiSites/<key>); the owner's Website Builder picks them up, saves them into the
- * connected folder and publishes them. The key in the address is the only secret: firestore.rules
+ * kept in Firestore (aiSites/<key>) and copied to KV (live:<owner>), which the public website reads, so
+ * changes show without the owner doing anything. Website Builder later saves them into the connected
+ * folder and the website's own storage. The key in the address is the only secret: firestore.rules
  * lets it change nothing but that one document.
  */
 
@@ -61,16 +62,40 @@ async function load(env, key) {
     prev: f.prev?.stringValue || "",
     deleted: JSON.parse(f.deleted?.stringValue || "[]"),
     rev: Number(f.rev?.integerValue ?? 0),
-    username: f.username?.stringValue || "",
+    owner: f.owner?.stringValue || "",
   };
 }
 
-async function save(env, key, site, files, removed = []) {
+/** What the owner's website is set to, so the answer to the AI is true. */
+async function profileOf(env, owner) {
+  const url = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${owner}?mask.fieldPaths=profile.username&mask.fieldPaths=profile.buildMode&mask.fieldPaths=profile.aiDirect&key=${env.FIREBASE_API_KEY}`;
+  const res = await fetch(url).catch(() => null);
+  if (!res?.ok) return {};
+  const p = (await res.json()).fields?.profile?.mapValue?.fields ?? {};
+  return { username: p.username?.stringValue || "", buildMode: p.buildMode?.stringValue || "", direct: p.aiDirect?.booleanValue === true };
+}
+
+/** "Saved", with a link to every page that changed. */
+async function report(env, owner, changed) {
+  const p = await profileOf(env, owner);
+  if (!p.username) return "Saved, but the website has no address yet. Ask the user to save a username here: https://minisites.codelove.in/dashboard/profile";
+  const home = `https://minisites.codelove.in/${p.username}`;
+  const pages = changed.filter((f) => /\.html?$/i.test(f)).map((f) => {
+    const path = f.replace(/(^|\/)index\.html?$/i, "$1").replace(/\.html?$/i, "").replace(/\/$/, "");
+    return path ? `${home}/${path.split("/").map(encodeURIComponent).join("/")}` : home;
+  });
+  const links = [...new Set(pages.length ? pages : [home])].join("\n");
+  const live = p.direct && p.buildMode === "folder";
+  return `Saved. ${live ? "It is live within a minute" : "It goes live after the user presses Make live in Website Builder"}. Always give the user these links:\n${links}\nTo take this change back, call undo.`;
+}
+
+async function save(env, key, site, files, changed, removed = []) {
   const data = JSON.stringify(files);
   if (data.length > MAX_CHARS) throw new Refused(`The website would be too big (${data.length} of ${MAX_CHARS} characters). Make the pages shorter.`);
   if (Object.keys(files).filter((p) => /\.html?$/i.test(p)).length > MAX_PAGES) throw new Refused(`A website can have up to ${MAX_PAGES} pages.`);
   const deleted = [...new Set([...site.deleted, ...removed])].filter((p) => !(p in files));
   const mask = ["data", "prev", "deleted", "rev", "at"].map((k) => `updateMask.fieldPaths=${k}`).join("&");
+  const at = new Date().toISOString();
   const res = await fetch(`${docUrl(env, key)}&${mask}&currentDocument.updateTime=${encodeURIComponent(site.updateTime)}`, {
     method: "PATCH",
     headers: { "content-type": "application/json" },
@@ -80,13 +105,13 @@ async function save(env, key, site, files, removed = []) {
         prev: { stringValue: JSON.stringify(site.files) },
         deleted: { stringValue: JSON.stringify(deleted) },
         rev: { integerValue: String(site.rev + 1) },
-        at: { stringValue: new Date().toISOString() },
+        at: { stringValue: at },
       },
     }),
   });
   if (!res.ok) throw new Refused(res.status === 409 || res.status === 400 ? "The website changed at the same moment. Please try again." : `MiniSites could not save (${res.status}).`);
-  const where = site.username ? `https://minisites.codelove.in/${site.username}` : "the owner's MiniSites address";
-  return `Saved. It goes live on ${where} within a few seconds while the owner keeps the MiniSites Website Builder page open.`;
+  if (site.owner) await env.LIVE?.put(`live:${site.owner}`, JSON.stringify({ at, files }));
+  return report(env, site.owner, changed);
 }
 
 /* ------------------------------------------------------------ tools */
@@ -118,24 +143,24 @@ async function call(env, key, name, args) {
         files[checkPath(f.path)] = f.content;
       }
       if (!files["index.html"]) throw new Refused("The website needs an index.html (the home page).");
-      return save(env, key, site, files);
+      return save(env, key, site, files, args.files.map((f) => f.path));
     }
     case "edit_file": {
       const parts = existing(files, args.path).split(args.find);
       if (!args.find || parts.length !== 2) throw new Refused(`"find" must occur exactly once in ${args.path}; it occurs ${args.find ? parts.length - 1 : 0} times.`);
       files[args.path] = parts.join(String(args.replace ?? ""));
-      return save(env, key, site, files);
+      return save(env, key, site, files, [args.path]);
     }
     case "delete_file": {
       existing(files, args.path);
       if (args.path === "index.html") throw new Refused("index.html is the home page and cannot be removed.");
       delete files[args.path];
-      return save(env, key, site, files, [args.path]);
+      return save(env, key, site, files, [], [args.path]);
     }
     case "undo": {
       if (!site.prev || site.prev === "{}") throw new Refused("There is nothing to undo.");
       const before = JSON.parse(site.prev);
-      return save(env, key, site, before, Object.keys(files).filter((p) => !(p in before)));
+      return save(env, key, site, before, Object.keys(before).filter((p) => before[p] !== files[p]), Object.keys(files).filter((p) => !(p in before)));
     }
     default:
       throw new Refused(`Unknown tool: ${name}`);
@@ -146,7 +171,7 @@ async function call(env, key, name, args) {
 
 const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
   "access-control-allow-headers": "content-type, accept, authorization, mcp-protocol-version, mcp-session-id",
 };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...CORS } });
@@ -154,7 +179,12 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    const key = /^\/mcp\/([a-f0-9]{64})\/?$/.exec(new URL(request.url).pathname)?.[1];
+    const { pathname } = new URL(request.url);
+    const owner = /^\/live\/([A-Za-z0-9_-]{6,128})$/.exec(pathname)?.[1];
+    if (owner && request.method === "GET") {
+      return new Response((await env.LIVE?.get(`live:${owner}`)) ?? "null", { headers: { "content-type": "application/json", "cache-control": "public, max-age=15", ...CORS } });
+    }
+    const key = /^\/mcp\/([a-f0-9]{64})\/?$/.exec(pathname)?.[1];
     if (!key) return new Response("MiniSites MCP server. Copy your address from Website Builder.", { status: 404, headers: CORS });
     if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST", ...CORS } });
 

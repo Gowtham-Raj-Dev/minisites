@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, Check, Copy, Loader2 } from "lucide-react";
+import { Bot, Check, Copy, Loader2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
@@ -11,6 +11,7 @@ import {
   MCP_URL,
   mirrorAiSite,
   removeAiSite,
+  revertAiSite,
   sameFiles,
   textFiles,
   watchAiSite,
@@ -29,6 +30,8 @@ export function AiConnect({
   busy,
   apply,
   allow,
+  direct,
+  setDirect,
 }: {
   uid: string;
   username: string;
@@ -39,6 +42,9 @@ export function AiConnect({
   apply: (ai: AiSite) => Promise<void>;
   /** Asks to write into the connected folder. */
   allow: () => Promise<boolean>;
+  /** What the AI writes shows on the website without this page. */
+  direct: boolean;
+  setDirect: (on: boolean) => void;
 }) {
   const [ai, setAi] = useState<AiSite | null | undefined>(undefined);
   const [working, setWorking] = useState(false);
@@ -102,6 +108,7 @@ export function AiConnect({
     try {
       const files = site ? await loadFolderSite(site) : null;
       await createAiSite(uid, username, files ? textFiles(files) : {});
+      setDirect(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not make the address.");
     } finally {
@@ -119,6 +126,7 @@ export function AiConnect({
     if (!ok) return;
     await removeAiSite(ai);
     if (again) await create();
+    else setDirect(false);
   };
 
   return (
@@ -129,8 +137,9 @@ export function AiConnect({
         {working && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Working" />}
       </h2>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Give this address to an AI app as a custom connector (MCP). Ask it for a website: it writes HTML and CSS pages, they are
-        saved in your connected folder and go online. Keep this page open while the AI works.
+        Give this address to an AI app as a custom connector (MCP). Ask it for a website: it writes HTML and CSS pages and they
+        go online on their own, even when this page is closed. They are copied into your connected folder the next time you
+        open this page. They replace the website you have live now.
       </p>
       {error && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-300">
@@ -145,6 +154,14 @@ export function AiConnect({
           <span className="min-w-[180px] flex-1">The AI sent changes. Allow this page to save them into your folder.</span>
           <Button type="button" size="sm" className="h-8" onClick={() => void allow().then((ok) => ok && setRetry((n) => n + 1))}>
             Allow saving
+          </Button>
+        </div>
+      )}
+      {ai && !direct && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5 text-xs">
+          <span className="min-w-[180px] flex-1">Publishing without this page is off. Turn it on to show what the AI writes at once.</span>
+          <Button type="button" size="sm" className="h-8" onClick={() => setDirect(true)}>
+            Publish AI changes directly
           </Button>
         </div>
       )}
@@ -164,6 +181,11 @@ export function AiConnect({
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy address"}
             </Button>
+            {Object.keys(ai.prev).length > 0 && (
+              <Button type="button" size="sm" variant="outline" disabled={working || busy} onClick={() => void revertAiSite(ai).catch(() => setError("Could not undo the last change."))}>
+                <Undo2 className="h-4 w-4" /> Undo last change
+              </Button>
+            )}
             <Button type="button" size="sm" variant="outline" onClick={() => void reset(true)}>
               New address
             </Button>

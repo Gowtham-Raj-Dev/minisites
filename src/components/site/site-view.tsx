@@ -2920,6 +2920,7 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
         <img src="/icon.svg" alt="" width={26} height={26} className="h-[26px] w-[26px] rounded-lg" />
         <span>
           Made with <b className="font-bold text-zinc-900">MiniSites</b>
+          {profile.buildMode === "folder" && profile.folderSite?.aiAt ? " using MCP" : ""}
         </span>
       </a>
     );

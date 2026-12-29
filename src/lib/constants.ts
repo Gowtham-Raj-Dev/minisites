@@ -195,7 +195,7 @@ export const FAQS = [
   {
     question: "Can an AI build my website? What is Connect AI (MCP)?",
     answer:
-      "Yes. In Website Builder, open Upload folder and choose Make my AI address. Add that address as a custom connector (MCP) in an AI app that supports it, such as Claude, then ask for your website or a change. The AI writes HTML and CSS pages, and they go live while the Website Builder is open. Pasting the address into a normal chat message does not work, and some AI apps allow connectors only on paid plans. Keep the address secret: anyone who has it can change your website.",
+      "Yes. In Website Builder, open Upload folder and choose Make my AI address. Add that address as a custom connector (MCP) in an AI app that supports it, such as Claude, then ask for your website or a change. The AI writes HTML and CSS pages, and they go live on their own, with links to the changed pages. You can undo the last change. Pasting the address into a normal chat message does not work, and some AI apps allow connectors only on paid plans. Keep the address secret: anyone who has it can change your website.",
   },
   {
     question: "What will my public website address look like?",

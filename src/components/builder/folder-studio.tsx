@@ -195,8 +195,9 @@ export function FolderStudio({
 
   const save = useCallback(
     (next: FolderSite, goLive: boolean) => {
-      current.current = next;
-      update((prev) => ({ ...prev, profile: { ...prev.profile, folderSite: next, ...(goLive ? { buildMode: "folder" as const } : {}) } }));
+      const site = { ...next, aiAt: next.aiAt ?? current.current?.aiAt };
+      current.current = site;
+      update((prev) => ({ ...prev, profile: { ...prev.profile, folderSite: site, ...(goLive ? { buildMode: "folder" as const } : {}) } }));
     },
     [update],
   );
@@ -336,6 +337,8 @@ export function FolderStudio({
     if (handle) {
       if ((await handle.queryPermission({ mode: "readwrite" })) !== "granted") throw new NeedsPermission();
       await writeToFolder(handle, ai);
+      // Remember that the website has this AI change, so later edits of yours are not covered by it.
+      if (current.current) save({ ...current.current, aiAt: ai.at }, false);
       setConnected(true); // the folder watcher publishes it
       return;
     }
@@ -349,7 +352,7 @@ export function FolderStudio({
     const folder = await prepareFolder(current.current?.name ?? "ai-website", source);
     const { site: next, zip } = await packFolder(uid, folder, current.current);
     if (next.v !== current.current?.v) await uploadFolder(next, zip);
-    save(next, true);
+    save({ ...next, aiAt: ai.at }, profile.buildMode === "folder" || !current.current);
   };
 
   const allowWriting = async () => Boolean(handle) && (await handle!.requestPermission({ mode: "readwrite" })) === "granted";
@@ -450,7 +453,16 @@ export function FolderStudio({
   return (
     <Card className="space-y-5 p-4 sm:p-5">
       {dialog}
-      <AiConnect uid={uid} username={profile.username} site={site} busy={Boolean(staged) || Boolean(busy)} apply={applyAi} allow={allowWriting} />
+      <AiConnect
+        uid={uid}
+        username={profile.username}
+        site={site}
+        busy={Boolean(staged) || Boolean(busy)}
+        apply={applyAi}
+        allow={allowWriting}
+        direct={profile.aiDirect === true && profile.buildMode === "folder"}
+        setDirect={(on) => update((prev) => ({ ...prev, profile: { ...prev.profile, aiDirect: on, ...(on ? { buildMode: "folder" as const } : {}) } }))}
+      />
       <input
         ref={folderInput}
         type="file"

@@ -24,6 +24,9 @@ export interface AiSite {
   /** Goes up with every change; `applied` is the last one the website already has. */
   rev: number;
   applied: number;
+  /** The files before the last change, for "Undo". */
+  prev: TextFiles;
+  at: string;
 }
 
 export const isAiFile = (path: string) => /\.(html?|css)$/i.test(path);
@@ -57,6 +60,8 @@ export function watchAiSite(uid: string, onChange: (site: AiSite | null) => void
         deleted: JSON.parse((v.deleted as string) || "[]") as string[],
         rev: (v.rev as number) ?? 0,
         applied: (v.applied as number) ?? 0,
+        prev: JSON.parse((v.prev as string) || "{}") as TextFiles,
+        at: (v.at as string) ?? "",
       });
     },
     onError,
@@ -77,6 +82,16 @@ export async function createAiSite(uid: string, username: string, files: TextFil
 /** The website changed some other way: show the AI the files as they are now. */
 export const mirrorAiSite = (site: AiSite, files: TextFiles) =>
   updateDoc(ref(site.key), { data: fit(files), deleted: "[]", rev: site.rev + 1, applied: site.rev + 1 });
+
+/** Puts back the files as they were before the last change; calling it again redoes the change. */
+export const revertAiSite = (site: AiSite) =>
+  updateDoc(ref(site.key), {
+    data: fit(site.prev),
+    prev: JSON.stringify(site.files),
+    deleted: JSON.stringify(Object.keys(site.files).filter((path) => !(path in site.prev))),
+    rev: site.rev + 1,
+    at: new Date().toISOString(),
+  });
 
 export const markApplied = (site: AiSite) => updateDoc(ref(site.key), { applied: site.rev, deleted: "[]" });
 

@@ -15,6 +15,7 @@ import {
 } from "@/lib/public-directory";
 import { DEMO_DATA, DEMO_USERNAME } from "@/lib/demo";
 import { gaMeasurementId, siteDescription, siteFavicon, siteTitle } from "@/lib/site-seo";
+import { withAiPages } from "@/lib/ai-live";
 import type { AppData } from "@/lib/types";
 
 const opaque = (c: string) => {
@@ -124,7 +125,9 @@ export function PublicProfileClient({
               sections: raw.sections ?? base.sections,
               socials: raw.socials ?? base.socials,
             };
-            setData(fresh);
+            // The AI may have published since the owner last opened Website Builder.
+            const shown = await withAiPages(fresh, querySnapshot.docs[0].id).catch(() => fresh);
+            setData(shown);
             setState("found");
             try {
               localStorage.setItem(cacheKey, JSON.stringify(fresh));
