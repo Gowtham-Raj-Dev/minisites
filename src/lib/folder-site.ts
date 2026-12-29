@@ -27,6 +27,8 @@ const MIME: Record<string, string> = {
   woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", eot: "application/vnd.ms-fontobject",
   pdf: "application/pdf", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", mp4: "video/mp4", webm: "video/webm",
 };
+/** Script and project code: a folder website is plain HTML and CSS. */
+const CODE = new Set(["js", "mjs", "cjs", "jsx", "ts", "tsx"]);
 const SHRINKABLE = new Set(["png", "jpg", "jpeg", "webp", "bmp", "avif"]);
 
 export const extOf = (path: string) => (/\.([^./]+)$/.exec(path)?.[1] ?? "").toLowerCase();
@@ -72,10 +74,9 @@ export interface PreparedFolder {
 export class FolderError extends Error {}
 
 /** The folder that holds the website: the one with the highest index.html. */
-function findRoot(paths: string[], sourceProject: boolean): string {
+function findRoot(paths: string[]): string {
   const homes = paths.filter((p) => /(^|\/)index\.html?$/i.test(p)).sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length);
-  const built = sourceProject ? homes.find((p) => /(^|\/)(dist|build|out)\/index\.html?$/i.test(p)) : undefined;
-  const home = built ?? homes[0];
+  const home = homes[0];
   if (!home) {
     throw new FolderError("No index.html found in this folder. Name your home page index.html and try again.");
   }
@@ -108,12 +109,11 @@ export async function prepareFolder(name: string, source: SourceFile[]): Promise
   const usable = source.filter((f) => !isJunk(f.path));
   if (!usable.length) throw new FolderError("This folder is empty.");
 
-  const top = usable.filter((f) => /(^|\/)index\.html?$/i.test(f.path)).sort((a, b) => a.path.split("/").length - b.path.split("/").length)[0];
-  const topHtml = top ? utf8.decode(await top.read()) : "";
-  const sourceProject = /<script[^>]+src\s*=\s*["'][^"']+\.(?:jsx|tsx?)["']/i.test(topHtml);
-  const root = findRoot(usable.map((f) => f.path), sourceProject);
-  if (sourceProject && top && top.path === `${root}${nameOf(top.path)}`) {
-    throw new FolderError("This is a React / Vite project folder. Run its build first (npm run build), then upload the dist folder.");
+  const root = findRoot(usable.map((f) => f.path));
+  const code = usable.filter((f) => f.path.startsWith(root) && CODE.has(extOf(f.path))).map((f) => f.path.slice(root.length));
+  if (code.length) {
+    const names = code.slice(0, 3).join(", ") + (code.length > 3 ? ` and ${code.length - 3} more` : "");
+    throw new FolderError(`Only HTML and CSS pages with photos and fonts can be uploaded. Remove these script files: ${names}. Next.js, React and Vite builds are not supported.`);
   }
 
   const skipped: PreparedFolder["skipped"] = [];

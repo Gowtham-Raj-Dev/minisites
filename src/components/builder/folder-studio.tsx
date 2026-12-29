@@ -556,7 +556,7 @@ export function FolderStudio({
             </span>
             <h2 className="mt-4 text-base font-bold">{busy || (site ? "Upload a new version" : "Upload your website folder")}</h2>
             <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">
-              index.html becomes your home page and links to the other pages, CSS, scripts and photos keep working. Drop a folder or ZIP here, or choose one.
+              index.html becomes your home page and links to the other pages, CSS and photos keep working. Drop a folder or ZIP here, or choose one.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Button type="button" size="sm" disabled={Boolean(busy)} onClick={() => folderInput.current?.click()}>
@@ -581,7 +581,7 @@ export function FolderStudio({
           </div>
 
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Up to {MAX_PAGES} pages, {MAX_FOLDER_IMAGES} images and 3 MB. HTML, CSS and JavaScript sites work. PHP, Node and databases do not. For React or Vite, upload the built dist folder.
+            Up to {MAX_PAGES} pages, {MAX_FOLDER_IMAGES} images and 3 MB. HTML and CSS pages only: no .js files, Next.js, React, PHP or databases.
           </p>
         </>
       )}
