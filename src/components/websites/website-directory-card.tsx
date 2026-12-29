@@ -8,6 +8,7 @@ import {
   likePublicWebsite,
   type PublicWebsiteEntry,
 } from "@/lib/public-directory";
+import { useImageSrc } from "@/lib/site-images";
 import { cn } from "@/lib/utils";
 
 const CHIP = "inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1";
@@ -38,6 +39,8 @@ export function WebsiteDirectoryCard({
   wide?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  // Uploaded photos are saved as fsimg:// references.
+  const avatar = useImageSrc(site.avatar);
   // Read after hydration so the first render matches the static HTML.
   const [liked, setLiked] = useState(false);
   useEffect(() => setLiked(hasLikedWebsite(site.username)), [site.username]);
@@ -70,9 +73,9 @@ export function WebsiteDirectoryCard({
             className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted text-lg font-bold"
             style={{ color: site.accentColor }}
           >
-            {site.avatar && !imgFailed ? (
+            {avatar && !imgFailed ? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={site.avatar} alt="" onError={() => setImgFailed(true)} className="h-full w-full object-cover" />
+              <img src={avatar} alt="" onError={() => setImgFailed(true)} className="h-full w-full object-cover" />
             ) : (
               <span>{initial}</span>
             )}

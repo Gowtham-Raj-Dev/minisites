@@ -306,7 +306,18 @@ export function PublicProfileClient({
     apply();
     // own-code pages report their background (code-frame.tsx) only once their frame has loaded
     const again = [600, 1500, 3000, 6000].map((ms) => window.setTimeout(apply, ms));
+    // The visitor can switch the page's own theme at any time: the frame reports its new background.
+    let later = 0;
+    const onFrame = (e: MessageEvent) => {
+      const d = e.data as { __minisitesCode?: boolean; bg?: string } | null;
+      if (!d?.__minisitesCode || typeof d.bg !== "string") return;
+      window.clearTimeout(later);
+      later = window.setTimeout(apply, 150);
+    };
+    window.addEventListener("message", onFrame);
     return () => {
+      window.removeEventListener("message", onFrame);
+      window.clearTimeout(later);
       again.forEach((t) => window.clearTimeout(t));
       clear();
     };
