@@ -607,7 +607,9 @@ export function CodeStudio({ data, update }: { data: AppData; update: (fn: (prev
   const { profile } = data;
   const live = liveMode(profile);
   const mode = editingMode(profile);
-  const isLive = mode === live;
+  const codeIsLive = profile.buildMode === "custom";
+  const isLive = codeIsLive && mode === live;
+  const liveName = codeIsLive ? MODES[live].label : profile.buildMode === "folder" ? "your uploaded folder" : "your template website";
   const files = filesOf(profile, mode);
   const title = profile.displayName || profile.username || "My website";
   // An import into the open mode's neighbour changes files from outside: a new key reloads the editor.
@@ -629,14 +631,14 @@ export function CodeStudio({ data, update }: { data: AppData; update: (fn: (prev
   const goLive = async () => {
     const ok = await confirm({
       title: `Make ${MODES[mode].label} live?`,
-      message: hasCode(filesOf(profile, live))
-        ? `Visitors will see this version instead of ${MODES[live].label}. The ${MODES[live].label} code stays saved and you can switch back.`
+      message: !codeIsLive || hasCode(filesOf(profile, live))
+        ? `Visitors will see this version instead of ${liveName}, which stays saved. You can switch back.`
         : "Visitors will see this version.",
       confirmLabel: "Make live",
       tone: "default",
     });
     if (!ok) return;
-    patch((p) => makeLive(p, mode));
+    patch((p) => ({ ...makeLive(p, mode), buildMode: "custom" }));
     showToast(`${MODES[mode].label} is live`);
   };
 
@@ -700,9 +702,9 @@ export function CodeStudio({ data, update }: { data: AppData; update: (fn: (prev
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{label}</span>
-                  <span className={cn("flex items-center gap-1.5 text-xs", m === live && filled ? "font-semibold text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
-                    {m === live && filled && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
-                    {!filled ? "Empty" : m === live ? "Live" : "Saved"}
+                  <span className={cn("flex items-center gap-1.5 text-xs", codeIsLive && m === live && filled ? "font-semibold text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
+                    {codeIsLive && m === live && filled && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+                    {!filled ? "Empty" : codeIsLive && m === live ? "Live" : "Saved"}
                   </span>
                 </span>
               </button>
@@ -717,7 +719,7 @@ export function CodeStudio({ data, update }: { data: AppData; update: (fn: (prev
           <p className="min-w-[200px] flex-1 text-xs leading-relaxed">
             <span className="font-semibold">Only you see this version.</span>{" "}
             <span className="text-muted-foreground">
-              Visitors still see {MODES[live].label}.{!hasCode(files) && " Add code here before you make it live."}
+              Visitors still see {liveName}.{!hasCode(files) && " Add code here before you make it live."}
             </span>
           </p>
           <Button type="button" size="sm" disabled={!hasCode(files)} onClick={() => void goLive()}>

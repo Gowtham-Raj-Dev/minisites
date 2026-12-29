@@ -11,12 +11,14 @@ import {
   Copy,
   Eye,
   EyeOff,
+  ExternalLink,
   FolderUp,
   GripVertical,
   MoreVertical,
   ImagePlus,
   LayoutTemplate,
   Plus,
+  Radio,
   Search,
   Trash2,
   Wand2,
@@ -669,15 +671,17 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
   const sectionsOrder = data.profile.sectionsOrder || "after_links";
   const buildMode = data.profile.buildMode;
   const needsInitialChoice = !buildMode && sections.length === 0;
-  // Opening the folder tab changes nothing for visitors until a folder is published there.
-  const [folderTab, setFolderTab] = useState(buildMode === "folder");
+  // The tabs only change what is being edited. Visitors see something else only after "Make live".
+  const [tab, setTab] = useState<"template" | "custom" | "folder">(buildMode ?? "template");
+  const folderTab = tab === "folder";
+  const isCustomMode = tab === "custom";
+  const liveKind = buildMode ?? "template";
   const [stagedFolder, setStagedFolder] = useState<FolderSite | null>(null);
   const shownFolder = stagedFolder ?? data.profile.folderSite;
-  const previewData = useMemo<AppData>(
-    () => (folderTab && shownFolder ? { ...data, profile: { ...data.profile, buildMode: "folder", folderSite: shownFolder } } : data),
-    [data, folderTab, shownFolder],
-  );
-  const isCustomMode = !folderTab && buildMode === "custom";
+  const previewData = useMemo<AppData>(() => {
+    if (tab !== "folder") return { ...data, profile: { ...data.profile, buildMode: tab } };
+    return shownFolder ? { ...data, profile: { ...data.profile, buildMode: "folder", folderSite: shownFolder } } : data;
+  }, [data, tab, shownFolder]);
 
   // ?mode=custom opens the code studio once; after that the Templates switch must keep working.
   const modeLinkUsed = useRef(false);
@@ -685,15 +689,28 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
     if (modeLinkUsed.current) return;
     modeLinkUsed.current = true;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "custom" && data.profile.buildMode !== "custom") {
-      update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: "custom" } }));
-    }
-  }, [data.profile.buildMode, update]);
+    if (params.get("mode") !== "custom") return;
+    setTab("custom");
+    if (needsInitialChoice) update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: "custom" } }));
+  }, [needsInitialChoice, update]);
 
-  const setBuildMode = (mode: "template" | "custom") => {
-    setFolderTab(false);
+  const openTab = (next: "template" | "custom") => {
+    setTab(next);
     setStagedFolder(null);
-    update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: mode } }));
+    // A brand-new website has nothing to protect: the first choice is what visitors see.
+    if (needsInitialChoice) update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: next } }));
+  };
+
+  const makeTemplateLive = async () => {
+    const ok = await confirm({
+      title: "Make your template website live?",
+      message: `Visitors will see it instead of your ${liveKind === "folder" ? "uploaded folder" : "own code"} website, which stays saved.`,
+      confirmLabel: "Make live",
+      tone: "default",
+    });
+    if (!ok) return;
+    update((prev) => ({ ...prev, profile: { ...prev.profile, buildMode: "template" } }));
+    showToast("Your template website is live");
   };
 
   const upload: Upload = (cb, current) => picker.pick(cb, current);
@@ -814,7 +831,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
             <div className="inline-flex rounded-xl border border-border bg-card p-1">
               <button
                 type="button"
-                onClick={() => setBuildMode("template")}
+                onClick={() => openTab("template")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                   !isCustomMode && !folderTab && !needsInitialChoice
@@ -826,7 +843,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
               </button>
               <button
                 type="button"
-                onClick={() => setBuildMode("custom")}
+                onClick={() => openTab("custom")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                   isCustomMode
@@ -838,7 +855,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
               </button>
               <button
                 type="button"
-                onClick={() => setFolderTab(true)}
+                onClick={() => setTab("folder")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                   folderTab
@@ -849,6 +866,23 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
                 <FolderUp className="h-3.5 w-3.5" /> Upload folder
               </button>
             </div>
+            {data.profile.username ? (
+              <a
+                href={`/${data.profile.username}`}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2.5 text-xs font-semibold hover:border-primary hover:text-primary"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Open website
+              </a>
+            ) : (
+              <Link
+                href="/dashboard/profile"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-xs font-semibold text-primary hover:border-primary"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Get your website link
+              </Link>
+            )}
             {!isCustomMode && !folderTab && (
               <>
                 <Button type="button" size="sm" variant="outline" onClick={() => setStarterOpen(true)}>
@@ -882,7 +916,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
               <button
                 type="button"
                 onClick={() => {
-                  setBuildMode("template");
+                  openTab("template");
                   setStarterOpen(true);
                 }}
                 className="group flex cursor-pointer flex-col items-start rounded-2xl border border-border bg-background p-5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md"
@@ -903,7 +937,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
 
               <button
                 type="button"
-                onClick={() => setBuildMode("custom")}
+                onClick={() => openTab("custom")}
                 className="group flex cursor-pointer flex-col items-start rounded-2xl border border-border bg-background p-5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
@@ -922,7 +956,7 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
             </div>
             <p className="mt-5 text-center text-sm text-muted-foreground">
               Already have a website in a folder?{" "}
-              <button type="button" onClick={() => setFolderTab(true)} className="cursor-pointer font-semibold text-primary hover:underline">
+              <button type="button" onClick={() => setTab("folder")} className="cursor-pointer font-semibold text-primary hover:underline">
                 Upload it
               </button>
               <br />
@@ -936,6 +970,17 @@ export function WebsiteBuilder({ data, update }: { data: AppData; update: (fn: (
           <CodeStudio data={data} update={update} />
         ) : (
         <>
+        {liveKind !== "template" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-3">
+            <p className="min-w-[200px] flex-1 text-xs leading-relaxed">
+              <span className="font-semibold">Only you see this version.</span>{" "}
+              <span className="text-muted-foreground">Visitors see your {liveKind === "folder" ? "uploaded folder" : "own code"} website.</span>
+            </p>
+            <Button type="button" size="sm" onClick={() => void makeTemplateLive()}>
+              <Radio className="h-3.5 w-3.5" /> Make live
+            </Button>
+          </div>
+        )}
         {/* Page structure */}
         <Card className="p-3 sm:p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
