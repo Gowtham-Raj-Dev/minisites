@@ -136,9 +136,19 @@ export async function deleteFolder(uid: string): Promise<void> {
 export interface FolderHandle {
   kind: "directory";
   name: string;
-  values: () => AsyncIterable<FolderHandle | { kind: "file"; name: string; getFile: () => Promise<File> }>;
-  queryPermission: (o: { mode: "read" }) => Promise<PermissionState>;
-  requestPermission: (o: { mode: "read" }) => Promise<PermissionState>;
+  values: () => AsyncIterable<FolderHandle | FileInFolder>;
+  queryPermission: (o: { mode: "read" | "readwrite" }) => Promise<PermissionState>;
+  requestPermission: (o: { mode: "read" | "readwrite" }) => Promise<PermissionState>;
+  getDirectoryHandle: (name: string, o?: { create?: boolean }) => Promise<FolderHandle>;
+  getFileHandle: (name: string, o?: { create?: boolean }) => Promise<FileInFolder>;
+  removeEntry: (name: string) => Promise<void>;
+}
+
+export interface FileInFolder {
+  kind: "file";
+  name: string;
+  getFile: () => Promise<File>;
+  createWritable: () => Promise<{ write: (data: string) => Promise<void>; close: () => Promise<void> }>;
 }
 
 export const savedHandle = (uid: string) => idb<FolderHandle>("handles", "readonly", (s) => s.get(uid));

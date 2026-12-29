@@ -42,6 +42,24 @@ service cloud.firestore {
       allow delete: if (request.auth != null && partId.matches(request.auth.uid + '_[ab][0-3]')) || isAdmin();
     }
 
+    // Connect AI: the pages an AI writes through mcp-worker. The document name is a long secret key:
+    // whoever has it may read it and replace the files in it, nothing else.
+    match /aiSites/{key} {
+      allow get: if true;
+      allow list: if request.auth != null && resource.data.owner == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid
+        && key.size() == 64 && request.resource.data.data.size() <= 300000;
+      allow update: if (request.auth != null && resource.data.owner == request.auth.uid
+          && request.resource.data.owner == request.auth.uid)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'prev', 'deleted', 'rev', 'at'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 300000
+          && request.resource.data.prev is string && request.resource.data.prev.size() <= 300000
+          && request.resource.data.deleted is string && request.resource.data.deleted.size() <= 5000
+          && request.resource.data.at is string && request.resource.data.at.size() <= 40
+          && request.resource.data.rev == resource.data.rev + 1);
+      allow delete: if (request.auth != null && resource.data.owner == request.auth.uid) || isAdmin();
+    }
+
     // Forms made in Dashboard → Forms. Public to read (websites draw them), owner writes.
     match /forms/{formId} {
       allow read: if true;

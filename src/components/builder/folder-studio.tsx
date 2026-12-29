@@ -34,8 +34,10 @@ import {
   type PreparedFolder,
   type SourceFile,
 } from "@/lib/folder-site";
-import { deleteFolder, folderZip, forgetHandle, packFolder, savedHandle, saveHandle, uploadFolder, type FolderHandle } from "@/lib/folder-store";
+import { deleteFolder, folderZip, forgetHandle, loadFolderSite, packFolder, savedHandle, saveHandle, uploadFolder, type FolderHandle } from "@/lib/folder-store";
 import { readZip } from "@/lib/zip";
+import { AiConnect, NeedsPermission } from "@/components/builder/ai-connect";
+import { isAiFile, type AiSite } from "@/lib/ai-connect";
 import { cn } from "@/lib/utils";
 import type { AppData, FolderSite } from "@/lib/types";
 
@@ -91,6 +93,33 @@ function reason(err: unknown): string {
   if (err instanceof FolderError) return err.message;
   if ((err as { code?: string })?.code === "permission-denied") return "Folder websites are not switched on for this account yet. Please try again later.";
   return err instanceof Error && err.message ? err.message : "Something went wrong. Please try again.";
+}
+
+/** Writes the AI's pages into the connected folder, next to its index.html. */
+async function writeToFolder(handle: FolderHandle, ai: AiSite) {
+  const homes = (await walkHandle(handle)).map((f) => f.path).filter((p) => /(^|\/)index\.html?$/i.test(p));
+  const home = homes.sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length)[0] ?? "index.html";
+  const base = home.split("/").slice(0, -1);
+  const locate = async (path: string, create: boolean) => {
+    const parts = [...base, ...path.split("/")];
+    const name = parts.pop() as string;
+    let dir = handle;
+    for (const part of parts) dir = await dir.getDirectoryHandle(part, { create });
+    return { dir, name };
+  };
+  for (const [path, content] of Object.entries(ai.files)) {
+    const { dir, name } = await locate(path, true);
+    const file = await dir.getFileHandle(name, { create: true });
+    if ((await (await file.getFile()).text()) === content) continue;
+    const out = await file.createWritable();
+    await out.write(content);
+    await out.close();
+  }
+  for (const path of ai.deleted.filter(isAiFile)) {
+    await locate(path, false)
+      .then(({ dir, name }) => dir.removeEntry(name))
+      .catch(() => {}); // already gone
+  }
 }
 
 /** A ticker in a worker: browsers slow down timers of a tab that is in the background. */
@@ -301,6 +330,30 @@ export function FolderStudio({
     };
   }, [connected, handle, working, uid, save]);
 
+  /* ------------------------------------------------------------ AI */
+
+  const applyAi = async (ai: AiSite) => {
+    if (handle) {
+      if ((await handle.queryPermission({ mode: "readwrite" })) !== "granted") throw new NeedsPermission();
+      await writeToFolder(handle, ai);
+      setConnected(true); // the folder watcher publishes it
+      return;
+    }
+    // No folder connected: the published files, with the AI's pages and styles in place of the old ones.
+    const before = current.current ? await loadFolderSite(current.current) : null;
+    if (current.current && !before) throw new Error("Could not read your current website. Please try again.");
+    const files = new Map([...(before ?? [])].filter(([path]) => !isAiFile(path)));
+    const utf8 = new TextEncoder();
+    for (const [path, content] of Object.entries(ai.files)) files.set(path, utf8.encode(content));
+    const source = [...files].map(([path, bytes]) => ({ path, size: bytes.length, read: async () => bytes }));
+    const folder = await prepareFolder(current.current?.name ?? "ai-website", source);
+    const { site: next, zip } = await packFolder(uid, folder, current.current);
+    if (next.v !== current.current?.v) await uploadFolder(next, zip);
+    save(next, true);
+  };
+
+  const allowWriting = async () => Boolean(handle) && (await handle!.requestPermission({ mode: "readwrite" })) === "granted";
+
   /* ------------------------------------------------------------ site actions */
 
   const download = async () => {
@@ -397,6 +450,7 @@ export function FolderStudio({
   return (
     <Card className="space-y-5 p-4 sm:p-5">
       {dialog}
+      <AiConnect uid={uid} username={profile.username} site={site} busy={Boolean(staged) || Boolean(busy)} apply={applyAi} allow={allowWriting} />
       <input
         ref={folderInput}
         type="file"

@@ -1,0 +1,7 @@
+name = "minisites-mcp"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "minisites-98ba5"
+# FIREBASE_API_KEY (the public web key) is added by deploy.mjs from ../.env.local
