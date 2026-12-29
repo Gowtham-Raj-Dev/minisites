@@ -2907,17 +2907,20 @@ export function SiteView({ data: rawData, templateId, preview = false, thumb = f
     fontFamily: body,
   } as CSSProperties;
 
-  /** Platform watermark pinned to the corner of every live mini site. */
+  /** Platform badge in the corner of every live mini site: it slides up, stays 5 s, leaves, returns (.ms-badge). */
   const watermarkBadge =
     preview || thumb ? null : (
       <a
         href="https://minisites.codelove.in"
         target="_blank"
         rel="noopener"
-        className="fixed bottom-3 left-3 z-50 inline-flex h-8 items-center gap-2 rounded-full bg-white/95 pl-2 pr-3.5 text-xs font-semibold text-zinc-900 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] ring-1 ring-black/10 backdrop-blur transition-transform hover:-translate-y-0.5"
+        className="ms-badge fixed bottom-3 left-3 z-50 inline-flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-xs font-medium text-zinc-600 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] ring-1 ring-black/10"
       >
-        <span className="h-4 w-4 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 ring-2 ring-white" aria-hidden />
-        minisites.codelove.in
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon.svg" alt="" width={26} height={26} className="h-[26px] w-[26px] rounded-lg" />
+        <span>
+          Made with <b className="font-bold text-zinc-900">MiniSites</b>
+        </span>
       </a>
     );
 

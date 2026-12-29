@@ -443,3 +443,12 @@ html.ms-in .ms-signed-out { visibility: hidden; }
 .hero-wall-reverse { animation-direction: reverse; animation-duration: 80s; }
 .hero-wall:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .hero-wall { animation: none; } }
+
+/* The "Made with MiniSites" badge: 5 s on screen, 5 s away, in a loop. Waits while pointed at or focused. */
+.ms-badge { animation: ms-badge 10s ease-in-out infinite both; }
+.ms-badge:hover, .ms-badge:focus-visible { animation-play-state: paused; }
+@keyframes ms-badge {
+  0%, 55%, 100% { translate: 0 calc(100% + 24px); visibility: hidden; }
+  5%, 50% { translate: 0 0; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .ms-badge { animation: none; } }
