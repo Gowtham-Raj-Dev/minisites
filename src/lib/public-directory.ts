@@ -27,6 +27,8 @@ export interface PublicWebsiteEntry {
   hasCustomCode: boolean;
   /** The whole site is the owner's own HTML/CSS/JS, not a template. */
   isOwnCode: boolean;
+  /** The pages were written by an AI through Connect AI (MCP). */
+  isMcp: boolean;
   views: number;
   clicks: number;
   likes: number;
@@ -98,6 +100,7 @@ function toPublicEntry(
     linksCount,
     hasCustomCode,
     isOwnCode,
+    isMcp: p?.buildMode === "folder" && Boolean(p.folderSite?.aiAt),
     data,
     views: Math.max(0, Number(views) || 0),
     clicks: Math.max(0, Number(clicks) || 0),

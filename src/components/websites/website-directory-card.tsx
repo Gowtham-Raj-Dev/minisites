@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Code2, Eye, Heart, Layers, LayoutTemplate, Link2, MapPin, MousePointerClick, Pin } from "lucide-react";
+import { ArrowUpRight, Bot, Code2, Eye, Heart, Layers, LayoutTemplate, Link2, MapPin, MousePointerClick, Pin } from "lucide-react";
 import { DeviceShots } from "@/components/websites/site-shot";
 import {
   hasLikedWebsite,
@@ -118,6 +118,12 @@ export function WebsiteDirectoryCard({
             <span className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-primary-foreground">
               <Pin className="h-3 w-3" />
               Pinned
+            </span>
+          )}
+          {site.isMcp && (
+            <span className={CHIP}>
+              <Bot className="h-3 w-3" />
+              Using MCP
             </span>
           )}
           {site.isOwnCode ? (
