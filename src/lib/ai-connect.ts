@@ -8,7 +8,7 @@ import { getFirebaseDb } from "@/lib/firebase";
 import type { FileMap } from "@/lib/folder-site";
 
 /** Where mcp-worker is deployed. Empty: the feature is not shown. */
-export const MCP_URL = "";
+export const MCP_URL = "https://minisites-mcp.gowthamraje1221.workers.dev";
 
 const COLLECTION = "aiSites";
 /** Same limit as the server and firestore.rules. */
