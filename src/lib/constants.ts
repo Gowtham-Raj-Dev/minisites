@@ -188,6 +188,11 @@ export const FAQS = [
       "Not at all. Everything runs visually in your MiniSites studio dashboard and publishes immediately to minisites.codelove.in/yourname with built-in SEO metadata and cloud sync.",
   },
   {
+    question: "Can I upload my own multi-page website?",
+    answer:
+      "Yes. In Website Builder choose Upload folder and pick a folder or ZIP with index.html and your other HTML and CSS pages. A site can have up to 20 pages, 40 images and 3 MB. Script files, Next.js, React, PHP and databases are not supported. In Chrome or Edge on a computer you can also connect the folder so that saved changes update the live site while the Website Builder is open.",
+  },
+  {
     question: "What will my public website address look like?",
     answer:
       "Your published small website is accessible cleanly at minisites.codelove.in/yourname.",

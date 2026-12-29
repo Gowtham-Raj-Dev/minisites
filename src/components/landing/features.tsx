@@ -1,5 +1,6 @@
 import {
   FileText,
+  FolderUp,
   HelpCircle,
   Image as ImageIcon,
   Laptop,
@@ -178,6 +179,21 @@ export function Features() {
                 />
               ))}
             </div>
+          </article>
+
+          {/* Upload a folder */}
+          <article className={cn(CARD, "md:col-span-2 lg:col-span-12")}>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+              <FolderUp className="h-3.5 w-3.5" />
+              Upload a Folder
+            </span>
+            <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
+              Bring your own multi-page website
+            </h3>
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              Upload a folder or ZIP of HTML and CSS pages, up to 20 pages, and the links between them keep working. Connect
+              the folder in Chrome or Edge and saved changes go live while the Website Builder is open.
+            </p>
           </article>
 
           {/* Compact Utility Strip: Stats, Testimonials, Banner, FAQ, Contact, QR */}

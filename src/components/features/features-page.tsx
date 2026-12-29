@@ -10,6 +10,7 @@ import {
   Columns3,
   Eye,
   FileText,
+  FolderUp,
   Footprints,
   Globe,
   HelpCircle,
@@ -327,6 +328,20 @@ const formsVisual = (
   </div>
 );
 
+const folderVisual = (
+  <div className="relative pb-8">
+    <Browser src={designShot("kurinji-house", "desktop")} alt="A website uploaded from a folder" />
+    <div className="absolute bottom-0 left-0 w-60 rounded-2xl border border-border bg-card p-4 font-mono text-xs shadow-2xl sm:-left-6">
+      <p className="font-sans text-sm font-bold">my-website</p>
+      {["index.html", "rooms.html", "contact.html", "style.css", "photos/"].map((name) => (
+        <p key={name} className="mt-2 flex items-center gap-2 text-muted-foreground">
+          <FileText className="h-3.5 w-3.5 shrink-0 text-primary" /> {name}
+        </p>
+      ))}
+    </div>
+  </div>
+);
+
 /* ----------------------------------------------------------------- lists */
 
 const BLOCK_LIST: [LucideIcon, string, string][] = [
@@ -473,6 +488,14 @@ export function FeaturesPage() {
           />
           <FeatureRow
             flip
+            eyebrow="Upload a folder"
+            icon={FolderUp}
+            title="Already have a website folder? Upload it"
+            text="Upload a folder or ZIP of HTML and CSS pages and it becomes your website, with links between pages working. In Chrome or Edge on a computer you can connect the folder, so saving a file updates the live site while the Website Builder is open. Script files, Next.js, React and PHP are not supported."
+            points={["Up to 20 pages", "40 images, 3 MB in all", "Folder or ZIP upload and download", "Connect a folder for live updates"]}
+            visual={folderVisual}
+          />
+          <FeatureRow
             eyebrow="Visitor numbers"
             icon={BarChart3}
             title="See who visits and which buttons they tap"
@@ -481,6 +504,7 @@ export function FeaturesPage() {
             visual={analyticsVisual}
           />
           <FeatureRow
+            flip
             eyebrow="Forms & entries"
             icon={ClipboardList}
             title="Forms that save every enquiry, on any website"
@@ -490,7 +514,6 @@ export function FeaturesPage() {
             link={{ href: "/blog/collect-enquiries-with-minisites-forms", label: "How forms work" }}
           />
           <FeatureRow
-            flip
             eyebrow="Found on Google"
             icon={Search}
             title="A website people can find on Google"
