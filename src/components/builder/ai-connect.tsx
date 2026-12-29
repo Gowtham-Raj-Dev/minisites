@@ -125,7 +125,7 @@ export function AiConnect({
     <div className="space-y-3 rounded-xl border border-border bg-background p-4">
       {dialog}
       <h2 className="flex items-center gap-2 text-base font-bold">
-        <Bot className="h-5 w-5 text-primary" /> Connect AI
+        <Bot className="h-5 w-5 text-primary" /> Connect AI (MCP)
         {working && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Working" />}
       </h2>
       <p className="text-xs leading-relaxed text-muted-foreground">

@@ -1,4 +1,5 @@
 import {
+  Bot,
   FileText,
   FolderUp,
   HelpCircle,
@@ -193,6 +194,21 @@ export function Features() {
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
               Upload a folder or ZIP of HTML and CSS pages, up to 20 pages, and the links between them keep working. Connect
               the folder in Chrome or Edge and saved changes go live while the Website Builder is open.
+            </p>
+          </article>
+
+          {/* Connect AI */}
+          <article className={cn(CARD, "md:col-span-2 lg:col-span-12")}>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-600 dark:text-violet-400">
+              <Bot className="h-3.5 w-3.5" />
+              Connect AI · MCP
+            </span>
+            <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
+              Let your AI app build your website
+            </h3>
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              Add your private MiniSites MCP address as a connector in an AI app such as Claude and ask for what you want. It
+              writes the HTML and CSS pages, and they go live while the Website Builder is open.
             </p>
           </article>
 

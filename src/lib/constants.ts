@@ -193,6 +193,11 @@ export const FAQS = [
       "Yes. In Website Builder choose Upload folder and pick a folder or ZIP with index.html and your other HTML and CSS pages. A site can have up to 20 pages, 40 images and 3 MB. Script files, Next.js, React, PHP and databases are not supported. In Chrome or Edge on a computer you can also connect the folder so that saved changes update the live site while the Website Builder is open.",
   },
   {
+    question: "Can an AI build my website? What is Connect AI (MCP)?",
+    answer:
+      "Yes. In Website Builder, open Upload folder and choose Make my AI address. Add that address as a custom connector (MCP) in an AI app that supports it, such as Claude, then ask for your website or a change. The AI writes HTML and CSS pages, and they go live while the Website Builder is open. Pasting the address into a normal chat message does not work, and some AI apps allow connectors only on paid plans. Keep the address secret: anyone who has it can change your website.",
+  },
+  {
     question: "What will my public website address look like?",
     answer:
       "Your published small website is accessible cleanly at minisites.codelove.in/yourname.",

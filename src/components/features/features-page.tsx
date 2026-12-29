@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import {
   ArrowRight,
   BarChart3,
+  Bot,
   Check,
   ClipboardList,
   Code2,
@@ -342,6 +343,18 @@ const folderVisual = (
   </div>
 );
 
+const aiVisual = (
+  <div className="relative pb-8">
+    <Browser src={designShot("kurinji-house", "desktop")} alt="A website written by an AI app" />
+    <div className="absolute bottom-0 right-0 w-64 rounded-2xl border border-border bg-card p-4 text-xs shadow-2xl sm:-right-4">
+      <p className="rounded-xl bg-primary/10 px-3 py-2 font-medium">Change my website to a dark theme</p>
+      <p className="mt-2 flex items-center gap-2 text-muted-foreground">
+        <Bot className="h-4 w-4 shrink-0 text-primary" /> Updated style.css. It is live now.
+      </p>
+    </div>
+  </div>
+);
+
 /* ----------------------------------------------------------------- lists */
 
 const BLOCK_LIST: [LucideIcon, string, string][] = [
@@ -496,6 +509,15 @@ export function FeaturesPage() {
             visual={folderVisual}
           />
           <FeatureRow
+            eyebrow="Connect AI · MCP"
+            icon={Bot}
+            title="Ask your AI app to build and change your website"
+            text="MiniSites has an MCP server. Add your private address as a custom connector in an AI app that supports it, such as Claude, then ask in your own words. The AI writes HTML and CSS pages and they go live while the Website Builder is open."
+            points={["Your own private MCP address", "Writes and edits multi-page sites", "Undo the last change", "Turn it off at any time"]}
+            visual={aiVisual}
+          />
+          <FeatureRow
+            flip
             eyebrow="Visitor numbers"
             icon={BarChart3}
             title="See who visits and which buttons they tap"
@@ -504,7 +526,6 @@ export function FeaturesPage() {
             visual={analyticsVisual}
           />
           <FeatureRow
-            flip
             eyebrow="Forms & entries"
             icon={ClipboardList}
             title="Forms that save every enquiry, on any website"
@@ -514,6 +535,7 @@ export function FeaturesPage() {
             link={{ href: "/blog/collect-enquiries-with-minisites-forms", label: "How forms work" }}
           />
           <FeatureRow
+            flip
             eyebrow="Found on Google"
             icon={Search}
             title="A website people can find on Google"
