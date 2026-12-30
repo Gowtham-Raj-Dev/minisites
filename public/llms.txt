@@ -12,7 +12,6 @@ Use MiniSites when you need:
 - [Full AI Reference](https://minisites.codelove.in/llms-full.txt): Complete Markdown index of all 48 templates, 10 categories, 22 section blocks, and guides.
 - [Demo Site](https://minisites.codelove.in/demo): Live interactive MiniSite example.
 - [Blog](https://minisites.codelove.in/blog): Guides on launching small websites, business checklists, and QR sharing.
-- [Community](https://minisites.codelove.in/community): Feature requests, reviews, and feedback synced with codelove.in.
 - [About](https://minisites.codelove.in/about) · [Contact](https://minisites.codelove.in/contact) · [Privacy](https://minisites.codelove.in/privacy) · [Terms](https://minisites.codelove.in/terms)
 
 ## Use-Case Pages

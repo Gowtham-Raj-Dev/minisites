@@ -3,7 +3,7 @@ import { Mail, MapPin, MessageSquare } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { Card } from "@/components/ui/card";
 import { PageHero } from "@/components/marketing/prose";
-import { ContactForm } from "@/components/marketing/contact-form";
+import ContactPanel from "@/components/marketing/contact-panel";
 import { BRAND, CONTACT_EMAIL } from "@/lib/constants";
 import { pageMetadata } from "@/lib/seo";
 
@@ -29,11 +29,13 @@ export default function ContactPage() {
               icon={<Mail className="h-5 w-5" />}
               title="Email us"
               value={CONTACT_EMAIL}
+              href={`mailto:${CONTACT_EMAIL}`}
             />
             <InfoCard
               icon={<MessageSquare className="h-5 w-5" />}
-              title="Feedback"
-              value="Ideas and feature requests welcome"
+              title="WhatsApp"
+              value="Chat with us"
+              href="https://wa.me/916369494396"
             />
             <InfoCard
               icon={<MapPin className="h-5 w-5" />}
@@ -43,11 +45,14 @@ export default function ContactPage() {
           </div>
 
           <Card className="p-6 sm:p-8">
-            <h2 className="text-lg font-semibold">Send a message</h2>
-            <p className="mb-6 mt-1 text-sm text-muted-foreground">
-              Fill in the form and we&apos;ll get back to you.
-            </p>
-            <ContactForm />
+            <ContactPanel
+              site="minisites.codelove.in"
+              email={CONTACT_EMAIL}
+              accent="var(--primary)"
+              accentInk="#ffffff"
+              ways={false}
+              bugHint="What happened? Add your page link, device and browser."
+            />
           </Card>
         </div>
       </Container>
@@ -59,10 +64,12 @@ function InfoCard({
   icon,
   title,
   value,
+  href,
 }: {
   icon: React.ReactNode;
   title: string;
   value: string;
+  href?: string;
 }) {
   return (
     <Card className="flex items-start gap-3 p-5">
@@ -71,7 +78,13 @@ function InfoCard({
       </span>
       <div>
         <p className="text-sm font-semibold">{title}</p>
-        <p className="text-sm text-muted-foreground">{value}</p>
+        {href ? (
+          <a href={href} className="break-all text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            {value}
+          </a>
+        ) : (
+          <p className="text-sm text-muted-foreground">{value}</p>
+        )}
       </div>
     </Card>
   );

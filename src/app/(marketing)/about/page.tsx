@@ -54,8 +54,7 @@ export default function AboutPage() {
 
           <h2>Get in touch</h2>
           <p>
-            Have ideas for new website blocks or themes? Share feedback anytime on our{" "}
-            <Link href="/community">community board</Link> or through the{" "}
+            Have ideas for new website blocks or themes? Tell us anytime through the{" "}
             <Link href="/contact">contact page</Link>.
           </p>
         </Prose>

@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
-const UPDATED = "October 10, 2026";
+const UPDATED = "December 30, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -71,8 +71,7 @@ export default function PrivacyPage() {
             <strong>Basic technical data.</strong> Like most websites, our
             hosting and infrastructure providers may process standard request
             information such as IP address, browser type and device information
-            for security and reliability. If you use the contact form, we receive
-            the name, email address and message you send.
+            for security and reliability. If you send a message from the contact page, we store your name, email address and message in Google Firebase so we can read it and reply. We use it only for that. To have a message deleted, email us.
           </p>
 
           <h2>3. How we use information</h2>
